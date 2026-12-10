@@ -5316,14 +5316,82 @@ CreateToggle{Name='Other Projectiles',Default=true,Tooltip='Aims everything that
 =(function()local a7=ar.Cat local a8=M.Players.LocalPlayer local a9 local ba,bb,bc local bd,be,bf,bg,bh local bi,bj,bk,bm,bn,bo,bp local bq,br,bs,bt,bu local bv local bw=u.new()local bx=aG.Shared
 local by={}local bz,bA,bB,bC=0,0,0,0 local bD=0 local bG,bH,bI,bJ=0.11,0.05,0.07,0.115 local bK,bL,bM,bN,bO=3.6,0.4,1,8,2 local bP,bQ,bR=0.34,0.65,3 local bS,bT,bU=0.4,2,-0.9 local bV=p.new
 'BoxHandleAdornment'bV.AlwaysOnTop=true bV.Size=k.new(2.5,6,2.5)bV.CFrame=l.new(0,-0.5,0)bV.ZIndex=0 bV.Parent=a7.Ui.Gui a7:Clean(bV) 
-local FH={Opts={},Next={},Item={},Busy=false,Swap=0} 
-local FHPlayer=M.Players.LocalPlayer 
+local FK={Flight=false,Chakram=0,Return=0,Back=0,Mark=0,Hold=0,Seen=false,Victim=nil,Swapped=nil,Next=0,Swap=0,Cycle=0, 
+ Frost={'frost_staff_3','frost_staff_2','frost_staff_1'},Life={'life_bow','life_crossbow','life_headhunter'},Rates={},Watchers={},Params=s.new()} 
+FK.Params.FilterType=q.RaycastFilterType.Exclude 
+local FKO={} 
 local FHSlots=I.CatModules['games/bedwars/components/SlotController.luau'] 
 local FHAim=I.CatModules['games/bedwars/components/Ballistic.luau'] 
+local FHPing=I.CatModules['games/bedwars/components/Ping.luau'] 
 local FHShot=I.CatModules['games/bedwars/components/Projectile.luau'] 
+local FHPlayer=M.Players.LocalPlayer 
+function FK.Combat(dm)local dn=dm.Character if not dm.Alive or not dn or not dn.Parent or not dm.RootPart or not dm.RootPart:IsDescendantOf(dn)or dm.Health<=0 then return false end local dp=w: 
+FindFirstChild'ItemDrops'return not dn:HasTag'ItemDrop'and not dm.RootPart:HasTag'ItemDrop'and not(dp and dn:IsDescendantOf(dp))end function FK.Matches(dm)for dn,dp in FKO.List.ListEnabled do local dq=(z(dp):lower():gsub('[_%s]+',' '))if#dq==0 then continue 
+end for dr,ds in dm do local dt=ds and(z(ds):lower():gsub('[_%s]+',' '))if dt and(dt==dq or(` {dt}`):find(` {dq}`,1,true))then return true end end end return false end function FK.KitSource(dm)if 
+FKO.Sophia.Enabled and b.find(FK.Frost,dm)then if aU.Controllers.FrostyGunController.projectileMode==aU.Instances.FrostyGunMode.PROJECTILE then return aU.Instances.Items[dm].projectileSource end if F()>=FK.Swap and aU. 
+Controllers.AbilityController:canUseAbility('frosty_gun_swap',{disableBlockedAbilityAlert=true})then FK.Swap=F()+1 aU.Controllers.AbilityController:useAbility'frosty_gun_swap'end end if FKO.Whim.Enabled and dm== 
+'mage_spellbook'then local dn=aU.Instances.BalanceFile.MAGE_ELEMENT_CYCLE[(a8:GetAttribute'MageElementIndex'or 0)+1]local dp,dq=B(aU.Controllers.MageKitUtil.getUnlockedMageElements,a8)if not dn or not 
+dp or y(dq)~='table'or not b.find(dq,dn)then dn='BASE'end local dr=aU.Controllers.MageKitUtil.MageElementMeta[dn]if dr and dr.projectileSource then return dr.projectileSource end end if FKO.Nazar.Enabled and 
+b.find(FK.Life,dm)then return aU.Instances.Items[dm].projectileSource elseif FKO.Umeko.Enabled and dm:match'^ninja_chakram_%d+$'and not aU.Controllers.ChakramController.chakramIsLaunched then return aU.Instances. 
+Items[dm].projectileSource end return nil end function FK.MageSource(dm)if dm~='wizard_stick'then return nil end local dn=aU.Controllers.MageKitUtil.MageElementMeta.BASE local dp,dq=B(aU. 
+Controllers.MageKitUtil.getUnlockedMageElements,a8)if dp and y(dq)=='table'then for dr,ds in dq do local dt=aU.Controllers.MageKitUtil.MageElementMeta[ds]or aU.Controllers.MageKitUtil.MageElementMeta[ 
+dr]if dt and dt.projectileSource then dn=dt end end end return dn and dn.projectileSource end function FK.Shots()local dm={}for dn,dp in(aU.Storage.Inventory.inventory.items or{})do local dq=aU. 
+Instances.Items[dp.itemType]local dr=FK.KitSource(dp.itemType)local ds=dr or(dq and(dq.projectileSource or FK.MageSource(dp.itemType)))if ds then local dt=dp.itemType if ds.ammoItemTypes and#ds. 
+ammoItemTypes>0 then dt=nil for du,dv in aU.Storage.Inventory.inventory.items do if b.find(ds.ammoItemTypes,dv.itemType)then dt=dv.itemType break end end end if dt and(dr or FK.Matches{dt,dp.itemType,dq 
+and dq.displayName})then b.insert(dm,{Item=dp,Ammo=dt,Projectile=ds.projectileType(dt),Source=ds,Kit=dr~=nil})end end end if FKO.Lasso.Enabled then for dn,dp in(aU.Storage.Inventory.inventory.items or{})do 
+if dp.itemType~='lasso'then continue end for dq,dr in dm do if dr.Item.itemType=='lasso'then return dm end end local dq=aU.Instances.Items.lasso.projectileSource b.insert(dm,{Item=dp,Ammo='lasso', 
+Projectile=dq.projectileType'lasso',Source=dq,Kit=true})break end end return dm end function FK.PlayLaunch(dm,dn)local dp=dm.itemSkin and aU.Controllers.ItemSkinMeta.getItemSkinMeta(dm.itemSkin)if 
+dp and y(dp.projectileSourceOverrides)=='table'then dn=b.clone(dn)for dq,dr in dp.projectileSourceOverrides do dn[dq]=dr end end local dq=dn.launchSoundConfig if dn.launchSound and#dn.launchSound>0 
+then local dr=dq and dq.pitch aU.Controllers.AudioManager:playAudio(dn.launchSound[a.random(1,#dn.launchSound)],{playbackSpeedMultiplier=dr and(a.random()*(dr.Max-dr.Min)+dr.Min)or nil, 
+volumeMultiplier=dq and dq.volumeMultiplier or 1})end if dn.launchOverlaySound and dn.launchOverlaySound~=''then local dr=dq and dq.launchOverlayPitch aU.Controllers.AudioManager:playAudio(dn. 
+launchOverlaySound,{playbackSpeedMultiplier=dr and(a.random()*(dr.Max-dr.Min)+dr.Min)or nil})end end function FK.Watch(dm,dn,dp,dq,dr,ds)local dt=dr.Character if not dt or dp.Magnitude<=0 then 
+return end local du=OverlapParams.new()du.FilterType=q.RaycastFilterType.Include du.FilterDescendantsInstances={dt}local dv=a.clamp(a.ceil(dp.Magnitude/170),1,16)local dw=e.clock()local dx=dn local dy 
+dy=M.RunService.Heartbeat:Connect(function()local dz=e.clock()-dw if dz>(ds or 2)or not dt.Parent then dy:Disconnect()return end local dA=dn+dp*dz-k.new(0,0.5*dq*dz*dz,0)for dB=1,dv do if#w: 
+GetPartBoundsInBox(l.new(dx:Lerp(dA,dB/dv)),k.new(3,1,3),du)>0 then dy:Disconnect()aU.Controllers.ClientScript:Get'ProjectileHit':SendToServer(dm,dt)return end end if w:Raycast(dx,dA-dx,FK.Params)then dy: 
+Disconnect()return end dx=dA end)b.insert(FK.Watchers,dy)end function FK.Shoot(dm,dn,dp)FK.Remote=FK.Remote or aU.Controllers.ClientScript:Get'ProjectileFire' local dq=FK.Shots()if#dq>0 and#FHSlots.Calls<240 and(not FHSlots.Owner or FHSlots.Owner=='SilentAura'or F()>=FHSlots.Expires)then FK.Cycle=FK.Cycle%#dq+1 local dr=dq[FK.Cycle]local ds=aU. 
+Instances.ProjectileMeta[dr.Projectile]if F()>(FK.Rates[dr.Item.itemType]or 0)and ds and y(ds.launchVelocity)=='number'then FHSlots.Owner,FHSlots.Expires='SilentAura',F()+1 local dt=ds.gravitationalAcceleration or 
+196.2 local du=dp for dv,dw in(aU.Storage.Inventory.hotbar or{})do if dw.item and dw.item.tool==dr.Item.tool then FHSlots.Switch(dr.Item.tool,dr.Kit and 0.1 or 0.14)if FKO.Legit.Enabled then FHSlots.Select(dr.Item. 
+tool)end break end end if aw.Alive and a9.Enabled and FK.Combat(dm)then local dv=k.new(-(aU.Instances.BowConstants.RelX or 0),-(aU.Instances.BowConstants.RelY or 0),-(aU.Instances.BowConstants.RelZ or 0) 
+)local dw=(l.new(dn,dm.RootPart.Position)*l.new(dv)).Position local dx,dy=FHAim.Solve(dm,dw,ds.launchVelocity,dt,true)local dz={w.CurrentCamera,aw.Character}for dA,dB in aw.Entities do if dB.Character 
+then b.insert(dz,dB.Character)end end FK.Params.FilterDescendantsInstances=dz if dx and a9.Enabled and dy<=(ds.lifetimeSec or 3)and FHAim.Clear(dw,dx*ds.launchVelocity,dt,dy,FK.Params)then local dA=dx*ds. 
+launchVelocity local dB=aU.Controllers.IdUtil.generateId(8)FK.Flight=true if dr.Item.itemType:match'^ninja_chakram_%d+$'then FK.Chakram,FK.Back,FK.Seen=e.clock(),0,false end local dC=w:GetServerTimeNow()local dD=dr.Item. 
+itemType=='snowball'FK.Mark,FK.Hold,FK.Victim=dD and 0 or dC,dC+dy+(dD and 0.15 or 0.35),dm.Character FK.Watch(dB,dw,dA,dt,dm,ds.lifetimeSec)FK.Rates[dr.Item.itemType]=F()+(dr.Source.fireDelaySec or 0.1)FK.Next=F()+FKO.Rate.Value d. 
+spawn(function()local dE,dF=B(function()local dE=w:GetServerTimeNow()-FHPing.Get()/10 local dF={shotId=aU.Controllers.IdUtil.generateId(8),drawDurationSec=a.max(1,dr.Source.maxStrengthChargeSec or 0)} 
+return FK.Remote:CallServer(dr.Item.tool,dr.Ammo,dr.Projectile,dw,dn,dA,dB,dF,dE)end)FK.Flight=false local dG=dE and y(dF)=='table'and not not dF.accepted if FK.Mark==dC then FK.Hold=dG and a.max(FK.Hold,w:GetServerTimeNow()+dy+ 
+0.16)or dE and 0 or FK.Hold end if dG then FK.PlayLaunch(dr.Item,dr.Source)end end)end end if du then local dv=e.clock()if FHSlots.Switch(du)then FK.Swapped={Tool=du,Since=dv,Extra=dr.Kit and 0.1 or 0}end if FKO.Legit.Enabled 
+then FHSlots.Select(du)end end if FHSlots.Owner=='SilentAura'then FHSlots.Owner=nil end end end end  
+function FK.Paused() 
+ if FK.Chakram>0 and aU.Controllers.ChakramController.chakramIsLaunched then FK.Seen=true end 
+ if FK.Chakram>0 and FK.Seen and FK.Back==0 and not aU.Controllers.ChakramController.chakramIsLaunched then local Elapsed=e.clock()-FK.Chakram FK.Return,FK.Back=Elapsed<=1.5 and Elapsed or FK.Return,e.clock()end 
+ if w:GetServerTimeNow()<FK.Hold then return true end 
+ if FK.Chakram>0 and e.clock()-FK.Chakram<3 and(FK.Back>0 and e.clock()-FK.Back<0.15 or FK.Back==0 and e.clock()-FK.Chakram>(FK.Return>0 and FK.Return-0.22 or 0.5))then return true end 
+ if FK.Swapped then 
+  if e.clock()-FK.Swapped.Since<3 and(FHSlots.Answered~=FK.Swapped.Tool or FHSlots.Confirmed<FK.Swapped.Since or e.clock()-FHSlots.Confirmed<FK.Swapped.Extra)then return true end 
+  FK.Swapped=nil 
+ end 
+ return false 
+end 
+function FK.Damage(Event) 
+ if Event.fromEntity~=FHPlayer.Character then return end 
+ local Entity=Event.entityInstance 
+ if Event.damageType~=0 then 
+  local Time=Entity and Entity:GetAttribute'LastDamageTakenTime' 
+  if y(Time)=='number' and Entity==FK.Victim and FK.Mark>0 and Time>FK.Mark then FK.Mark,FK.Hold=0,Time+0.16 end 
+ end 
+end 
+function FK.Reset() 
+ FK.Flight,FK.Chakram,FK.Return,FK.Back,FK.Mark,FK.Hold,FK.Seen,FK.Victim,FK.Swapped,FK.Next=false,0,0,0,0,0,false,nil,nil,0 
+ b.clear(FK.Rates) 
+ for _,Connection in FK.Watchers do 
+  if Connection.Connected then Connection:Disconnect()end 
+ end 
+ b.clear(FK.Watchers) 
+ if FHSlots.Owner=='SilentAura' then FHSlots.Owner=nil end 
+end 
+ 
+local FH={Opts={},Next=0,Item={},Busy=false,Swap=0} 
 local FHParams=s.new() 
 FHParams.FilterType=q.RaycastFilterType.Exclude 
-local FHKeys={'Whim','Fast','Fast2','Frost','Poison','Void'} 
 function FH.Gate() 
  return #FHSlots.Calls<240 and(not FHSlots.Owner or FHSlots.Owner=='SilentAura' or F()>=FHSlots.Expires) 
 end 
@@ -5331,15 +5399,9 @@ function FH.Release()
  FH.Busy=false 
  if FHSlots.Owner=='SilentAura' then FHSlots.Owner=nil end 
 end 
-function FH.Find(Name) 
- for _,Item in(aU.Storage.Inventory.inventory.items or{})do 
-  if Item.itemType==Name then return Item end 
- end 
- return nil 
-end 
-function FH.Build(Item,Override) 
+function FH.Build(Item) 
  local Meta=aU.Instances.Items[Item.itemType] 
- local Source=Override or(Meta and Meta.projectileSource) 
+ local Source=Meta and Meta.projectileSource 
  if not Source or y(Source.projectileType)~='function' then return nil end 
  local Ammo=Item.itemType 
  if Source.ammoItemTypes and #Source.ammoItemTypes>0 then 
@@ -5352,26 +5414,6 @@ function FH.Build(Item,Override)
  local Ok,Projectile=B(Source.projectileType,Ammo) 
  if not Ok or y(Projectile)~='string' then return nil end 
  return{Item=Item,Ammo=Ammo,Projectile=Projectile,Source=Source} 
-end 
-function FH.List(List) 
- for _,Item in(aU.Storage.Inventory.inventory.items or{})do 
-  local Pick=FH.Build(Item) 
-  if Pick and(b.find(List,Pick.Ammo)or b.find(List,Item.itemType))then return Pick end 
- end 
- return nil 
-end 
-function FH.Whim() 
- local Item=FH.Find'mage_spellbook' 
- if not Item then return nil end 
- local Element=aU.Instances.BalanceFile.MAGE_ELEMENT_CYCLE[(FHPlayer:GetAttribute'MageElementIndex'or 0)+1] 
- local Ok,Unlocked=B(aU.Controllers.MageKitUtil.getUnlockedMageElements,FHPlayer) 
- if not Element or not Ok or y(Unlocked)~='table' or not b.find(Unlocked,Element)then Element='BASE' end 
- local Meta=aU.Controllers.MageKitUtil.MageElementMeta[Element] 
- return Meta and Meta.projectileSource and FH.Build(Item,Meta.projectileSource)or nil 
-end 
-function FH.Poison() 
- local Item=FH.Find'poison_splash_potion' 
- return Item and FH.Build(Item)or nil 
 end 
 function FH.Frost() 
  for _,Item in(aU.Storage.Inventory.inventory.items or{})do 
@@ -5427,43 +5469,15 @@ function FH.Fire(Target,Pick,Legit,Prev)
  FH.Back(Prev,Legit) 
  return Fired 
 end 
-function FH.Void(Prev,Legit) 
- local Axe=FH.Find'void_axe' 
- local Controller=aU.Controllers.VoidAxeController 
- if not Axe or not Controller or not aU.Controllers.AbilityController:canUseAbility('void_axe_jump',{disableBlockedAbilityAlert=true})then return false end 
- FHSlots.Switch(Axe.tool,0.05) 
- if Legit then FHSlots.Select(Axe.tool)end 
- Controller:useVoidAxe() 
- d.wait(0.1) 
- FH.Back(Prev,Legit) 
- return true 
-end 
 function FH.Cycle(Target,Prev) 
- local O=FH.Opts 
- local Ping=FHPlayer:GetNetworkPing() 
- local function Ready(Key) 
-  return O[Key]and O[Key].Enabled and F()>=(FH.Next[Key]or 0) 
- end 
- local function Try(Key,Pick,Legit,Rate) 
-  local Fired=false 
-  if Pick and F()>=(FH.Item[Pick.Item.itemType]or 0)then Fired=FH.Fire(Target,Pick,Legit,Prev)end 
-  FH.Next[Key]=F()+(Fired and Ping+Rate or 0.1) 
- end 
- if Ready'Whim' then Try('Whim',FH.Whim(),false,0.5)end 
- if Ready'Fast' then Try('Fast',FH.List(O.FastList.ListEnabled),O.FastLegit.Enabled,O.FastRate.Value)end 
- if Ready'Fast2' then Try('Fast2',FH.List(O.Fast2List.ListEnabled),O.Fast2Legit.Enabled,O.Fast2Rate.Value)end 
- if Ready'Poison' then Try('Poison',FH.Poison(),O.PoisonLegit.Enabled,O.PoisonRate.Value)end 
- if Ready'Void' then FH.Next.Void=F()+(FH.Void(Prev,O.VoidLegit.Enabled)and O.VoidRate.Value or 0.1)end 
- if Ready'Frost' then Try('Frost',FH.Frost(),O.FrostLegit.Enabled,O.FrostRate.Value)end 
+ local Pick=FH.Frost() 
+ local Fired=false 
+ if Pick and F()>=(FH.Item[Pick.Item.itemType]or 0)then Fired=FH.Fire(Target,Pick,FH.Opts.FrostLegit.Enabled,Prev)end 
+ FH.Next=F()+(Fired and FHPlayer:GetNetworkPing()+FH.Opts.FrostRate.Value or 0.1) 
 end 
 function FH.Run(Target,Prev) 
- if FH.Busy or not Target.RootPart then return end 
- local Due=false 
- for _,Key in FHKeys do 
-  local Opt=FH.Opts[Key] 
-  if Opt and Opt.Enabled and F()>=(FH.Next[Key]or 0)then Due=true break end 
- end 
- if not Due or not FH.Gate()then return end 
+ local Opt=FH.Opts.Frost 
+ if FH.Busy or not Target.RootPart or not Opt or not Opt.Enabled or F()<FH.Next or not FH.Gate()then return end 
  FH.Busy=true 
  FHSlots.Owner,FHSlots.Expires='SilentAura',F()+1.5 
  d.spawn(function() 
@@ -5471,6 +5485,7 @@ function FH.Run(Target,Prev)
   FH.Release() 
  end) 
 end 
+ 
 a9=a7.Categories.Combat:CreateModule{Name='SilentAura',Function=
 function(bW)if bW then bD+=1 local bX=bD bv=aU.Controllers.SwordController.playSwordEffect aU.Controllers.SwordController.playSwordEffect=function(bY,bZ,b_,b0)if not a9.Enabled or(b0 and b0.
 playAnimation==false)then return(bv)(bY,bZ,b_,b0)end if(F()-bA<0.4 or F()-bB<0.4)and F()-bz<(bi.Enabled and 0.11 or a.max(be.Value,0.11))then return end bz=F()return(bv)(bY,bZ,b_,b0)end local bY local
@@ -5484,14 +5499,14 @@ GetMouseLocation()local cc=a.huge for cd,ce in by[bY.Character]do if not ce.Pare
 )).Magnitude if cg and ch<cc then cc,ca=ch,ce.Position end end end local cb=k.new(bw:NextNumber()-0.5,bw:NextNumber()-0.5,bw:NextNumber()-0.5)*15*b3 b9.CFrame=b9.CFrame:Lerp(l.lookAt(b9.CFrame.
 Position,ca+cb),b8*b3)end elseif b2 then aw.Humanoid.AutoRotate=true b2=false end end b1:Update(b4 and aw.RootPart.Position+aw.RootPart.CFrame.LookVector*50 or nil,m.fromHSV(bu.Hue,bu.Sat,bu.Value),1-
 bu.Opacity,bt.Enabled)end))local b3=aG.Trail.new()local b4=1/60 a9:Clean(M.RunService.Heartbeat:Connect(function(b5)b4=b5 bx.Frame=a.min(b5*2,a.max(b5,0.01))if aw.Alive then b3:Track(aw.RootPart.
-Position,e.clock())end end))a9:Clean(aU.Events.EntityDamageEvent:Connect(function(b5)if b5.fromEntity~=a8.Character or b5.damageType~=0 or not b5.entityInstance then return end bx:Hear(b5.
+Position,e.clock())end end))a9:Clean(aU.Events.EntityDamageEvent:Connect(function(b5) FK.Damage(b5) if b5.fromEntity~=a8.Character or b5.damageType~=0 or not b5.entityInstance then return end bx:Hear(b5.
 entityInstance,true)end))local b5,b6,b7=0,0,-1 local b8,b9=0,-1 local ca local cb repeat d.wait()if a9.Enabled and bD==bX then local cc=false local cd=F()-aU.Controllers.SwordController.lastSwing
 local ce if aw.Alive and not(bj.Enabled and not M.UserInputService:IsMouseButtonPressed(q.UserInputType.MouseButton1)and(aU.Controllers.SwordController.lastSwing==cb or cd>0.3))and not(bm.Enabled and(
 cd>0.3 or aU.Controllers.SwordController.lastSwing==b7))and(aw.Character:GetAttribute'StunnedUntilTime'or 0)-w:GetServerTimeNow()<=0 and not aU.Controllers.AppController:isLayerOpen(aU.Instances.
 Layers.MAIN)then ce=bo.Enabled and aU.Storage.Inventory.inventory.hand or aU.Storage.Tools.Sword if ce and(not ce.tool or(bo.Enabled and(aU.Storage.Hand.Type~='sword'or aU.Controllers.DaoController.
 chargingMaid)))then ce=nil end end if ce then local cf=aU.Instances.Items[ce.tool.Name]local cg=aw.RootPart.Position local ch=aw.Targets{Origin=cg,Range=aU.Instances.CombatConstant.
 RAYCAST_SWORD_CHARACTER_DISTANCE+bf.Value,Players=ba.Players.Enabled,NPCs=ba.NPCs.Enabled,Invisible=ba.Invisible.Enabled,Wallcheck=ba.Walls.Enabled,Priority=ba.Priority.Value,Sort=bb.Value}[1]local ci
-=F()-b0<0.1 and bs or br bV.Adornee=bq.Enabled and ch and ch.RootPart or nil bV.Transparency=1-ci.Opacity bV.Color3=m.fromHSV(ci.Hue,ci.Sat,ci.Value)if ch and FH.Busy then elseif ch and aU.Storage.Hand.Tool~=ce.tool then for cj
+=F()-b0<0.1 and bs or br bV.Adornee=bq.Enabled and ch and ch.RootPart or nil bV.Transparency=1-ci.Opacity bV.Color3=m.fromHSV(ci.Hue,ci.Sat,ci.Value)if ch and(FH.Busy or FK.Paused())then elseif ch and aU.Storage.Hand.Tool~=ce.tool then for cj
 ,ck in(aU.Storage.Inventory.hotbar or{})do if ck.item and ck.item.tool==ce.tool and aU.Storage.Inventory.hotbarSlot~=cj-1 then aU.Controllers.Store:dispatch{type='InventorySelectHotbarSlot',slot=cj-1}
 break end end elseif ch then local cj=((M.UserInputService.KeyboardEnabled and w.CurrentCamera or aw.RootPart)).CFrame.LookVector*k.new(1,0,1)local ck=ch.RootPart.Position-cg local cl=ck*k.new(1,0,1)
 local cm=cl.Magnitude>0 and cj.Magnitude>0 and cj.Unit:Dot(cl.Unit)or 0 if cm>=a.cos(a.rad(bg.Value)/2)then if not bm.Enabled and F()-aU.Controllers.SwordController.lastSwing>=(bi.Enabled and(cf.sword
@@ -5512,9 +5527,9 @@ and ch.Humanoid.FloorMaterial==q.Material.Air)or a.abs(cv.Y)>0.01 local cG=cv*bH
 0)local cK=cH-cJ*a.min(cI.Magnitude,cp-bM)aU.Controllers.SwordController.lastAttack=w:GetServerTimeNow()bA=F()b5=a.max(b5+cs,F())b6=F()b7=aU.Controllers.SwordController.lastSwing if not cF or bw:
 NextNumber(0,100)<=bh:GetRandomValue()then bx:Mark((not bk.Enabled or cD<-b4/2)and-1 or cD,w:GetServerTimeNow(),e.clock(),cF or cB>cC-(bx.Least>aG.Constants.Anchor.Near and 5 or 2)or cv.Magnitude>21
 or aw.RootPart.AssemblyLinearVelocity.Magnitude>21 or a.abs(aw.RootPart.AssemblyLinearVelocity.Y)>1)ca,b9=ch,bx.Sent aU.Controllers.ClientScript:Get'SwordHit':SendToServer{weapon=ce.tool,chargedAttack
-={chargeRatio=0},entityInstance=ch.Character,validate={raycast={cameraPosition={value=cK},cursorDirection={value=cJ}},targetPosition={value=cH},selfPosition={value=cK}}} FH.Run(ch,ce.tool) else b8=F()+bx.Stride*aG.
+={chargeRatio=0},entityInstance=ch.Character,validate={raycast={cameraPosition={value=cK},cursorDirection={value=cJ}},targetPosition={value=cH},selfPosition={value=cK}}} if FKO.Fast and FKO.Fast.Enabled and not FH.Busy and not FK.Flight and F()>FK.Next then FK.Shoot(ch,cg,ce.tool)end FH.Run(ch,ce.tool) else b8=F()+bx.Stride*aG.
 Constants.Anchor.Tick end end end end else bZ=0 end else bV.Adornee=nil bZ=0 end if bx.Pending and bx.Sent==b9 and not cc and not aU.Storage.AntiHit then bx.Sends[#bx.Sends].Loose=true bx:Due(w:
-GetServerTimeNow(),e.clock())end end until not a9.Enabled or bD~=bX else if bv then aU.Controllers.SwordController.playSwordEffect=bv bv=nil end bz,bA,bB=0,0,0 b.clear(by)bV.Adornee=nil FH.Release()  if aw.Alive
+GetServerTimeNow(),e.clock())end end until not a9.Enabled or bD~=bX else if bv then aU.Controllers.SwordController.playSwordEffect=bv bv=nil end bz,bA,bB=0,0,0 b.clear(by)bV.Adornee=nil FH.Release() FK.Reset()  if aw.Alive
 then aw.Humanoid.AutoRotate=true end end end,Tooltip='Automatically aims and attacks nearby target'}ba=a9:CreateTargets{Players=true,NPCs=true}bd=a9:CreateSlider{Name='Aim speed',Min=1,Max=10,Default=
 6,Decimal=5,Tooltip='How fast the Aura is going to aim'}be=a9:CreateSlider{Name='Swing time',Min=0,Max=0.5,Default=0.42,Decimal=100,Darker=true,Visible=false}bf=a9:CreateSlider{Name=
 'Extra swing distance',Min=0,Max=6,Default=3,Decimal=5,Suffix=function(bW)return bW<=1 and'stud'or'studs'end,Tooltip='Where you will start swinging, not attacking'}bg=a9:CreateSlider{Name='Max angle',
@@ -5535,30 +5550,30 @@ then bu.Object.Visible=bX and bn.Enabled end end,Darker=true,Tooltip=[[Draws an 
 ,DefaultHue=0.44,DefaultSat=1,DefaultValue=1,DefaultOpacity=1,Darker=true,Visible=false}bq=a9:CreateToggle{Name='Show target',Default=true,Function=function(bX)if br and br.Object then br.Object.
 Visible=bX end if bs and bs.Object then bs.Object.Visible=bX end end}br=a9:CreateColorSlider{Name='Target color',DefaultHue=1,DefaultOpacity=0.5,Darker=true}bs=a9:CreateColorSlider{Name='Attack color'
 ,DefaultOpacity=0.5,Darker=true}bo=a9:CreateToggle{Name='Limit to items'} 
+local function FKShow(Keys,Enabled) 
+ for _,Key in Keys do 
+  local Opt=FKO[Key] 
+  if Opt and Opt.Object then Opt.Object.Visible=Enabled end 
+ end 
+end 
+FKO.Fast=a9:CreateToggle{Name='Fast Hits',Function=function(Enabled)FKShow({'List','Sophia','Whim','Nazar','Umeko','Lasso','Legit','Rate'},Enabled)end,Tooltip='Deals more damage quicker using projectiles'} 
+FKO.List=a9:CreateTextList{Name='Projectiles',Default={'arrow','snowball'},Tooltip='Projectiles to use for fasthits',Darker=true,Visible=false} 
+FKO.Sophia=a9:CreateToggle{Name='Use sophia',Tooltip=[[Also shoots sophia's frost staff, swapping it out of mist mode on its own]],Darker=true,Visible=false} 
+FKO.Whim=a9:CreateToggle{Name='Use whim',Tooltip=[[Also casts whim's magic book, follows whatever element you have cycled]],Darker=true,Visible=false} 
+FKO.Nazar=a9:CreateToggle{Name='Use nazar',Tooltip="Also shoots nazar's life bow, crossbow and headhunter",Darker=true,Visible=false} 
+FKO.Umeko=a9:CreateToggle{Name='Use umeko',Tooltip=[[Also throws umeko's chakram, waiting for it to come back between throws]],Darker=true,Visible=false} 
+FKO.Lasso=a9:CreateToggle{Name='Use Lasso',Tooltip=[[Also throws lassy's lasso, waiting out its cooldown between throws]],Darker=true,Visible=false} 
+FKO.Legit=a9:CreateToggle{Name='Legit Switch',Darker=true,Visible=false} 
+FKO.Rate=a9:CreateSlider{Name='Fire rate',Min=0,Max=2,Default=0.05,Decimal=100,Suffix='seconds',Darker=true,Visible=false} 
 local function FHShow(Keys,Enabled) 
  for _,Key in Keys do 
   local Opt=FH.Opts[Key] 
   if Opt and Opt.Object then Opt.Object.Visible=Enabled end 
  end 
 end 
-FH.Opts.Whim=a9:CreateToggle{Name='Whim Fast Hits',Tooltip="Casts whim's magic book at your target on every hit"} 
-FH.Opts.Fast=a9:CreateToggle{Name='Fast Hits',Function=function(Enabled)FHShow({'FastList','FastLegit','FastRate'},Enabled)end,Tooltip='Shoots projectiles from the list below at your target on every hit'} 
-FH.Opts.FastList=a9:CreateTextList{Name='Projectiles',Default={'arrow'},Darker=true,Visible=false} 
-FH.Opts.FastLegit=a9:CreateToggle{Name='Legit Switch',Darker=true,Visible=false} 
-FH.Opts.FastRate=a9:CreateSlider{Name='Fire rate',Min=0,Max=2,Default=1.2,Decimal=100,Suffix='seconds',Darker=true,Visible=false} 
-FH.Opts.Fast2=a9:CreateToggle{Name='Fast Hits 2',Function=function(Enabled)FHShow({'Fast2List','Fast2Legit','Fast2Rate'},Enabled)end,Tooltip='A second set of projectiles with its own fire rate'} 
-FH.Opts.Fast2List=a9:CreateTextList{Name='Projectiles 2',Default={'frosted_snowball'},Darker=true,Visible=false} 
-FH.Opts.Fast2Legit=a9:CreateToggle{Name='Legit Switch 2',Darker=true,Visible=false} 
-FH.Opts.Fast2Rate=a9:CreateSlider{Name='Fire rate 2',Min=0,Max=2,Default=0.45,Decimal=100,Suffix='seconds',Darker=true,Visible=false} 
 FH.Opts.Frost=a9:CreateToggle{Name='Frost Staff Hits',Function=function(Enabled)FHShow({'FrostLegit','FrostRate'},Enabled)end,Tooltip="Shoots sophia's frost staff at your target on every hit, swapping it out of mist mode on its own"} 
 FH.Opts.FrostLegit=a9:CreateToggle{Name='Frost Legit Switch',Darker=true,Visible=false} 
 FH.Opts.FrostRate=a9:CreateSlider{Name='Frost fire rate',Min=0,Max=2,Default=0.45,Decimal=100,Suffix='seconds',Darker=true,Visible=false} 
-FH.Opts.Poison=a9:CreateToggle{Name='Poison Fast Hits',Function=function(Enabled)FHShow({'PoisonLegit','PoisonRate'},Enabled)end,Tooltip='Throws a poison splash potion at your target on every hit'} 
-FH.Opts.PoisonLegit=a9:CreateToggle{Name='Poison Legit Switch',Darker=true,Visible=false} 
-FH.Opts.PoisonRate=a9:CreateSlider{Name='Poison fire rate',Min=0,Max=2,Default=1.2,Decimal=100,Suffix='seconds',Darker=true,Visible=false} 
-FH.Opts.Void=a9:CreateToggle{Name='Void Axe Fast Hits',Function=function(Enabled)FHShow({'VoidLegit','VoidRate'},Enabled)end,Tooltip='Uses the void axe jump while you fight, no line of sight needed'} 
-FH.Opts.VoidLegit=a9:CreateToggle{Name='Void Axe Legit Switch',Darker=true,Visible=false} 
-FH.Opts.VoidRate=a9:CreateSlider{Name='Void Axe fire rate',Min=0,Max=2,Default=1.2,Decimal=100,Suffix='seconds',Darker=true,Visible=false} 
 end)(),['Combat/Sprint']=(function()local a7=ar.Cat local a8 local a9 local ba a8=a7.Categories.Combat:CreateModule{Name=
 'Sprint',Function=function(bb)local bc=aU.Controllers.SprintController if not bb then if ba and bc.stopSprinting==ba then bc.stopSprinting=a9 end a9,ba=nil,nil bc:stopSprinting()return end a9=bc.
 stopSprinting ba=function(...)local bd=(a9)(...)bc:startSprinting()return bd end bc.stopSprinting=ba repeat if aw.Alive and not bc.sprinting then bc:startSprinting()end d.wait(0.25)until not a8.
