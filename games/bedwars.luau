@@ -1,18 +1,18 @@
 local a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z,A,B,C,D,E,F,G,H,I,J=math,table,string,task,os,bit32,buffer,coroutine,debug,Vector2,Vector3,CFrame,Color3,UDim,UDim2,Instance,Enum,Ray,
 RaycastParams,TweenInfo,Random,game,workspace,typeof,type,tostring,tonumber,pcall,select,rawget,next,tick,warn,assert,shared,setmetatable I.CatModules=I.CatModules or{}I.CatSections=I.CatSections or{}
 local K={}I.BundleStart,I.BundleFrame=e.clock(),0 local function BundlePause()if I.BundleFrame and e.clock()-I.BundleFrame>(e.clock()-I.BundleStart>0.6 and 0.016 or 0.006)and h.isyieldable()then d.
-wait()I.BundleFrame=e.clock()end end K.Loading=(function()local L=I.CatLoading if L and e.clock()-L<20 then error('[catvape] another copy is still loading, this copy stopped',0)end I.CatLoading=e.
+wait()I.BundleFrame=e.clock()end end K.Loading=(function()local L=I.CatLoading if L and e.clock()-L<20 then error('[carfty] another copy is still loading, this copy stopped',0)end I.CatLoading=e.
 clock()return true end)()BundlePause()local L=cloneref or function(L)return L end BundlePause()local M=J({},{__index=function(M,N)if N=='LocalPlayer'then return M.Players.LocalPlayer end rawset(M,N,L(
 v:GetService(N)))return D(M,N)end})I.CatModules['core/Services.luau']=M BundlePause()local N=readfile or function(N)return''end BundlePause()local O=isfile or function(O)return N(O)==''end
 BundlePause()local P=newcclosure or function(P)return h.wrap(function(...)local Q=b.pack(...)repeat Q=b.pack(h.yield(P(b.unpack(Q,1,Q.n))))until false end)end I.CatModules['core/env/newcclosure.luau']
-=P BundlePause()local Q=(function()local Q=K.Loading local R=I.CatMatchHold if R then return R end R={Flag='catvape/matchdodge.txt',Held=false,Claimed=false,Started=e.clock(),Release=function()local S
+=P BundlePause()local Q=(function()local Q=K.Loading local R=I.CatMatchHold if R then return R end R={Flag='carfty/matchdodge.txt',Held=false,Claimed=false,Started=e.clock(),Release=function()local S
 =I.CatMatchHold if not S.Held then return end S.Held=false if S.Connect then local T=S.Connect S.Connect=nil T.Remote:FireServer(b.unpack(T.Args,1,(T.Args).n))end if S.Ready then local T=S.Ready S.
 Ready=nil T:FireServer()end if S.OnRelease then d.spawn(S.OnRelease)end end}I.CatMatchHold=R local S=v.GameId==2619619496 and v.PlaceId~=6872265039 local T=S and O(R.Flag)and N(R.Flag)=='true'if T and
 hookmetamethod and getnamecallmethod and checkcaller and not M.LocalPlayer:GetAttribute'PlayerConnected'then R.Held=true local U U=hookmetamethod(v,'__namecall',P(function(V,...)if R.Held and not
 checkcaller()and getnamecallmethod()=='FireServer'then local W=z(V)if W=='PlayerConnect'then R.Connect={Remote=V,Args=b.pack(...)}return nil elseif W=='PlayerReady'then R.Ready=V return nil end end
 return U(V,...)end))d.delay(45,function()if not R.Claimed then R.Release()end end)end return R end)()BundlePause()K.getcustomasset=(function()local R=getcustomasset local S=function(S)if not R or not
 O(S)then return''end return R(S)end return S end)()BundlePause()local R=writefile or function(R,S)return nil end BundlePause()local aa=(function()local S=K.getcustomasset local T=
-'catvape/ui/assets/dropdown'local U,V=B(function()local U=S(`{T}/proxima.ttf`)local V=S(`{T}/proximabd.ttf`)if U==''or V==''then return''end local W=`{T}/proxima.json`local X=M.HttpService:JSONEncode{
+'carfty/ui/assets/dropdown'local U,V=B(function()local U=S(`{T}/proxima.ttf`)local V=S(`{T}/proximabd.ttf`)if U==''or V==''then return''end local W=`{T}/proxima.json`local X=M.HttpService:JSONEncode{
 name='Proxima',faces={{name='Regular',weight=400,style='normal',assetId=U},{name='SemiBold',weight=600,style='normal',assetId=V},{name='Bold',weight=700,style='normal',assetId=V}}}if not O(W)or N(W)~=
 X then R(W,X)end return S(W)end)local W=U and V~=''and V or Font.fromEnum(q.Font.Arial).Family local X={'Main','Text','Arrow','ArrowHover','Stroke','Secondary','Star','Input','Primary'}local Y={Dark={
 {26,25,26},{200,200,200},{140,140,140},{220,220,220},{85,85,85},{163,163,163},{122,122,122},{20,20,20},{209,209,209}},Light={{247,247,249},{50,50,57},{101,101,109},{22,22,27},{204,204,212},{88,88,96},
@@ -125,17 +125,17 @@ else(al).Parent until al==nil if am then aj=am:GetPropertyChangedSignal'Visible'
 AncestryChanged:Connect(Check)ah.Destroying:Once(function()if aj then aj:Disconnect()end if ak then ak:Disconnect()end end)Check()end return function(ah,ai,aj,ak,al)aj.FontFace=ai aj.TextSize=ah local
 am=ae.New(al or'TextLabel',aj,ak)if not ab.Native and ai==aa.Font and ah%1==0 and ah>=9 and ah<=15 then Later(am,`px-regular-{ah}`)end return am end end)()BundlePause()local ai=isfolder or function(ai
 )return false end BundlePause()local aj=makefolder or function(aj)return nil end BundlePause()local ak=listfiles or function(ak)return{}end BundlePause()K.delfile=delfile or function(al)end
-BundlePause()local al=(function()local al=K.delfile local am='catvape/dropdown'local an={Folder=`{am}/profiles`,Gui=`{am}/gui.json`,Pointer=`{am}/profile.txt`}local function Ensure()for ao,ap in{
-'catvape',am,an.Folder}do if not ai(ap)then B(aj,ap)end end end local function Put(ao,ap)local aq,ar=B(N,ao)if aq and O(ao)and ar==ap then return true end local as=`{ao}.bak`Ensure()B(R,as,ap)local at
-,au=B(N,as)if not at or au~=ap then G(`[catvape] could not save {ao}, kept the last good copy`)return false end return(B(R,ao,ap))end function an.Clean(ao)local ap=c.gsub(ao,'[\\/:*?"<>|%c]','')ap=c.
+BundlePause()local al=(function()local al=K.delfile local am='carfty/dropdown'local an={Folder=`{am}/profiles`,Gui=`{am}/gui.json`,Pointer=`{am}/profile.txt`}local function Ensure()for ao,ap in{
+'carfty',am,an.Folder}do if not ai(ap)then B(aj,ap)end end end local function Put(ao,ap)local aq,ar=B(N,ao)if aq and O(ao)and ar==ap then return true end local as=`{ao}.bak`Ensure()B(R,as,ap)local at
+,au=B(N,as)if not at or au~=ap then G(`[carfty] could not save {ao}, kept the last good copy`)return false end return(B(R,ao,ap))end function an.Clean(ao)local ap=c.gsub(ao,'[\\/:*?"<>|%c]','')ap=c.
 gsub(ap,'^%s+','')ap=c.gsub(ap,'%s+$','')return c.sub(ap,1,32)end function an.List()local ao={}if not ai(an.Folder)then return ao end for ap,aq in ak(an.Folder)do local ar=c.match(aq,
 '([^/\\]+)%.json$')if ar then b.insert(ao,ar)end end return ao end function an.Read(ao)for ap,aq in{ao,`{ao}.bak`}do local ar,as=B(function()return O(aq)and M.HttpService:JSONDecode(N(aq))or nil end)
-if ar and y(as)=='table'then return as end end local ap,aq=B(N,ao)if ap and O(ao)and y(aq)=='string'and aq~=''then G(`[catvape] {ao} is damaged, a copy was kept as {ao}.corrupt`)B(R,`{ao}.corrupt`,aq)
-end return{}end function an.Write(ao,ap)local aq,ar=B(M.HttpService.JSONEncode,M.HttpService,ap)if not aq then G(`[catvape] could not encode {ao}: {ar}`)return end if E(ap)==nil and E(an.Read(ao))~=
+if ar and y(as)=='table'then return as end end local ap,aq=B(N,ao)if ap and O(ao)and y(aq)=='string'and aq~=''then G(`[carfty] {ao} is damaged, a copy was kept as {ao}.corrupt`)B(R,`{ao}.corrupt`,aq)
+end return{}end function an.Write(ao,ap)local aq,ar=B(M.HttpService.JSONEncode,M.HttpService,ap)if not aq then G(`[carfty] could not encode {ao}: {ar}`)return end if E(ap)==nil and E(an.Read(ao))~=
 nil then return end Put(ao,ar)end function an.Delete(ao)for ap,aq in{`{an.Folder}/{ao}.json`,`{an.Folder}/{ao}.json.bak`}do if O(aq)then B(al,aq)end end end function an.Current()local ao={}for ap,aq
 in{an.Pointer,`{an.Pointer}.bak`}do local ar,as=B(N,aq)local at=ar and O(aq)and y(as)=='string'and an.Clean(as)or''if at~=''and(O(`{an.Folder}/{at}.json`)or O(`{an.Folder}/{at}.json.bak`))then return
 at end if at~=''then b.insert(ao,at)end end return ao[1]or'default'end function an.SetCurrent(ao)Put(an.Pointer,ao)end return an end)()BundlePause()local am=(function()local am=`{I.VapeDeveloper and
-'catprivate'or'catsix'}/profiles`local an='catvape/dropdown/sync.json'local ao=2619619496 local ap=2 local aq={}local ar={'6872265039','6872274481'}local as={Players='Players',NPCs='NPCs',Invisible=
+'carftyprivate'or'carftyold'}/profiles`local an='carfty/dropdown/sync.json'local ao=2619619496 local ap=2 local aq={}local ar={'6872265039','6872274481'}local as={Players='Players',NPCs='NPCs',Invisible=
 'Ignore invisible',Walls='Ignore behind walls',Priority='Priority'}local at={{From='Crosshair',To='Modules/Legit/CrossHair',Legit=true},{From='Viewmodel',To='Modules/Legit/ViewModel',Legit=true},{From
 ='PickupRange',To='Modules/PickUpRange',Legit=false},{From='Breaker',To='Modules/Nuker',Legit=false},{From='Bed Break Effect',To='Modules/Legit/BedBreakEffect',Legit=true},{From='Damage Indicator',To=
 'Modules/Legit/DamageIndicator',Legit=true},{From='Hit Color',To='Modules/Legit/HitColor',Legit=true},{From='Potion Status',To='Modules/Legit/PotionStatus',Legit=true},{From='Reach Display',To=
@@ -246,7 +246,7 @@ aA,aB)for aC,aD in ak(am)do local aE=c.match(aD,`([^/\\]+){aB}%.txt$`)if aE and 
 'Settings/GUI/Auto sort tabs']=false}local aD=y(aA.Categories)=='table'and aA.Categories or{}for aE,aF in{'Combat','Blatant','Render','Utility','World','Inventory','Kits','Profiles','Favorites'}do
 local aG=aD[aF]local aH=Place(aG)if aH then aH.Expanded=aG.Expanded==true aC[`Categories/{aF}`]=aH aC[`Main/{aF}`]=if aF=='Favorites'then aG.Standalone==true else aG.Enabled==true end end local aE=aA.
 v==1 and y(aD.Main)=='table'and aD.Main or{}aC.Main=Place(aE)for aF,aG in{GUI={'Blur background','Blur intensity','HUD blur','GUI bind indicator','Show tooltips','Show legit mode','Auto rescale',
-'Scale','Rainbow speed','Rainbow update rate','Search bar style','Hide CatVape Button'},Notifications={'Notifications','Toggle alert'}}do local aH=y(aE.Settings)=='table'and aE.Settings[aF]for aI,aJ
+'Scale','Rainbow speed','Rainbow update rate','Search bar style','Hide Carfty Button'},Notifications={'Notifications','Toggle alert'}}do local aH=y(aE.Settings)=='table'and aE.Settings[aF]for aI,aJ
 in(y(aH)=='table'and aG or{})do local aK=Convert(aH[aJ])if aK~=nil then aC[`Settings/{aF}/{aJ}`]=aK end end end local aF=y(aE.Settings)=='table'and aE.Settings.Settings local aG=y(aF)=='table'and aF[
 'GUI Theme']local aH=Bound(y(aF)=='table'and aF['Rebind GUI']or aA.v~=1 and aA.Keybind or nil)if y(aG)=='table'then aC['Settings/Settings/GUI Theme']={Hue=aG.Hue,Sat=aG.Sat,Value=aG.Value,Notch=not aG
 .CustomColor and aG.Notch or nil,Rainbow=aG.Rainbow==true}end if aH and#aH.Keys>0 then aC['Settings/Settings/Rebind GUI']={Keys=aH.Keys,Hold=aH.Hold}end for aI,aJ in{'Text GUI','Target Info'}do local
@@ -601,8 +601,8 @@ BackgroundTransparency=1,Image=aq:Icon'v4mini',ImageColor3=aq:Color(),Position=o
 fromOffset(0,37),Size=o.new(1,0,1,-33),Parent=ar})local av=ae.New('UIListLayout',{HorizontalAlignment=q.HorizontalAlignment.Center,SortOrder=q.SortOrder.LayoutOrder,Parent=au})local aw=ae.New(
 'TextButton',{BackgroundTransparency=1,Position=o.new(1,-40,0,0),Size=o.fromOffset(40,40),Text='',Parent=ar})aq:Tip(aw,'Open settings')local ax=ae.New('ImageLabel',{BackgroundTransparency=1,Image=aq:
 Icon'settings',ImageColor3=aa.Icon,Position=o.fromOffset(15,12),Size=o.fromOffset(14,14),Parent=aw})local ay=ae.New('ImageButton',{BackgroundTransparency=1,Image=aq:Icon'discord',Position=o.new(1,-56,
-0,11),Size=o.fromOffset(16,16),Parent=ar})aq:Tip(ay,'Join discord')aw.MouseEnter:Connect(function()ax.ImageColor3=aa.Text end)aw.MouseLeave:Connect(function()ax.ImageColor3=aa.Icon end)ay.
-MouseButton1Click:Connect(function()B(ap,'https://discord.gg/catvape')aq.Tooltip.Text='Copied!'end)av:GetPropertyChangedSignal'AbsoluteContentSize':Connect(function()ar.Size=o.fromOffset(220,42+av.
+0,11),Size=o.fromOffset(16,16),Parent=ar})aq:Tip(ay,'Copy Carfty link')aw.MouseEnter:Connect(function()ax.ImageColor3=aa.Text end)aw.MouseLeave:Connect(function()ax.ImageColor3=aa.Icon end)ay.
+MouseButton1Click:Connect(function()B(ap,'https://github.com/5rmsn4tt2c-ux/Carfty')aq.Tooltip.Text='Copied!'end)av:GetPropertyChangedSignal'AbsoluteContentSize':Connect(function()ar.Size=o.fromOffset(220,42+av.
 AbsoluteContentSize.Y/aq.Scale.Scale)end)b.insert(aq.Painters,function()at.ImageColor3=aq:Color()local az,aA,aB=aa.Main:ToHSV()aq:Tween(as,{ImageColor3=if aB>0.5 then aa.Text else m.new(1,1,1)},aa.
 Tween)end)local aA={Key='Main',Options={},Count=0,Object=ar,List=au,Settings=aw}aq:Register('Main',function()return{X=ar.Position.X.Offset,Y=ar.Position.Y.Offset}end,function(aB)local aC=y(aB)==
 'table'and aB or{}ar.Position=if y(aC.X)=='number'and y(aC.Y)=='number'then o.fromOffset(aC.X,aC.Y)else o.fromOffset(6,60)end)return aA end end)()BundlePause()K.Entry=function(ap,aq,ar,as)as.Count+=1
@@ -647,7 +647,7 @@ Connect(function()if not aD.Enabled then aK.ImageColor3=aa.Icon end end)aI.Destr
 aI end aD={Name=at.Name,Enabled=false,Key=`Modules/{at.Name}`,Options={},Count=0,Index=0,Top=at.Top==true,Paid=ar.Paid==true,Hidden=false,SetHidden=function(aG,aH)aD.Hidden=aH Paint()ar:Save()end,
 ExtraText=at.ExtraText,Maid={},Category=as,Children=aE,Toggle=function(aG,aH)local aI=if aH==nil then not aD.Enabled else aH if aI==aD.Enabled or(aI and aD.Removed)then return end aD.Enabled=aI Paint(
 )if not aI then ar:Clear(aD.Maid)end if ar.Listing and not ar.Listed then ar.Listed=true d.defer(function()ar.Listed=false if ar.Listing then ar.Listing()end end)end ar:Save()d.spawn(function()ac(8)
-local aJ,aK=xpcall(au,function(aJ)return`{aJ}\n{i.traceback(nil,2)}`end,aI)if not aJ then G(`[catvape] {at.Name} errored turning {aI and'on'or'off'} : {aK}`)ar.Notify('catvape',`{at.Name} errored, check your console`
+local aJ,aK=xpcall(au,function(aJ)return`{aJ}\n{i.traceback(nil,2)}`end,aI)if not aJ then G(`[carfty] {at.Name} errored turning {aI and'on'or'off'} : {aK}`)ar.Notify('carfty',`{at.Name} errored, check your console`
 ,10,'alert')end end)end,Clean=function(aG,aH)b.insert(aD.Maid,aH)return aH end,Expand=function(aG,aH,aI)local aJ=aI or av[1]if aE.Parent~=aJ.Parent then aE.Visible=false aE.Parent=aJ.Parent aE.
 LayoutOrder=aJ.LayoutOrder+1 end aE.Visible=if aH==nil then not aE.Visible else aH aD.Bind:SetVisible(aE.Visible or aw[av[1] ]==true)Paint()end,Row=Build,Removed=false,Remove=function(aG)if aD.Removed
 then return end for aH=#ar.Items,1,-1 do local aI=ar.Items[aH].Key local aJ=c.sub(aI,#aD.Key+1,#aD.Key+1)if c.sub(aI,1,#aD.Key)==aD.Key and(aJ==''or aJ=='/'or aJ=='#')then ar.Data[aI]=ar.Items[aH].
@@ -684,7 +684,7 @@ Expanded and 0 or 180 local aI=a.min(41+aE.AbsoluteContentSize.Y/aq.Scale.Scale,
 Modules[aI].Paid then return as.Modules[aH].Paid end return aH<aI end)for aH,aI in aG do local aJ=as.Modules[aI]aJ.Index=aH aJ.Object.LayoutOrder=aH*2 if aJ.Children.Parent==aC then aJ.Children.
 LayoutOrder=aH*2+1 end end end,Sync=function()local aG=0 for aH,aI in as.Modules do aG+=aI.Hidden and 1 or 0 end ax.Visible=aF and not aq.Editing aB.Visible=aq.Editing ay.Image=aq:Icon(aG>0 and
 'newhide'or'editlarge')ay.Position=o.fromOffset(aG>0 and 3 or 4,14)ay.Size=o.fromOffset(aG>0 and 14 or 12,12)aA.Text=aG>0 and z(aG)or''aA.Visible=aG>0 and ax.Visible end,CreateModule=function(aG,aH)
-local aI=aq.Modules[aH.Name]if aI then G(`[catvape] module {aH.Name} already exists, replacing it`)aI:Remove()end local aJ=ap(aq,as,aH)as.Modules[aH.Name]=aJ aq.Modules[aH.Name]=aJ as.Sort()return aJ
+local aI=aq.Modules[aH.Name]if aI then G(`[carfty] module {aH.Name} already exists, replacing it`)aI:Remove()end local aJ=ap(aq,as,aH)as.Modules[aH.Name]=aJ aq.Modules[aH.Name]=aJ as.Sort()return aJ
 end}av.MouseButton1Click:Connect(function()as:Expand()end)av.MouseButton2Click:Connect(function()as:Expand()end)av.MouseEnter:Connect(function()aw.ImageColor3=aa.ArrowHover end)av.MouseLeave:Connect(
 function()aw.ImageColor3=aa.Arrow end)b.insert(aq.Painters,as.Sync)ax.MouseButton1Click:Connect(function()Mode(true)end)ax.MouseButton2Click:Connect(function()as:Expand()end)ax.MouseEnter:Connect(
 function()ay.ImageColor3=aa.ArrowHover end)ax.MouseLeave:Connect(function()ay.ImageColor3=aa.Arrow end)aB.MouseButton1Click:Connect(function()Mode(false)end)aB.MouseEnter:Connect(function()aB.
@@ -699,7 +699,7 @@ TextXAlignment=q.TextXAlignment.Left,Parent=as})local at=ae.New('ImageButton',{A
 Bright,ImageTransparency=0.5,Position=o.new(1,-28,0,11),Size=o.fromOffset(20,20),Parent=as},{ae.New('UICorner',{CornerRadius=n.new(1,0)})})local au=ae.New('ImageButton',{BackgroundTransparency=1,Image
 =ap:Icon'backmini',ImageColor3=aa.Icon,Position=o.fromOffset(12,14),Size=o.fromOffset(14,14),Parent=as})local av=ae.New('Frame',{BackgroundColor3=aa.Main,Name='Children',Position=o.fromOffset(0,41),
 Size=o.new(1,0,1,-57),Parent=as})ae.New('Frame',{BackgroundColor3=m.new(1,1,1),BackgroundTransparency=0.928,Size=o.new(1,0,0,1),Parent=av})local aw=ae.New('UIListLayout',{HorizontalAlignment=q.
-HorizontalAlignment.Center,SortOrder=q.SortOrder.LayoutOrder,Parent=av})if ar.Main then ah(10,aa.Font,{BackgroundTransparency=1,Position=o.new(0,0,1,-16),Size=o.new(1,-4,0,16),Text='catvape.dev',
+HorizontalAlignment.Center,SortOrder=q.SortOrder.LayoutOrder,Parent=av})if ar.Main then ah(10,aa.Font,{BackgroundTransparency=1,Position=o.new(0,0,1,-16),Size=o.new(1,-4,0,16),Text='Carfty',
 TextColor3=aa.Muted,TextXAlignment=q.TextXAlignment.Right,Parent=as})end local ax={Name=ar.Name,Key=`Settings/{ar.Name}`,Options={},Count=0,Object=as,List=av}for ay,aA in ao do ax[`Create{ay}`]=
 function(aB,aC)return aA(ap,av,aC,ax)end end at.MouseEnter:Connect(function()at.ImageTransparency=0.3 ap:Tween(at,{BackgroundTransparency=0.6},aa.Tween)end)at.MouseLeave:Connect(function()at.
 ImageTransparency=0.5 ap:Tween(at,{BackgroundTransparency=1},aa.Tween)end)at.MouseButton1Click:Connect(function()as.Visible=false end)au.MouseEnter:Connect(function()au.ImageColor3=aa.Text end)au.
@@ -772,7 +772,7 @@ fromScale(1,0)},aa.Tween)d.delay(0.2,function()if aK.BackgroundTransparency>0.99
 =ar.Category or'Game',Enabled=false,Favorited=false,Key=`Modules/Legit/{ar.Name}`,Popup=aq.Holder,Options={},Count=0,Maid={},Object=aD,Removed=false,Toggle=function(aR,aS)local aT=if aS==nil then not
 aC.Enabled else aS if aT==aC.Enabled or(aT and aC.Removed)then return end aC.Enabled=aT if aw then aw.Visible=aT and not ap.Click.Visible if not aT then aC:Select(false)end end Paint(aa.Tween)ap:
 Tween(aH,{Position=o.fromOffset(aT and 12 or 2,2)},aa.Tween)if not aT then ap:Clear(aC.Maid)end ap:Save()d.spawn(function()ac(8)local aU,aV=xpcall(as,function(aU)return`{aU}\n{i.traceback(nil,2)}`end,
-aT)if not aU then G(`[catvape] {ar.Name} errored turning {aT and'on'or'off'} : {aV}`)ap.Notify('catvape',`{ar.Name} errored, check your console`,10,'alert')end end)end,Clean=function(aR,aS)b.insert(aC
+aT)if not aU then G(`[carfty] {ar.Name} errored turning {aT and'on'or'off'} : {aV}`)ap.Notify('carfty',`{ar.Name} errored, check your console`,10,'alert')end end)end,Clean=function(aR,aS)b.insert(aC
 .Maid,aS)return aS end,Select=function(aR,aS)if not ax or not aA or not aB then return end if aS then if aq.Selected==aC then return end if aq.Selected then aq.Selected:Select(false)end aq.Selected=aC
 aB.Thickness=0 Outline()elseif aq.Selected==aC then aq.Selected=nil end if not aS and aA.Visible then aP.Parent=aL aA.Visible=false end ax.Visible=aS end,ShowSettings=function(aR,aS)if aS and aw and
 aA then local aT=aw.AbsolutePosition.X+aw.AbsoluteSize.X+224*ap.Scale.Scale>ap.Gui.AbsoluteSize.X aP.Parent=aA aA.Position=aT and o.fromOffset(-216,30)or o.new(1,4,0,30)aA.Visible=true Fit()return end
@@ -829,7 +829,7 @@ au},{ae.Corner(5),ae.New('UIShadow',{BlurRadius=n.new(0,13),Transparency=0.25}),
 Group='All',Search='',Modules={},Object=av,Holder=au,List=aB,Refresh=function()local aG=0 for aH,aI in at.Modules do local aJ=at.Group=='All'or at.Group==aI.Category or(at.Group=='Favorite'and aI.
 Favorited)aI.Object.Visible=aJ and(at.Search==''or c.find(c.lower(aH),at.Search,1,true)~=nil)aG+=aI.Object.Visible and 1 or 0 end aD.Visible=aG==0 and at.Group=='Favorite'end,Sort=function()local aG={
 }for aH in at.Modules do b.insert(aG,aH)end b.sort(aG)for aH,aI in aG do at.Modules[aI].Object.LayoutOrder=aH end end,Open=function()av.Position=o.new(0.5,-350,0.5,-194)ar(true,true)end,Close=function
-()ar(true)end,CreateModule=function(aG,aH)local aI=at.Modules[aH.Name]if aI then G(`[catvape] legit module {aH.Name} already exists, replacing it`)aI:Remove()end local aJ=ap(aq,at,aH)at.Modules[aH.
+()ar(true)end,CreateModule=function(aG,aH)local aI=at.Modules[aH.Name]if aI then G(`[carfty] legit module {aH.Name} already exists, replacing it`)aI:Remove()end local aJ=ap(aq,at,aH)at.Modules[aH.
 Name]=aJ at.Sort()at.Refresh()return aJ end}local aG=25 for aH,aI in{'Favorite','All','HUD','Game'}do local aJ=ah(12,aa.Font,{AutoButtonColor=false,BackgroundTransparency=1,Name=aI,Position=o.
 fromOffset(aG,46),Size=o.fromOffset(aq:Measure(aI,12,aa.Font).X,20),Text=aI,TextColor3=aI==at.Group and m.new(1,1,1)or aa.Secondary,Parent=av},nil,'TextButton')local aK=ae.New('Frame',{
 BackgroundTransparency=1,Name='Underline',Position=o.fromOffset(0,17),Size=o.new(1,2,0,2),Visible=aI==at.Group,Parent=aJ})for aL=0,(aJ.Size.X.Offset+2)//4 do ae.New('Frame',{BackgroundColor3=aa.
@@ -1037,7 +1037,7 @@ aS=a.max(aR.Health/aR.MaxHealth,0)ar:Tween(aJ,{Size=o.fromScale(a.min(aS,1),1),B
 )},t.new(0.3))if aN.Health>aR.Health and aN.LastTarget==aR then ar:Tween(aE,{BackgroundTransparency=0.3})ar:Tween(aE,{BackgroundTransparency=1},t.new(0.5))end aN.Health=aR.Health aN.MaxHealth=aR.
 MaxHealth end if not aR.Character then b.clear(aR)end if aN.LastTarget~=aR then for aS,aT in aN.Stats do aN:SetStat(aT,0)end aN.TargetChanged:Fire(aR)end aN.LastTarget=aR end}return aA end end)()
 BundlePause()local aq=(function()local aq=L(v:GetService'Players')return function()return aq.LocalPlayer:WaitForChild'PlayerGui'end end)()BundlePause()K.Theme2=(function()local ar=K.getcustomasset
-local as='catvape/ui/assets/compacted'local at,au=B(function()local at={}for au,av in{{'Regular',400},{'Medium',500},{'Semibold',600}}do b.insert(at,{name=av[1],weight=av[2],style='normal',assetId=ar(
+local as='carfty/ui/assets/compacted'local at,au=B(function()local at={}for au,av in{{'Regular',400},{'Medium',500},{'Semibold',600}}do b.insert(at,{name=av[1],weight=av[2],style='normal',assetId=ar(
 `{as}/SF-Pro-Text-{av[1]}.otf`)})end local au=`{as}/SF-Pro-Text.json`local av=M.HttpService:JSONEncode{name='SF Pro Text',faces=at}if not O(au)or N(au)~=av then R(au,av)end return ar(au)end)local av={
 'Window','Panel','Side','Border','Card','Heading','CardBorder','Hairline','Raise','Control','ControlBorder','Hover','Press','Focus','Track','Knob','KnobOn','Text','Bright','Dim','Muted','Placeholder',
 'Disabled','Danger','Avatar','AvatarGlyph','Tooltip','Menu','MenuPick'}local function Palette(aw)local ax={}for ay,aA in aw do ax[av[ay] ]=m.fromRGB(aA[1],aA[2],aA[3])end return ax end local aw={Dark=
@@ -1122,13 +1122,13 @@ byte(aw),0x5c))end)return Sha1(`{aw}{Sha1(`{av}{at}`)}`)end return{Sha1=Sha1,Hma
 unpack('>I4',au,av),0x7fffffff)return c.format('%06d',aw%1000000)end,Decode=function(as)local at=c.gsub(as,'[^%w%+/]','')local au={}for av=1,#at,4 do local aw=0 local ax=0 for ay=av,a.min(av+3,#at)do
 aw=aw*64+((c.find(ar,c.sub(at,ay,ay),1,true)))-1 ax+=1 end aw*=64^(4-ax)for ay=1,ax-1 do b.insert(au,c.char(f.extract(aw,24-ay*8,8)))end end return b.concat(au)end}end)()BundlePause()K.request=request
 or http_request or function(ar)return{Success=false,StatusCode=0,Body=''}end I.CatModules['core/env/request.luau']=K.request BundlePause()K.Spotify2=(function()local ar=K.Hash local as=K.request local
-at=K.getcustomasset local au=M.HttpService local av='catvape/ui/spotify.json'local aw='catvape/ui/spotify'local ax=[[Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:158.0) Gecko/20100101 Firefox/158.0]]
+at=K.getcustomasset local au=M.HttpService local av='carfty/ui/spotify.json'local aw='carfty/ui/spotify'local ax=[[Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:158.0) Gecko/20100101 Firefox/158.0]]
 local ay='harmony:4.81.1-1f3d48b7f'local function Decode(aA)local aB,aC=B(au.JSONDecode,au,aA or'')return aB and aC or nil end local function Form(aA)local aB={}for aC,aD in aA do b.insert(aB,`{aC}={
 au:UrlEncode(aD)}`)end return b.concat(aB,'&')end local aA={}for aB,aC in{'writer','writers','producer','producers','composer','composers','lyricist','lyricists','lyrics','music','arranger',
 'arrangement','mixing','mixed','mastering','mastered','engineer','recording','vocals','programming'}do aA[aC]=true end local function Clean(aB)return(c.gsub(c.lower(aB),'[%s%p]',''))end local function 
 Fetch(aB)local aC,aD=B(as,aB)return aC and y(aD)=='table'and aD or{StatusCode=0,Body=z(aD)}end local function Parse(aB)local aC={}for aD in c.gmatch(aB,'[^\n]+')do local aE,aF,aG=c.match(aD,
 '^%[(%d+):(%d+%.?%d*)%]%s*(.-)%s*$')if aE and aF and aG and aG~=''then b.insert(aC,{Time=((A(aE)))*60000+((A(aF)))*1000,Text=aG})end end return aC end local function Lrclib(aB)local aC={['User-Agent']
-='catvape-hud'}local aD=Form{track_name=aB.Name,artist_name=aB.Artist,album_name=aB.Album,duration=z(a.round(aB.Duration/1000))}local aE=Decode(Fetch{Url=`https://lrclib.net/api/get?{aD}`,Method='GET'
+='carfty-hud'}local aD=Form{track_name=aB.Name,artist_name=aB.Artist,album_name=aB.Album,duration=z(a.round(aB.Duration/1000))}local aE=Decode(Fetch{Url=`https://lrclib.net/api/get?{aD}`,Method='GET'
 ,Headers=aC}.Body)if not(y(aE)=='table'and aE.syncedLyrics)then local aF=Form{track_name=aB.Name,artist_name=aB.Artist}local aG=Decode(Fetch{Url=`https://lrclib.net/api/search?{aF}`,Method='GET',
 Headers=aC}.Body)aE=nil for aH,aI in y(aG)=='table'and aG or{}do if y(aI)=='table'and aI.syncedLyrics then aE=aI break end end end local aF=aE and Parse(aE.syncedLyrics)or nil return aF and#aF>0 and
 aF or nil end local function Cover(aB)local aC=aB and c.match(aB,'([%w]+)$')if not aC then return nil end local aD=`{aw}/{aC}.jpg`if not O(aD)then if not ai(aw)then aj(aw)end local aE=Fetch{Url=`https://i.scdn.co/image/{
@@ -1183,7 +1183,7 @@ au:UrlEncode(aK.uri)}`,Method='GET',Headers=Base()}.Body)aS=y(aT)=='table'and aT
 Lyrics,aQ,aK.uri)aQ.Lyrics=aT and aU or nil if aB.Track==aQ then Emit()end end)end local function Register(aI)local aJ=aD local aK=aJ.Device local aL={change_volume=true,enable_play_token=true,
 supports_file_media_type=true,play_token_lost_behavior='pause',disable_connect=false,audio_podcasts=true,video_playback=true,manifest_formats={'file_ids_mp3','file_urls_mp3','manifest_urls_audio_ad',
 'manifest_ids_video','file_urls_external','file_ids_mp4','file_ids_mp4_dual'},supports_preferred_media_type=true,supports_playback_offsets=true,supports_playback_speed=true}local aM=au:JSONEncode{
-device={brand='spotify',capabilities=aL,device_id=aK,device_type='computer',metadata={},model='web_player',name='catvape',platform_identifier='web_player windows 10;firefox 158.0;desktop',is_group=
+device={brand='spotify',capabilities=aL,device_id=aK,device_type='computer',metadata={},model='web_player',name='carfty',platform_identifier='web_player windows 10;firefox 158.0;desktop',is_group=
 false,is_public=false,correlation_id=aJ.Correlation,client_version=ay},outro_endcontent_snooping=false,connection_id=aI,client_version=ay,volume=65535}Fetch{Url=`https://{aJ.Host}/track-playback/v1/devices`
 ,Method='POST',Headers=Signed{['Content-Type']='application/json'},Body=(c.gsub(aM,'"metadata":%[%]','"metadata":{}'))}local aN=Fetch{Url=`https://{aJ.Host}/connect-state/v1/devices/hobs_{aK}`,Method=
 'PUT',Headers=Signed{Accept='application/json',['Content-Type']='application/json',['x-spotify-connection-id']=aI},Body=au:JSONEncode{member_type='CONNECT_STATE',device={device_info={capabilities={
@@ -1314,7 +1314,7 @@ am.Active()am.Pull(al.Current())local aJ=ar.new()I.CatWriter=aJ ac(8)local aK=ae
 ZIndexBehavior=q.ZIndexBehavior.Global})B(function()aK.OnTopOfCoreBlur=true end)local aL=ae.New('Frame',{BackgroundTransparency=1,Name='ScaledGui',Size=o.fromScale(1,1),Parent=aK})local aM=ae.New(
 'UIScale',{Parent=aL})aJ:Connect(aM:GetPropertyChangedSignal'Scale',function()aL.Size=o.fromScale(1/aM.Scale,1/aM.Scale)end)local aN=ae.New('Frame',{BackgroundTransparency=1,Name='ClickGui',Size=o.
 fromScale(1,1),Visible=false,Parent=aL})ae.New('TextLabel',{BackgroundTransparency=1,FontFace=aa.Font,Position=o.fromScale(0,0.8),Size=o.fromScale(1,0.022),Text=
-'Thank you for choosing catvape - catvape.dev',TextColor3=m.new(1,1,1),TextScaled=true,TextStrokeTransparency=0.5,Parent=aN})ae.New('TextButton',{BackgroundTransparency=1,Modal=true,Text='',Parent=aN}
+'Thank you for choosing Carfty',TextColor3=m.new(1,1,1),TextScaled=true,TextStrokeTransparency=0.5,Parent=aN})ae.New('TextButton',{BackgroundTransparency=1,Modal=true,Text='',Parent=aN}
 )local aO=ae.New('ImageLabel',{BackgroundTransparency=1,Image=[[rbxasset://textures/Cursors/KeyboardMouse/ArrowFarCursor.png]],Size=o.fromOffset(64,64),Visible=false,ZIndex=10,Parent=aK})local aP=ae.
 New('Folder',{Name='Notifications',Parent=aL})local aQ=ae.New('TextLabel',{BackgroundColor3=aa.Panel,FontFace=aa.Font,Position=o.fromScale(-1,-1),RichText=true,Text='',TextColor3=aa.Dim,TextSize=12,
 Visible=false,ZIndex=5,Parent=aL},{ae.Corner(5),ae.New('UIShadow',{BlurRadius=n.new(0,13),Transparency=0.25})})aJ.Gui,aJ.Scaled,aJ.Click,aJ.Scale,aJ.Tooltip,aJ.Notices=aK,aL,aN,aM,aQ,aP b.insert(aJ.
@@ -1346,7 +1346,7 @@ function(bd)if y(bd)~='table'then return end for be,bf in aS do for bg,bh in aS 
 )local bd,be=ay(aJ,a4.Open)aJ:Pause()local bf=aw(aJ,a5.Object,{Name='Settings',Main=true})a5.Settings.MouseButton1Click:Connect(function()bf.Object.Visible=true end)aJ:Pause()local bg=aw(aJ,a5.Object,
 {Name='General'})local bh=aw(aJ,a5.Object,{Name='GUI'})local bi=aw(aJ,a5.Object,{Name='Notifications'})aJ:Pause()local bj=aD(aJ,a5)aJ:Pause()for bk,bl in{bg,bh,bi}do au(aJ,bf.List,{Name=bl.Name,
 Function=function()bl.Object.Visible=true end},bf)end local bk local bl={}local function Destroy()if aJ.Dead then return end Show(false)aJ:Write()aJ.Dead=true for bm,bn in aJ.Modules do bn:Toggle(
-false)end for bm,bn in a4.Modules do bn:Toggle(false)end aJ:Clear(bl)aJ:Destroy()end bg:CreateButton{Name='Self destruct',Function=Destroy,Tooltip='Removes catvape from the current game'}aW=bh:
+false)end for bm,bn in a4.Modules do bn:Toggle(false)end aJ:Clear(bl)aJ:Destroy()end bg:CreateButton{Name='Self destruct',Function=Destroy,Tooltip='Removes carfty from the current game'}aW=bh:
 CreateToggle{Name='Blur background',Default=true,Function=function(bm)if aX then aX.Object.Visible=bm end Focus()end,Tooltip='Blur the background of the GUI'}aX=bh:CreateSlider{Name='Blur intensity',
 Min=1,Max=56,Default=24,Darker=true,Function=function()Focus()end,Tooltip='How strongly the world behind the GUI is blurred'}aJ.Frost=bh:CreateToggle{Name='HUD blur',Default=true,Tooltip=
 [[Frosted backdrop behind HUD panels, turn it off for more fps]]}a1=bh:CreateToggle{Name='GUI bind indicator',Default=true,Tooltip=
@@ -1360,11 +1360,11 @@ then Rescale()end end}a_=bh:CreateSlider{Name='Rainbow speed',Min=0.1,Max=10,Dec
 'Switch between search bar styles'}bh:CreateToggle{Name='Show legit mode',Default=true,Function=be,Tooltip='Shows the button to switch to the legit mod menu'}bh:CreateButton{Name='Reset GUI positions'
 ,Function=function()Arrange(true)end,Tooltip='This will reset your GUI back to the default'}bh:CreateButton{Name='Sort GUI',Function=function()Arrange(false)end,Tooltip=
 [[Sorts the open windows into a row, anything too close to the screen edge wraps to a new row under the window above it]]}local bm=ah(14,aa.Font,{AnchorPoint=j.new(0.5,1),AutoButtonColor=false,
-BackgroundColor3=aa.Main,Name='PortPrompt',Position=o.new(0.5,0,0.8,-12),Size=o.fromOffset(280,40),Text='Port your old catvape config',TextColor3=aa.Text,Visible=am.Found(),Parent=aN},{ae.Corner(6)},
+BackgroundColor3=aa.Main,Name='PortPrompt',Position=o.new(0.5,0,0.8,-12),Size=o.fromOffset(280,40),Text='Port your old carfty config',TextColor3=aa.Text,Visible=am.Found(),Parent=aN},{ae.Corner(6)},
 'TextButton')local bn=false local function Migrate()if bn then return end bn=true d.delay(3,function()bn=false end)ac(8)local bo,bp,bq=am.Run(true)if bo==0 or not bq then aJ.Notify('Config port',
-'No old catvape BedWars config was found',5,'warning')return end bm.Visible=false a2:Toggle(false)for br,bs in aS do Undock(bs)end for br,bs in bq do aJ.Data[br]=bs end for br,bs in b.clone(aJ.Items)
+'No old carfty BedWars config was found',5,'warning')return end bm.Visible=false a2:Toggle(false)for br,bs in aS do Undock(bs)end for br,bs in bq do aJ.Data[br]=bs end for br,bs in b.clone(aJ.Items)
 do if bq[bs.Key]~=nil then bs.Set(bq[bs.Key])end end if bp then aJ:Switch(bp)end a8.Build()aJ.Notify('Config ported',`Brought over {bo} profile{bo==1 and''or's'}, your GUI layout and your settings`,8)
-aJ:Save()end bg:CreateButton{Name='Port old config',Function=Migrate,Tooltip=[[Copies your old catvape BedWars config into new profiles, the ones you have now are kept]]}bm.MouseEnter:Connect(function
+aJ:Save()end bg:CreateButton{Name='Port old config',Function=Migrate,Tooltip=[[Copies your old carfty BedWars config into new profiles, the ones you have now are kept]]}bm.MouseEnter:Connect(function
 ()bm.BackgroundColor3=aa.Hover end)bm.MouseLeave:Connect(function()bm.BackgroundColor3=aa.Main end)bm.MouseButton1Click:Connect(Migrate)local bo local bp=false a2=bh:CreateToggle{Name='Auto sort tabs'
 ,Default=true,Function=function(bq)if not bp then return end Rescale()if bq then Arrange(false)end end,Tooltip='Re-sorts the open windows every time the GUI scale changes'}aJ:Register(
 'Main/Sorted scale',function()return aM.Scale end,function(bq)bo=A(bq)end)aJ:Connect(aM:GetPropertyChangedSignal'Scale',function()if bp and a2.Enabled then d.defer(Arrange,false)end end)aJ.Allow=bi:
@@ -1386,7 +1386,7 @@ b.insert(bl,function()V.OnTopOfCoreBlur=Z end)end)end local Y=bu Bar(false)if W 
 'TopBarAppGui'and V.Name~='TopBarStatsGui')or not aK.Parent then return end local W=bu Bar(false)if bs and not bs:IsDescendantOf(br)then bs=nil end if bt and not bt:IsDescendantOf(br)then bt=nil end
 Make(Holder())Bar(W)end Make(aK)b.insert(bl,function()Bar(false)bs=nil bt=nil S:Destroy()end)aJ:Connect(br.ChildAdded,Added)aJ:Connect(br.ChildRemoved,Removed)for V,W in{'TopBarAppGui',
 'TopBarStatsGui'}do local X=br:FindFirstChild(W)if X then b.insert(bl,d.spawn(Added,X))end end aJ:Connect(aN:GetPropertyChangedSignal'Visible',Paint)aJ:Connect(a4.Holder:GetPropertyChangedSignal
-'Visible',Paint)bv=bh:CreateToggle{Name='Hide CatVape Button',Function=Paint,Tooltip='Hides the button while the menu is closed'}Paint()end aJ:Connect(M.UserInputService.InputBegan,function(br)if br.
+'Visible',Paint)bv=bh:CreateToggle{Name='Hide Carfty Button',Function=Paint,Tooltip='Hides the button while the menu is closed'}Paint()end aJ:Connect(M.UserInputService.InputBegan,function(br)if br.
 KeyCode==q.KeyCode.LeftShift and aJ.Refresh then aJ.Refresh()end if M.UserInputService:GetFocusedTextBox()or br.KeyCode.Value==0 or aJ.Binding then return end for bs in aJ.Binds do local bt=b.find(bs.
 Keys,br.KeyCode.Name)~=nil for bu,bv in bs.Keys do local S=q.KeyCode:FromName(bv)bt=bt and S~=nil and(S==br.KeyCode or M.UserInputService:IsKeyDown(S))end if bt then d.spawn(bs.Trigger,true)end end
 end)aJ:Connect(M.UserInputService.InputEnded,function(br)if br.KeyCode==q.KeyCode.LeftShift and aJ.Refresh then aJ.Refresh()end if M.UserInputService:GetFocusedTextBox()or br.KeyCode.Value==0 then
@@ -1394,13 +1394,13 @@ return end local bs=aJ.Binding if bs then aJ.Binding=nil bs:SetBind({br.KeyCode.
 end end end)aJ:Connect(M.LocalPlayer.OnTeleport,function(br)if br==q.TeleportState.Started then aJ:Write()end end)aJ:Connect(aK:GetPropertyChangedSignal'AbsoluteSize',Rescale)Rescale()if a2.Enabled
 and bo~=aM.Scale then Arrange(false)end bp=true aJ.Speed,aJ.Rate=a_,a0 b.insert(bl,d.spawn(function()local br=0 repeat for bs in aJ.Rainbows do B(bs.SetValue,bs,br)end local bs=d.wait(1/a0.Value)br=(
 br+bs*0.2*a_.Value)%1 until aJ.Dead end))b.insert(bl,d.spawn(function()repeat d.wait(0.1)local br=I.CatLoading if(not br or e.clock()-br>=20)and(#aJ.Replay>0 or#aJ.Queue>0)and e.clock()-aJ.Last>0.2
-then local bs=b.clone(aJ.Replay)b.move(aJ.Queue,1,#aJ.Queue,#bs+1,bs)b.clear(aJ.Replay)b.clear(aJ.Queue)for bt,bu in bs do local bv,S=B(bu)if not bv then G(`[catvape] failed to load a module state: {S
+then local bs=b.clone(aJ.Replay)b.move(aJ.Queue,1,#aJ.Queue,#bs+1,bs)b.clear(aJ.Replay)b.clear(aJ.Queue)for bt,bu in bs do local bv,S=B(bu)if not bv then G(`[carfty] failed to load a module state: {S
 }`)end end end until aJ.Dead end))bk={Categories=a6,Modules=aJ.Modules,Legit=a4,Ui=aJ,Clean=function(br,bs)b.insert(bl,bs)return bs end,CreateNotification=function(br,bs,bt,bu,bv)aJ.Notify(bs,bt,bu,bv
 )end,UpdateBar=function(br,bs,bt,bu,bv)aJ.UpdateBar(bs,bt,bu,bv)end,ShowCategory=function(br,bs)local bt=a7[bs]if bt then bt.Object.Visible=true end end,Remove=function(br,bs)local bt=aJ.Modules[bs]or
 a4.Modules[bs]if bt then bt:Remove()end end,CreateOverlay=function(br,bs)return aE(aJ,bj,bs)end,Destroy=Destroy}aJ:Pause()aF(aJ,bk)aJ:Pause()bk.TargetInfo=aG(aJ,bk)aJ:Pause()aH(aJ,bk)if a1.Enabled
-then aJ.Notify('Finished Loading',if bq then[[Tap the <font color="#FFAA00">CatVape button</font> to open the GUI]]else`Press <font color="#FFAA00">{c.upper(a3.Keys[1]or'RightShift')}</font> to open the GUI`
-,5)end if aI>0 then aJ.Notify('Config ported',`Brought over {aI} profile{aI==1 and''or's'} from the old catvape script`,8)end if am.Pending()then aJ.Notify('Old config found',
-[[Open the GUI and press <font color="#FFAA00">Port your old catvape config</font> to bring it over]],12)end local br={Context=aJ,Cat=bk,Font=aa.Font,Window=a5,Components=as,Destroy=Destroy}aJ.Loaded=
+then aJ.Notify('Finished Loading',if bq then[[Tap the <font color="#FFAA00">Carfty button</font> to open the GUI]]else`Press <font color="#FFAA00">{c.upper(a3.Keys[1]or'RightShift')}</font> to open the GUI`
+,5)end if aI>0 then aJ.Notify('Config ported',`Brought over {aI} profile{aI==1 and''or's'} from the old carfty script`,8)end if am.Pending()then aJ.Notify('Old config found',
+[[Open the GUI and press <font color="#FFAA00">Port your old carfty config</font> to bring it over]],12)end local br={Context=aJ,Cat=bk,Font=aa.Font,Window=a5,Components=as,Destroy=Destroy}aJ.Loaded=
 true I.Cat=br for bs,bt in(I.CatQueue or{})do br.Cat:Clean(bt)end b.clear(I.CatQueue or{})return br end)()I.CatModules['ui/dropdown/init.luau']=ar BundlePause()local as=function()return J({},{__index=
 function(as,at)local au au={__index={Instance=p.new'BindableEvent',Fire=function(av,...)((D(((D(au,'__index'))),'Instance'))):Fire(...)end},__metatable={}}for av,aw in{'Connect','ConnectParallel',
 'Once','Wait'}do local ax=D(au,'__index')rawset(ax,aw,function(ay,...)local aA=((D(ax,'Instance')))return aA.Event[aw](aA.Event,...)end)end rawset(as,at,J({},au))return D(as,at)end})end BundlePause()
@@ -1440,7 +1440,7 @@ local aJ=aB.Controllers.ClientScript:GetNamespace'RewardCrate'aH:Clean(aJ:Get'Cr
 displayName=aK.reward.itemType or'unknown'}aF:CreateNotification('AutoGamble',`Won {aL.displayName}`,5)end end))repeat local aK=aB.Controllers.CrateAltarController if not aK.activeCrates[1]then for aL
 ,aM in aB.Controllers.Store:getState().Consumable.inventory do if aM.consumable:find'crate'then aK:pickCrate(aM.consumable,1)d.wait(1.2)local aN=aK.activeCrates[1]if aN and aN[2]then aJ:Get
 'OpenRewardCrate':SendToServer{crateId=aN[2].attributes.crateId}end break end end end d.wait(1)until not aH.Enabled end end,Tooltip='Automatically opens lucky crates'}end)(),['Utility/AutoMatchDodge']
-=(function()local aF=ar.Cat local aG='catvape/matchdodge.txt'local aH=aF.Categories.Utility:CreateModule{Name='AutoMatchDodge',Function=function(aH)if not aF.Ui.Dead then B(R,aG,z(aH))end end,Tooltip=
+=(function()local aF=ar.Cat local aG='carfty/matchdodge.txt'local aH=aF.Categories.Utility:CreateModule{Name='AutoMatchDodge',Function=function(aH)if not aF.Ui.Dead then B(R,aG,z(aH))end end,Tooltip=
 [[Holds you on the loading screen of your next match so you can leave before it counts, its checks are set in the match]]}if aF.Ui.Data[aH.Key]~=true and O(aG)and N(aG)=='true'then B(R,aG,'false')end
 end)(),['Utility/MatchHistoryViewer']=(function()local aF=ar.Cat local aG=M.Players.LocalPlayer local aH=au local aI aI=aF.Categories.Utility:CreateModule{Name='MatchHistoryViewer',Function=function(
 aJ)if not aJ then return end d.spawn(function()local aK,aL=B(function()local aK=aH(aG.PlayerScripts.TS.controllers.global['match-history'].ui['match-history-moderation-app']).MatchHistoryModerationApp
@@ -1453,7 +1453,7 @@ z(aL)}`,5)end if aI.Enabled then aI:Toggle()end end)end,Tooltip='Opens the match
 BundleFrame=nil,nil if not v:IsLoaded()then v.Loaded:Wait()end for aw,ay in{[2619619496]=function()local aw=K.Data2 end}do if v.GameId==aw then ay()break end end I.CatLoading=nil return ar else
 BundlePause()K.TargetCheck=function(aw,ay,aA)if aA then return aA(aw,ay)end if M.Teams:FindFirstChildWhichIsA'Instance'then return aw.Team==nil or aw.Team~=ay.Team end return true end BundlePause()K.
 UI2=(function()local aw={}I.CatQueue=aw local ay={Clean=function(ay,aA)local aB=I.Cat if aB then return aB.Cat:Clean(aA)end b.insert(aw,aA)return aA end}return J({Cat=ay},{__index=function(aA,aB)local
-aD=I.Cat if not aD then error([[[catvape] no UI is loaded yet, load a ui/<name>/init before using ]]..aB)end return aD[aB]end})end)()BundlePause()local aw=(function()local aw=K.TargetCheck local ay=M.
+aD=I.Cat if not aD then error([[[carfty] no UI is loaded yet, load a ui/<name>/init before using ]]..aB)end return aD[aB]end})end)()BundlePause()local aw=(function()local aw=K.TargetCheck local ay=M.
 Players.LocalPlayer local aA=K.UI2 local aB=s.new()aB.FilterType=q.RaycastFilterType.Exclude aB.RespectCanCollide=true local aD=J({Entities={},Events=as()},{})aD.Sorts={Distance=function(aE,aF,aG)
 return((aF.RootPart).Position-aE).Magnitude<((aG.RootPart).Position-aE).Magnitude end,Health=function(aE,aF,aG)return(aF.Humanoid).Health<(aG.Humanoid).Health end,Mouse=function(aE,aF,aG)local aH=w.
 CurrentCamera local aI=M.UserInputService:GetMouseLocation()local aJ,aK=aH:WorldToViewportPoint(aF.RootPart.Position)local aL,aM=aH:WorldToViewportPoint(aG.RootPart.Position)local aN=aK and(j.new(aJ.X
@@ -1714,7 +1714,7 @@ SolveStaticLaunch(aO,aP,aQ,aR)local aS=aP-aO if aQ<=aK then return end local aT=
 0.25*aT*aT local aV=(aT*aS.Y)-(aQ*aQ)local aW=aS:Dot(aS)local aX=(aV*aV)-(4*aU*aW)if aX<0 then return end local aY=a.sqrt(aX)local aZ,a_=(-aV-aY)/(2*aU),(-aV+aY)/(2*aU)local a0=aZ>aK and aZ or(a_>aK
 and a_ or nil)if not a0 then return end local a1=a.sqrt(a0)if not aL(a1)or a1<=aK then return end local a2=(aS+k.new(0,0.5*aT*a1*a1,0))/a1 if not aM(a2)then return end return a2,a1 end return{
 MotionTime=SolveMotionTime,InterceptTime=SolveInterceptTime,StrafeDisplacement=StrafeDisplacement,LandingTime=SolveLandingTime,StaticLaunch=SolveStaticLaunch}end)()BundlePause()K.Render=(function()
-local aK={Directory='catvape',Fonts={UI=0,System=1,Plex=2,Monospace=3},Objects={},Old={},Installed=false,Mobile=false}local aL=L or function(aL)return aL end local aM=getgenv or function()return I end
+local aK={Directory='carfty',Fonts={UI=0,System=1,Plex=2,Monospace=3},Objects={},Old={},Installed=false,Mobile=false}local aL=L or function(aL)return aL end local aM=getgenv or function()return I end
 local aN=aL(v:GetService'Players')local aO=aL(v:GetService'UserInputService')local aP=aL(v:GetService'HttpService')local aQ=aN.LocalPlayer local aR={[0]=Font.fromEnum(q.Font.SourceSans),[1]=Font.
 fromEnum(q.Font.Code),[2]=Font.fromEnum(q.Font.Code),[3]=Font.fromEnum(q.Font.RobotoMono)}local aS={}local aT={Visible=true,ZIndex=true,Color=true,Transparency=true,Outline=true,OutlineColor=true}
 local aU=
@@ -2800,7 +2800,7 @@ Place(aR,1,aT+aX,aU,aV-aX,aU)Place(aR,2,aT+aX,aW,aV-aX,aW)Place(aR,3,aT,aU+aX,aT
 aW)Place(aR,8,aV-aX,aW,aV,aW-aX)return 8 end local aX=a.max(3,a.min(aV-aT,aW-aU)/4)Place(aR,1,aT,aU,aT+aX,aU)Place(aR,2,aT,aU,aT,aU+aX)Place(aR,3,aV,aU,aV-aX,aU)Place(aR,4,aV,aU,aV,aU+aX)Place(aR,5,aT
 ,aW,aT+aX,aW)Place(aR,6,aT,aW,aT,aW-aX)Place(aR,7,aV,aW,aV-aX,aW)Place(aR,8,aV,aW,aV,aW-aX)return 8 end return{Edges=aP,Make=Make,EnsureIcons=EnsureIcons,Hide=Hide,Destroy=Destroy,Thickness=Thickness,
 Shape=Shape}end)()BundlePause()K.GhostLib=(function()local aO={Script=true,LocalScript=true,ModuleScript=true,Animator=true,Sound=true,Motor6D=true,BillboardGui=true,Highlight=true,ForceField=true,
-PointLight=true,SpotLight=true,SurfaceLight=true,ParticleEmitter=true,Trail=true,Beam=true,Fire=true,Smoke=true,Sparkles=true}local aP='CatvapeGhost'local aQ=l.new(0,100000,0)local function Isolate()
+PointLight=true,SpotLight=true,SurfaceLight=true,ParticleEmitter=true,Trail=true,Beam=true,Fire=true,Smoke=true,Sparkles=true}local aP='CarftyGhost'local aQ=l.new(0,100000,0)local function Isolate()
 B(function()M.PhysicsService:RegisterCollisionGroup(aP)end)B(function()for aR,aS in M.PhysicsService:GetRegisteredCollisionGroups()do M.PhysicsService:CollisionGroupSetCollidable(aP,aS.name,false)end
 end)end local function Relevant(aR)return aR:IsA'BasePart'or aR:IsA'Accessory'or aR:IsA'CharacterAppearance'or aR:IsA'DataModelMesh'or aR:IsA'Decal'or aR:IsA'SurfaceAppearance'or aR:IsA'WrapLayer'or
 aR:IsA'Tool'end local function Pair(aR,aS,aT,aU,aV)local aW=aR:GetChildren()local aX=aS:GetChildren()local aY=#aW==#aX local aZ={}for a_,a0 in aW do local a1 if aY and aX[a_].Name==a0.Name and aX[a_].
@@ -4231,7 +4231,7 @@ collectEntity(M.LocalPlayer,bg,bg.Name)bd[bg]=F()+1 end end end end d.wait(0.1)u
 Name='Range',Min=1,Max=20,Default=12,Darker=true,Suffix=function(be)return be==1 and'stud'or'studs'end}bc=a8:CreateSlider{Name='Delay',Min=0,Max=1,Default=0.2,Decimal=100,Darker=true,Suffix=function(
 be)return be==1 and'sec'or'secs'end}a8.Settings.star_collector={a9,ba,bb,bc}end K.Styx=function(a7)local a8=a7'Styx'local a9=10 local ba={}local bb=0 a8.Kits.styx=function()a8:Clean(function()b.clear(
 ba)end)repeat local bc,bd=B(function()if aw.Alive then local bc=aw.RootPart.Position for bd,be in aU.Controllers.StyxKitController.exitPortals do local bf=be.proximityPrompt if bf and bf.ActionText==
-'Connect'and(be.worldPosition-bc).Magnitude<=a9 and F()-(ba[be]or 0)>=1 then ba[be]=F()aU.Controllers.StyxKitController:tryOpenExitPortal(be)end end end end)if not bc and F()-bb>5 then bb=F()G(`[catvape] Styx: {
+'Connect'and(be.worldPosition-bc).Magnitude<=a9 and F()-(ba[be]or 0)>=1 then ba[be]=F()aU.Controllers.StyxKitController:tryOpenExitPortal(be)end end end end)if not bc and F()-bb>5 then bb=F()G(`[carfty] Styx: {
 bd}`)end d.wait(0.1)until not a8.Enabled end a8.Settings.styx={}end K.Taliyah=function(a7)local a8=a7'Taliyah'local a9,ba,bb,bc a8.Kits.taliyah=function()local bd local be=0 repeat bd=bd or aU.
 Controllers.BedwarsShop.getShopItem('chicken_shop_item',M.LocalPlayer)if bd and be<e.clock()and aw.Alive then local bf for bg,bh in M.CollectionService:GetTagged'BedwarsItemShop'do if bf==nil and(bh.
 Position-aw.RootPart.Position).Magnitude<=20 then bf=bh.Name end end if bf then local bg=aU.Controllers.TaliyahUtil:getPrice()if(bg.currency=='emerald'and ba.Enabled or bg.currency=='iron'and a9.
@@ -4500,91 +4500,91 @@ CreateModule{Name=`Auto{a8}`,Function=function(bd)bc+=1 if bb then B(d.cancel,bb
 ba.Enabled and bc==be then ba:Toggle()ba:Toggle()end end)end))repeat d.wait()until(aU.Storage.MatchState~=0 and aU.Storage.EquippedKit~='')or bc~=be local bf=ba.Kits[aU.Storage.EquippedKit]if bc==be
 and bf then bb=d.spawn(bf)end end,Tooltip=`Uses the {(a8:gsub('(%l)(%u)','%1 %2'))} kit abilities for you, only runs while you have that kit equipped`}ba.Kits,ba.Settings={},{}if a9 then ba:
 CreateTargets{Players=true,Walls=true}end return ba end do local a8,a9=B(K.Abaddon,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Abaddon failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Adetunde,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Adetunde failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Agni,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Agni failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Arachne,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Arachne failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Beekeeper,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Beekeeper failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.BountyHunter,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/BountyHunter failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Builder,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Builder failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Caitlyn,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Caitlyn failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Card,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Card failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Cobalt,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Cobalt failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Cogsworth,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Cogsworth failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Conqueror,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Conqueror failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Crocowolf,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Crocowolf failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Cyber,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Cyber failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Davey,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Davey failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.DragonSword,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/DragonSword failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Drill,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Drill failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Elder,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Elder failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Eldric,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Eldric failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Elektra,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Elektra failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Ember,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Ember failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Evelynn,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Evelynn failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Falconer,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Falconer failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Farmer,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Farmer failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Flora,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Flora failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Freiya,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Freiya failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.GingerbreadMan,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/GingerbreadMan failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Grim,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Grim failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Grove,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Grove failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Hannah,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Hannah failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Hephaestus,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Hephaestus failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Jade,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Jade failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Kaida,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Kaida failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Kaliyah,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Kaliyah failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Krystal,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Krystal failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Lani,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Lani failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Lasso,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Lasso failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Lucia,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Lucia failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Lumen,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Lumen failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Marina,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Marina failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Marrow,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Marrow failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Martin,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Martin failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Melody,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Melody failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Metal,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Metal failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Mimic,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Mimic failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Miner,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Miner failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Mushroom,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Mushroom failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Nahila,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Nahila failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Nazar,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Nazar failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Necromancer,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Necromancer failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Noelle,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Noelle failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Nyx,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Nyx failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Pyro,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Pyro failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Ragnar,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Ragnar failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Ramil,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Ramil failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Raven,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Raven failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.SheepHerder,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/SheepHerder failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.ShielderUlt,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/ShielderUlt failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Sigrid,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Sigrid failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Silas,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Silas failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Skoll,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Skoll failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Smoke,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Smoke failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Sophia,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Sophia failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.StarCollector,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/StarCollector failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Styx,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Styx failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Taliyah,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Taliyah failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Terra,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Terra failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Trap,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Trap failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Triton,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Triton failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Trixie,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Trixie failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Uma,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Uma failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Vanessa,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Vanessa failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.VoidKnight,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/VoidKnight failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.VoidRegent,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/VoidRegent failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Vulcan,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Vulcan failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Warden,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Warden failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Warrior,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Warrior failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Whim,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Whim failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Whisper,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Whisper failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Xurot,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Xurot failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Yeti,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Yeti failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Yuzi,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Yuzi failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Zeno,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Zeno failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Zephyr,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Zephyr failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Zola,Section)if not a8 then G(
-[[[catvape] games/bedwars/main/options/Utility/AutoKit/kits/options/Zola failed to load: ]]..z(a9))end end BundlePause()local a8=''local function Hint()local a9=b.concat(aU.Storage.EquippedKits,',')if
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Abaddon failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Adetunde,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Adetunde failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Agni,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Agni failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Arachne,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Arachne failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Beekeeper,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Beekeeper failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.BountyHunter,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/BountyHunter failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Builder,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Builder failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Caitlyn,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Caitlyn failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Card,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Card failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Cobalt,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Cobalt failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Cogsworth,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Cogsworth failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Conqueror,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Conqueror failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Crocowolf,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Crocowolf failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Cyber,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Cyber failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Davey,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Davey failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.DragonSword,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/DragonSword failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Drill,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Drill failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Elder,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Elder failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Eldric,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Eldric failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Elektra,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Elektra failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Ember,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Ember failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Evelynn,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Evelynn failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Falconer,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Falconer failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Farmer,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Farmer failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Flora,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Flora failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Freiya,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Freiya failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.GingerbreadMan,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/GingerbreadMan failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Grim,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Grim failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Grove,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Grove failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Hannah,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Hannah failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Hephaestus,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Hephaestus failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Jade,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Jade failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Kaida,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Kaida failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Kaliyah,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Kaliyah failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Krystal,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Krystal failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Lani,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Lani failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Lasso,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Lasso failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Lucia,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Lucia failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Lumen,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Lumen failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Marina,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Marina failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Marrow,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Marrow failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Martin,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Martin failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Melody,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Melody failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Metal,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Metal failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Mimic,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Mimic failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Miner,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Miner failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Mushroom,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Mushroom failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Nahila,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Nahila failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Nazar,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Nazar failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Necromancer,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Necromancer failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Noelle,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Noelle failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Nyx,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Nyx failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Pyro,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Pyro failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Ragnar,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Ragnar failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Ramil,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Ramil failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Raven,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Raven failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.SheepHerder,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/SheepHerder failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.ShielderUlt,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/ShielderUlt failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Sigrid,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Sigrid failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Silas,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Silas failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Skoll,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Skoll failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Smoke,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Smoke failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Sophia,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Sophia failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.StarCollector,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/StarCollector failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Styx,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Styx failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Taliyah,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Taliyah failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Terra,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Terra failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Trap,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Trap failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Triton,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Triton failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Trixie,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Trixie failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Uma,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Uma failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Vanessa,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Vanessa failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.VoidKnight,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/VoidKnight failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.VoidRegent,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/VoidRegent failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Vulcan,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Vulcan failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Warden,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Warden failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Warrior,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Warrior failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Whim,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Whim failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Whisper,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Whisper failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Xurot,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Xurot failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Yeti,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Yeti failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Yuzi,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Yuzi failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Zeno,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Zeno failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Zephyr,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Zephyr failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Zola,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Zola failed to load: ]]..z(a9))end end BundlePause()local a8=''local function Hint()local a9=b.concat(aU.Storage.EquippedKits,',')if
 a9~=a8 then local ba,bb={},{}for bc,bd in aU.Storage.EquippedKits do local be=false for bf,bg in a7.Modules do if bg.Kits and bg.Kits[bd]then be=true if not b.find(ba,bf)then b.insert(ba,bf)end end
 end if be then local bf=aU.Instances.BedwarsKitMeta[bd]b.insert(bb,c.lower(bf and bf.name or bd))end end if#ba>0 then a8=a9 b.sort(ba)a7:CreateNotification('Kits',`This script supports the {b.concat(
 bb,' and ')} kit{#bb>1 and's'or''}!\nModules: {b.concat(ba,', ')}`,20,'info')end end end a7:Clean(aU.Events.KitChanged:Connect(function()d.defer(Hint)end))d.defer(Hint)end end)()local a7={[
@@ -5374,7 +5374,7 @@ Hits still land either way]]}bi=a9:
 CreateToggle{Name='Perfect Swing',Default=true,Function=function(bX)if be and be.Object then be.Object.Visible=not bX end end,Tooltip="Follows sword item's swing time"}bj=a9:CreateToggle{Name=
 'Require mouse down'}bk=a9:CreateToggle{Name='Dynamic hits',Default=true,Tooltip=[[Syncs your hits to the server tick for 36 hits every 10 seconds instead of a safe 34]]}bm=a9:CreateToggle{Name=
 'Swing only'}bn=a9:CreateToggle{Name='Silent Aim',Default=true,Function=function(bX)if bc and bc.Object then bc.Object.Visible=not bX end if bt and bt.Object then bt.Object.Visible=bX bu.Object.
-Visible=bX and bt.Enabled end end,Tooltip=[[Uses catvape's aiming technology to silently aim while looking legit]]}bt=a9:CreateToggle{Name='Show aim direction',Function=function(bX)if bu and bu.Object
+Visible=bX and bt.Enabled end end,Tooltip=[[Uses carfty's aiming technology to silently aim while looking legit]]}bt=a9:CreateToggle{Name='Show aim direction',Function=function(bX)if bu and bu.Object
 then bu.Object.Visible=bX and bn.Enabled end end,Darker=true,Tooltip=[[Draws an arrow at your feet pointing where Silent Aim is actually aiming you]]}bu=a9:CreateColorSlider{Name='Aim direction color'
 ,DefaultHue=0.44,DefaultSat=1,DefaultValue=1,DefaultOpacity=1,Darker=true,Visible=false}bq=a9:CreateToggle{Name='Show target',Default=true,Function=function(bX)if br and br.Object then br.Object.
 Visible=bX end if bs and bs.Object then bs.Object.Visible=bX end end}br=a9:CreateColorSlider{Name='Target color',DefaultHue=1,DefaultOpacity=0.5,Darker=true}bs=a9:CreateColorSlider{Name='Attack color'
@@ -5798,7 +5798,7 @@ end)(),Function=function(bi)if a8.Enabled and bf then i.setconstant(aU.Controlle
 DefaultHue=0.01,DefaultSat=0.73,Function=function(bi,bj,bk)if a8.Enabled and be then be.baseColor=m.fromHSV(bi,bj,bk)end end}bb=a8:CreateSlider{Name='Size',Min=8,Max=64,Default=28,Suffix='px',Function
 =function(bi)if a8.Enabled and be then be.textSize=bi be.blowUpSize=bi end end}bc=a8:CreateSlider{Name='Hold',Min=0,Max=1,Default=0.4,Decimal=10,Suffix='s',Function=function(bi)if a8.Enabled and be
 then be.anchoredDuration=bi end end,Tooltip='How long the number stays put before it floats away'}bd=a8:CreateToggle{Name='Outline',Default=true,Function=function(bi)if a8.Enabled and be then be.
-strokeThickness=bi and 1.5 or 0 end end}end)(),['Legit/FFlagEditor']=(function()local a7=ar.Cat local a8 local a9,ba local bb='catvape'local bc={'DFFlag','DFInt','DFLog','DFString','SFFlag','FFlag',
+strokeThickness=bi and 1.5 or 0 end end}end)(),['Legit/FFlagEditor']=(function()local a7=ar.Cat local a8 local a9,ba local bb='carfty'local bc={'DFFlag','DFInt','DFLog','DFString','SFFlag','FFlag',
 'FInt','FLog','FString'}local bd='CVFF1:'local function Unpack(be)local bf,bg=be:match(`^{bd}(%d+):(.+)$`)if not bf or not bg then return be end local bh,bi=B(function()return lz4decompress(
 base64decode(bg),A(bf))end)return bh and y(bi)=='string'and bi or be end local function Apply()if not a8 or not a8.Enabled then return end if not setfflag then a7:CreateNotification('FFlagEditor',
 "Your executor can't set fflags",8,'warning')return end local be=0 for bf,bg in ba.ListEnabled do local bh,bi=bg:match'^%s*(.-)%s*=%s*(.-)%s*$'for bj,bk in bc do if bh and bh:sub(1,#bk)==bk then bh=bh
@@ -6035,7 +6035,7 @@ do for bp,bq in bo.Frame:GetDescendants()do if bq:IsA'TextLabel'and bq.Name=='Am
 'chams-scan',Hex='chams-hex'}local br=false local bs={}local bt local bu local bv local bw={}local bx={}local by={}local bz={}local bA,bB,bC=0,0,1 local bD={}local bG={}local bH={}local bI=0 local bJ=
 k.zero local bK=k.zAxis local bL={}local bM={}local bN={}local bO={}local bP={}local bQ={}local bR={}local bS={}local bT={0.9,0.75,0.6,0.45,0.3,0.2,0.1,0.05}local bU=s.new()bU.FilterType=q.
 RaycastFilterType.Exclude bU.IgnoreWater=true local bV=s.new()bV.FilterType=q.RaycastFilterType.Exclude bV.RespectCanCollide=true local bW=s.new()bW.FilterType=q.RaycastFilterType.Exclude bW.
-IgnoreWater=true local function Show()if not bt or not bt.Parent then bt=p.new'Folder'bt.Name='CatvapeModels'bt.Parent=w.CurrentCamera end return bt end local function Overlay()if not bu or not bu.
+IgnoreWater=true local function Show()if not bt or not bt.Parent then bt=p.new'Folder'bt.Name='CarftyModels'bt.Parent=w.CurrentCamera end return bt end local function Overlay()if not bu or not bu.
 Parent then local bX=p.new'ScreenGui'bX.Name='Models'bX.ResetOnSpawn=false bX.IgnoreGuiInset=true bv=p.new'Camera'bu=p.new'ViewportFrame'bu.Size=o.fromScale(1,1)bu.BackgroundTransparency=1 bu.
 CurrentCamera=bv bv.Parent=bu bu.Parent=bX bX.Parent=aq()end return bu end local function Illuminate(bX,bY,bZ,b_,b0)local b1=bD[bX]if b_ and bY and bY.Shown and b0 then if not b1 or not b1.Part.Parent
 then local b2=p.new'Part'b2.Anchored=true b2.CanCollide=false b2.CanQuery=false b2.CanTouch=false b2.CastShadow=false b2.Transparency=1 b2.Size=k.new(0.2,0.2,0.2)local b3=p.new'SpotLight'b3.Face=q.
@@ -6093,10 +6093,10 @@ end for ca,cb in bw do if not bQ[ca]then ca.LocalTransparencyModifier=cb bw[ca]=
 do if cb>bm.Value then break end bR[cc.Key]=true a8.Update(cc.Entry,true,bZ,ca and 1 or cc.Scale,ca and Overlay()or Show(),bI)Illuminate(cc.Key,cc.Entry,cc.Scale,cc.Light and not ca,b4)end for cb,cc
 in bs do if not bR[cb]then a8.Update(cc,false,k.zero,1,cc.Container,bI)Illuminate(cb,nil,1,false)if b5<1 and a8.Refresh(cc)then b5+=1 end end end if ca and bu and bv then bv.CFrame=bX.CFrame bv.
 FieldOfView=bX.FieldOfView bu.ImageTransparency=bn.Value/100 bu.Ambient=M.Lighting.Ambient local cb=a.clamp(M.Lighting.Brightness/3,0,1)bu.LightColor=m.new(cb,cb,cb)bu.LightDirection=-b4 elseif not ca
-and bu and bu.Parent then bu.Parent:Destroy()bu,bv=nil,nil end end local function Stop()if br then M.RunService:UnbindFromRenderStep'CatvapeChams'br=false end for bX in bs do Drop(bX)end if bt then bt
+and bu and bu.Parent then bu.Parent:Destroy()bu,bv=nil,nil end end local function Stop()if br then M.RunService:UnbindFromRenderStep'CarftyChams'br=false end for bX in bs do Drop(bX)end if bt then bt
 :Destroy()bt=nil end if bu and bu.Parent then bu.Parent:Destroy()end bu,bv=nil,nil for bX,bY in bw do bX.LocalTransparencyModifier=bY end b.clear(bw)b.clear(bx)b.clear(by)b.clear(bz)bA,bC=0,1 b.clear(
 bG)b.clear(bH)b.clear(bM)b.clear(bD)for bX in bp do Release(bX)end for bX,bY in bo do bY.Adornee=nil end end a9=a7.Categories.Render:CreateModule{Name='Chams',Function=function(bX)Stop()if bX then M.
-RunService:BindToRenderStep('CatvapeChams',q.RenderPriority.Last.Value,Step)br=true end end,Tooltip='Highlights players and NPCs through walls'}ba=a9:CreateTargets{Players=true,NoPriority=true}bi=a9:
+RunService:BindToRenderStep('CarftyChams',q.RenderPriority.Last.Value,Step)br=true end end,Tooltip='Highlights players and NPCs through walls'}ba=a9:CreateTargets{Players=true,NoPriority=true}bi=a9:
 CreateDropdown{Name='Style',List={'Highlight','Model','X-Ray','ForceField','Neon','Grid','Scanlines','Hex'},Default='X-Ray',Function=function(bX)if bk and bm and bn then bk.Object.Visible=bX=='Model'
 or bX=='X-Ray'bm.Object.Visible=bX=='Model'bn.Object.Visible=bX=='Model'end end}bk=a9:CreateSlider{Name='Model distance',Min=25,Max=1000,Default=250,Darker=true,Visible=bi.Value=='Model'or bi.Value==
 'X-Ray',Suffix=function(bX)return bX==1 and'stud'or'studs'end,Tooltip=
@@ -6330,9 +6330,9 @@ The blast itself still happens]]}bq=a9:CreateToggle{Name='Nametags',Function=Res
 MakePart()local bD=p.new'Part'bD.Anchored=true bD.CanCollide=false bD.CanQuery=false bD.CanTouch=false bD.CastShadow=false bD.Material=q.Material.SmoothPlastic bD.Transparency=0.98 bD.Size=k.new(3,3,3
 )if aU.Controllers.GameQueryUtil then aU.Controllers.GameQueryUtil:setQueryIgnored(bD,true)end return bD end local function Acquire(bD,bG,bH)local bI=b.remove(bD)or MakePart()bI.Parent=bH b.insert(bG,
 bI)return bI end local function Release(bD,bG,bH)for bI=#bG,bH+1,-1 do local bJ=bG[bI]bG[bI]=nil bJ.Parent=nil b.insert(bD,bJ)end end local function EnsureVisuals(bD)if not bh or not bh.Parent then b.
-clear(bo)local bG=p.new'Model'bG.Name='CatvapeHeadBlockRange'bG.Parent=bD bh=bG bu=0 elseif bh.Parent~=bD then bh.Parent=bD end if not bi or not bi.Parent then b.clear(bp)local bG=p.new'Model'bG.Name=
-'CatvapeHeadBlockCeiling'bG.Parent=bD bi=bG bu=0 elseif bi.Parent~=bD then bi.Parent=bD end local bG=a8()if not bj or not bj.Parent then local bH=p.new'Highlight'bH.Name=
-'CatvapeHeadBlockRangeHighlight'bH.Parent=bG bj=bH bu=0 end if not bk or not bk.Parent then local bH=p.new'Highlight'bH.Name='CatvapeHeadBlockCeilingHighlight'bH.Parent=bG bk=bH bu=0 end return bh,bi,
+clear(bo)local bG=p.new'Model'bG.Name='CarftyHeadBlockRange'bG.Parent=bD bh=bG bu=0 elseif bh.Parent~=bD then bh.Parent=bD end if not bi or not bi.Parent then b.clear(bp)local bG=p.new'Model'bG.Name=
+'CarftyHeadBlockCeiling'bG.Parent=bD bi=bG bu=0 elseif bi.Parent~=bD then bi.Parent=bD end local bG=a8()if not bj or not bj.Parent then local bH=p.new'Highlight'bH.Name=
+'CarftyHeadBlockRangeHighlight'bH.Parent=bG bj=bH bu=0 end if not bk or not bk.Parent then local bH=p.new'Highlight'bH.Name='CarftyHeadBlockCeilingHighlight'bH.Parent=bG bk=bH bu=0 end return bh,bi,
 bj,bk end local function StyleHighlights()ac(8)local bD=m.fromHSV(bf.Hue,bf.Sat,bf.Value)local bG=m.fromHSV(bg.Hue,bg.Sat,bg.Value)local bH=q.HighlightDepthMode.Occluded if be.Enabled then bH=q.
 HighlightDepthMode.AlwaysOnTop end local bI=1-bf.Opacity local bJ=1-bg.Opacity for bK,bL in{bj,bk}do if bL then bL.FillColor=bD bL.OutlineColor=bG bL.FillTransparency=bI bL.OutlineTransparency=bJ bL.
 DepthMode=bH end end end local function Clear()Release(bm,bo,0)Release(bn,bp,0)b.clear(bq)b.clear(br)b.clear(bs)bt=0 bu=0 bv=nil by,bw,bx,bz=nil,false,a.huge,nil for bD,bG in bA do bG:Disconnect()end

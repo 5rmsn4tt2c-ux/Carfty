@@ -4,10 +4,11 @@ if not game:IsLoaded() then
     game.Loaded:Wait()
 end
 
-local Directory: string = shared.catdev and "catdev" or "catvape"
+local Repo: string = "5rmsn4tt2c-ux/Carfty"
+local Branch: string = "claude/great-sagan-hi21bv" -- change to "main" once you merge
+local Directory: string = "carfty"
 
 local Licence = ... or {}
-Licence.Key = Licence.Key or script_key or [[KEY-HERE]]
 Licence.Premium = Licence.Premium
 
 local cloneref:(<T>(T) -> T) | (<a>(a) -> a) = cloneref or function(Reference: any) return Reference end
@@ -16,108 +17,149 @@ local isfile: (string) -> boolean = isfile or function(File: string): boolean
         return readfile(File)
     end)
 
-    return Success and Result
+    return Success and Result ~= nil
 end
 
 local HttpService: HttpService = cloneref(game:GetService("HttpService"))
-local EncodingService: EncodingService = cloneref(game:GetService("EncodingService"))
 
-type ContentData = {
-    sha: string,
-    content: string,
-    encoding: string,
-    path: string
-}
+-- only these parts of the repo are installed on the executor
+local Installed: {string} = {"^init%.lua$", "^main%.lua$", "^games/", "^dropdown/", "^ui/"}
+-- user settings, never overwritten once they exist locally
+local Preserved: {string} = {"^dropdown/"}
 
-type Contents = {sha: string?, files: {ContentData}}
-type GotContents = {Success: boolean, Data: Contents}
-
-local function GetGithubContents(Path: string): GotContents
-    local Success: boolean, Result: string = pcall(function()
-        return game:HttpGet("https://api.catvape.dev/contents/src")
-    end)
-
-    if Success then
-        local SuccessfulJSONDecode, JSON = pcall(HttpService.JSONDecode, HttpService, Result)
-        return {
-            Success = SuccessfulJSONDecode and not JSON.errors,
-            Data = JSON
-        }
-    end
-
-    return {
-        Success = false,
-        Data = Result
-    }
-end
-
-local function DownloadAsset(FileData: ContentData): ()
-    if FileData.encoding == "base64" then
-        FileData.content = buffer.tostring(EncodingService:Base64Decode(buffer.fromstring(FileData.content)))
-    end
-
-    local FilePath: string = `{Directory}/{FileData.path:gsub("^src/", "")}`
-    if not isfile(FilePath) or readfile(FilePath) ~= FileData.content then
-        writefile(FilePath, FileData.content)
-    end
-end
-
-local function DownloadAssets(Contents: GotContents, NewUser: boolean): boolean
-    if Contents.Success then
-        for i: number, v: {content: string, path: string?, sha: string} in Contents.Data.files do
-            if not NewUser and v.path:find("/profiles/") then
-                continue
-            end
-            if v.path:find("^src/dropdown/") and isfile(`{Directory}/{v.path:gsub("^src/", "")}`) then
-                continue
-            end
-
-            DownloadAsset(v)
+local function Matches(Path: string, Patterns: {string}): boolean
+    for _, Pattern: string in Patterns do
+        if Path:find(Pattern) then
+            return true
         end
     end
 
-    return Contents.Success
+    return false
+end
+
+local function RawUrl(Path: string): string
+    return `https://raw.githubusercontent.com/{Repo}/{Branch}/{Path}`
+end
+
+local function EnsureFolder(Path: string)
+    local Current: string = ""
+    for Part: string in Path:gmatch("[^/]+") do
+        Current = Current == "" and Part or `{Current}/{Part}`
+        if not isfolder(Current) then
+            makefolder(Current)
+        end
+    end
 end
 
 for _, Folder: string in {Directory, `{Directory}/games`, `{Directory}/dropdown`, `{Directory}/ui`, `{Directory}/ui/assets`, `{Directory}/ui/assets/dropdown`, `{Directory}/assets`} do
-    if not isfolder(Folder) then
-        makefolder(Folder)
+    EnsureFolder(Folder)
+end
+
+type TreeEntry = {path: string, type: string, sha: string}
+type Tree = {sha: string, tree: {TreeEntry}}
+
+local function GetTree(): Tree?
+    local Success: boolean, Result: string = pcall(function()
+        return game:HttpGet(`https://api.github.com/repos/{Repo}/git/trees/{Branch}?recursive=1`)
+    end)
+    if not Success then
+        return nil
     end
+
+    local Decoded: boolean, JSON: Tree = pcall(HttpService.JSONDecode, HttpService, Result)
+    if Decoded and type(JSON) == "table" and type(JSON.tree) == "table" and JSON.sha then
+        return JSON
+    end
+
+    return nil
+end
+
+local function Update(): boolean
+    local Tree: Tree? = GetTree()
+    if not Tree then
+        return false
+    end
+
+    local Known: {[string]: string} = {}
+    if isfile(`{Directory}/files.json`) then
+        local Decoded: boolean, JSON = pcall(HttpService.JSONDecode, HttpService, readfile(`{Directory}/files.json`))
+        if Decoded and type(JSON) == "table" then
+            Known = JSON
+        end
+    end
+
+    local Queue: {TreeEntry} = {}
+    for _, Entry: TreeEntry in Tree.tree do
+        if Entry.type ~= "blob" or not Matches(Entry.path, Installed) then
+            continue
+        end
+        if Matches(Entry.path, Preserved) and isfile(`{Directory}/{Entry.path}`) then
+            continue
+        end
+        if Known[Entry.path] == Entry.sha and isfile(`{Directory}/{Entry.path}`) then
+            continue
+        end
+
+        table.insert(Queue, Entry)
+    end
+
+    local Failed: number = 0
+    local Active: number = 0
+    local Index: number = 0
+    local Workers: number = 6
+
+    local function Worker()
+        while true do
+            Index += 1
+            local Entry: TreeEntry? = Queue[Index]
+            if not Entry then
+                break
+            end
+
+            local Success: boolean, Content: string = pcall(function()
+                return game:HttpGet(RawUrl(Entry.path), true)
+            end)
+            if Success and type(Content) == "string" and Content ~= "" then
+                local Parent: string? = Entry.path:match("^(.+)/[^/]+$")
+                if Parent then
+                    EnsureFolder(`{Directory}/{Parent}`)
+                end
+                writefile(`{Directory}/{Entry.path}`, Content)
+                Known[Entry.path] = Entry.sha
+            else
+                Failed += 1
+            end
+        end
+
+        Active -= 1
+    end
+
+    for _ = 1, math.min(Workers, #Queue) do
+        Active += 1
+        task.spawn(Worker)
+    end
+    while Active > 0 do
+        task.wait()
+    end
+
+    writefile(`{Directory}/files.json`, HttpService:JSONEncode(Known))
+    if Failed > 0 then
+        warn(`[carfty] {Failed} file(s) failed to download, will retry next launch`)
+        return false
+    end
+
+    writefile(`{Directory}/commit.txt`, Tree.sha)
+    return true
 end
 
 if not shared.VapeDeveloper then
-    local Commit: string? = Licence.Commit
-    if not Commit then
-        local Success: boolean, Result: string = pcall(function() 
-            return game:HttpGet('https://api.catvape.dev/commit') 
-        end)
-
-        if Success then
-            local SuccessJSON, JSON = pcall(HttpService.JSONDecode, HttpService, Result)
-            if SuccessJSON then
-                Commit = JSON.sha
-            end
-        end
-    end
-
-    local NewUser: boolean = not isfile(`{Directory}/commit.txt`) or #listfiles(Directory) < 4 or not isfile(`{Directory}/main.lua`) or readfile(`{Directory}/main.lua`):find("catsix", 1, true) ~= nil
-    if NewUser or readfile(`{Directory}/commit.txt`) ~= Commit then
-        local Contents: GotContents = GetGithubContents()
-        local Built: string? = DownloadAssets(Contents, NewUser) and (Contents.Data.sha or Commit) or nil
-        if Built then
-            warn(Commit and Built ~= Commit and `Updated to {Built}, {Commit} is not out on the server yet` or `Successfully updated to {Built}`)
-            writefile(`{Directory}/commit.txt`, Built)
-        else
-            warn(`Failed to update to {Commit}`)
-        end
-    end
-
-    local Stub: string = [[return loadstring(game:HttpGet("https://api.catvape.dev/script", true), "init")(...)]]
-    for _, File: string in {"catsix/main.lua", "catsix/init.lua"} do
-        if isfile(File) and readfile(File) ~= Stub then
-            writefile(File, Stub)
-        end
+    local Fresh: boolean = not isfile(`{Directory}/commit.txt`) or not isfile(`{Directory}/main.lua`) or not isfile(`{Directory}/games/bedwars.luau`)
+    local Success: boolean = Update()
+    if not Success and Fresh then
+        error("[carfty] failed to download the script, check your connection and try again")
+    elseif not Success then
+        warn("[carfty] could not check for updates, using the installed version")
     end
 end
 
-return loadstring(readfile(`{Directory}/main.lua`), 'main')(Licence)
+return loadstring(readfile(`{Directory}/main.lua`), "main")(Licence)
