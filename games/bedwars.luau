@@ -8234,7 +8234,7 @@ Delay=Module:CreateSlider{
 end)(),['Utility/AutoDodge']=(function()
 local Cat=ar.Cat
 local Player=M.Players.LocalPlayer
-local Module,Names,Show,Radius,Distance,Speed,Delay,Chance,Cooldown,Directions,Depth,Range,Ground
+local Module,Names,Show,Radius,Distance,Speed,Delay,Chance,Cooldown,Directions,Depth,Range,Ground,Clearance
 local Params=s.new()
 Params.FilterType=q.RaycastFilterType.Exclude
 local Last=0
@@ -8287,7 +8287,7 @@ local function Analyze(Launch,Elapsed)
 			local Mine=Here+Drift*(Moment-Elapsed)
 			local Flat=k.new(Spot.X-Mine.X,0,Spot.Z-Mine.Z).Magnitude
 			if Flat<=Radius.Value and a.abs(Spot.Y-Mine.Y)<=4.5 then
-				return {Time=Moment-Elapsed,Point=Spot,Velocity=Launch.Velocity+Pull*Moment}
+				return {Time=Moment-Elapsed,Point=Spot,Mine=Mine,Velocity=Launch.Velocity+Pull*Moment}
 			end
 		end
 		if Point.Y<Here.Y-60 then return nil end
@@ -8307,10 +8307,11 @@ local function Safe(From,Dir,Reach)
 	return true
 end
 
+-- works out the smallest sidestep that gets you clear of the arrow's line, like a person would
 local function Choose(Threat)
 	local Root=aw.RootPart
 	local Flat=k.new(Threat.Velocity.X,0,Threat.Velocity.Z)
-	if Flat.Magnitude<1 then return nil end
+	if Flat.Magnitude<1 then return nil,'arrow is coming straight down' end
 	Flat=Flat.Unit
 	local Side=k.new(-Flat.Z,0,Flat.X)
 	local Options={Side,-Side}
@@ -8324,38 +8325,57 @@ local function Choose(Threat)
 		table.insert(Options,Flat)
 		table.insert(Options,-Flat)
 	end
-	-- a fast arrow leaves little time, so step quicker when there is not enough
-	if Threat.Time<0.06 then return nil end
-	local Quick=a.clamp((Radius.Value+0.7)/(Threat.Time-0.02),Speed.Value,Speed.Value*2.5)
-	local Reach=a.min(Distance.Value,Quick*(Threat.Time-0.02))
-	if Reach<1 then return nil end
+	local Usable=Threat.Time-0.03
+	if Usable<0.06 then return nil,'no time left' end
 	local From=Root.Position
-	local Best,Score
-	for _,Dir in Options do
-		local Target=From+Dir*Reach
-		local Off=k.new(Target.X-Threat.Point.X,0,Target.Z-Threat.Point.Z)
-		local Lateral=a.abs(Off.X*Flat.Z-Off.Z*Flat.X)
-		if Lateral>=Radius.Value+0.6 and (not Score or Lateral>Score) and Safe(From,Dir,Reach) then
-			Best,Score=Dir,Lateral
+	-- how far you already are, sideways, from the line the arrow is flying along
+	local Offset=k.new(Threat.Mine.X-Threat.Point.X,0,Threat.Mine.Z-Threat.Point.Z):Dot(Side)
+	if a.abs(Offset)>=Clearance.Value then return nil,'would miss you anyway' end
+	local Cap=a.min(Distance.Value,Speed.Value*2.5*Usable)
+	local Found={}
+	for Pass=1,2 do
+		for _,Dir in Options do
+			local Slope=Dir:Dot(Side)
+			-- first try to keep to the side you are already on, and only cross the arrow's line if that is the only way
+			local Same=a.abs(Offset)<0.5 or a.sign(Slope)==a.sign(Offset)
+			if a.abs(Slope)>0.2 and (Pass==2 or Same) then
+				local Goal=a.sign(Slope)*(Clearance.Value+a.random()*0.8)
+				local Need=(Goal-Offset)/Slope
+				if Need>0.5 and Need<=Cap and Safe(From,Dir,Need) then table.insert(Found,{Dir,Need}) end
+			end
 		end
+		if #Found>0 then break end
 	end
-	return Best,Reach,Quick
+	if #Found==0 then return nil,'no safe way to step' end
+	table.sort(Found,function(A,B) return A[2]<B[2] end)
+	local Pool={}
+	for _,Item in Found do
+		if Item[2]<=Found[1][2]*1.35+0.5 then table.insert(Pool,Item) end
+	end
+	local Pick=Pool[a.random(1,#Pool)]
+	local Reach=a.min(Cap,Pick[2]+a.random()*0.6)
+	return Pick[1],Reach,a.min(a.max(Reach/Speed.Value,0.1),Usable)
 end
 
-local function Dodge(Dir,Reach,Pace)
+-- a sidestep that kicks off fast and eases to a stop, not a flat-speed slide
+local function Dodge(Dir,Reach,Duration)
 	Busy=true
-	local Stop=F()+Reach/Pace
+	local Begin=e.clock()
+	local Done=0
+	local Progress=0
 	repeat
+		M.RunService.PreSimulation:Wait()
 		local Root=aw.RootPart
 		if not Module.Enabled or not aw.Alive or not Root then break end
-		local Step=M.RunService.PreSimulation:Wait()
-		Root=aw.RootPart
-		if not Module.Enabled or not aw.Alive or not Root then break end
+		Progress=a.min((e.clock()-Begin)/Duration,1)
+		local Eased=1-(1-Progress)*(1-Progress)
 		-- the humanoid pulls a standing character back to rest, so the step is done by moving it directly
+		Root.CFrame+=Dir*(Reach*(Eased-Done))
+		Done=Eased
 		local Velocity=Root.AssemblyLinearVelocity
-		Root.CFrame+=Dir*(Pace*a.min(y(Step)=='number' and Step or 0.016,0.05))
-		Root.AssemblyLinearVelocity=k.new(Dir.X*Pace*0.5,Velocity.Y,Dir.Z*Pace*0.5)
-	until F()>=Stop
+		local Run=2*Reach/Duration*(1-Progress)*0.5
+		Root.AssemblyLinearVelocity=k.new(Dir.X*Run,Velocity.Y,Dir.Z*Run)
+	until Progress>=1
 	Busy=false
 end
 
@@ -8378,18 +8398,24 @@ local function Follow(Launch)
 	local Started=e.clock()
 	local First=Analyze(Launch,0)
 	if not First then Say('Not coming at you') return end
-	-- never spend more than a third of the time you have just reacting
-	d.wait(a.min(Delay:GetRandomValue(),First.Time*0.3))
-	if not Module.Enabled or not aw.Alive or Busy then return end
-	local Threat=Analyze(Launch,e.clock()-Started)
-	if not Threat then Say('Stopped being a threat') return end
-	local Dir,Reach,Pace=Choose(Threat)
+	-- react quickly: the wait is random like a person but never more than a quarter of the time you have
+	local Wait=a.min(Delay:GetRandomValue(),First.Time*0.25)
+	local Threat=First
+	if Wait>0.02 then
+		d.wait(Wait)
+		if not Module.Enabled or not aw.Alive or Busy then return end
+		Threat=Analyze(Launch,e.clock()-Started)
+		if not Threat then Say('Stopped being a threat') return end
+	else
+		Threat.Time-=e.clock()-Started
+	end
+	local Dir,Reach,Duration=Choose(Threat)
 	if Dir then
 		Say('Dodging')
 		Last=e.clock()+Cooldown.Value
-		Dodge(Dir,Reach,Pace)
+		Dodge(Dir,Reach,Duration)
 	else
-		Say('No safe way to step')
+		Say(`Skipped: {Reach}`)
 	end
 end
 
@@ -8419,11 +8445,12 @@ Module=Cat.Categories.Utility:CreateModule{
 }
 Names=Module:CreateTextList{Name='Projectiles',Default={'arrow','bolt','headhunter'},Tooltip='Dodges any projectile whose name contains one of these'}
 Radius=Module:CreateSlider{Name='Danger radius',Min=1,Max=8,Default=3.5,Decimal=10,Suffix=function(Value) return Value==1 and 'stud' or 'studs' end,Tooltip='How close an arrow has to pass before it counts as aimed at you'}
-Distance=Module:CreateSlider{Name='Step distance',Min=2,Max=10,Default=5,Decimal=10,Suffix=function(Value) return Value==1 and 'stud' or 'studs' end}
+Distance=Module:CreateSlider{Name='Step distance',Min=2,Max=10,Default=6,Decimal=10,Suffix=function(Value) return Value==1 and 'stud' or 'studs' end}
 Speed=Module:CreateSlider{Name='Step speed',Min=10,Max=40,Default=24,Tooltip='24 looks like a normal sprint strafe'}
-Delay=Module:CreateTwoSlider{Name='Reaction delay',Min=0,Max=0.6,DefaultMin=0.1,DefaultMax=0.25,Decimal=100,Tooltip='Random wait in seconds before you react, so it looks human'}
+Delay=Module:CreateTwoSlider{Name='Reaction delay',Min=0,Max=0.6,DefaultMin=0.04,DefaultMax=0.12,Decimal=100,Tooltip='Random wait in seconds before you react, so it looks human. Never more than a quarter of the time the arrow needs to reach you'}
 Chance=Module:CreateSlider{Name='Dodge chance',Min=1,Max=100,Default=90,Suffix='%',Tooltip='Sometimes you just get hit'}
-Cooldown=Module:CreateSlider{Name='Cooldown',Min=0,Max=3,Default=0.5,Decimal=10,Suffix='seconds'}
+Cooldown=Module:CreateSlider{Name='Cooldown',Min=0,Max=3,Default=0.3,Decimal=10,Suffix='seconds'}
+Clearance=Module:CreateSlider{Name='Clearance',Min=1.5,Max=6,Default=3,Decimal=10,Suffix=function(Value) return Value==1 and 'stud' or 'studs' end,Tooltip='How far from the arrow\'s line you stop. Smaller steps look more human'}
 Directions=Module:CreateDropdown{Name='Directions',List={'Sideways','Diagonal','Any'},Default='Diagonal',Tooltip='Any also lets you step straight forwards or back'}
 Depth=Module:CreateSlider{Name='Void check',Min=5,Max=60,Default=15,Suffix=function(Value) return Value==1 and 'stud' or 'studs' end,Tooltip='Only steps onto ground with solid floor this close below it'}
 Range=Module:CreateSlider{Name='Shooter range',Min=20,Max=200,Default=120,Suffix=function(Value) return Value==1 and 'stud' or 'studs' end,Tooltip='Ignores shooters farther away than this'}
