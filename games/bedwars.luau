@@ -7757,7 +7757,425 @@ falling a certain distance.]]}be=ba:CreateToggle{Name='Pearl check',Default=true
 Default=true,Tooltip='Shows the switch to the pearl on your own screen too'}bc=ba:CreateToggle{Name='Switch back',Default=true,Function=function(bj)for bk,bm in{bf,bd}do if bm and bm.Object then bm.
 Object.Visible=bj end end end,Tooltip='Goes back to what you were holding after the throw'}bf=ba:CreateTwoSlider{Name='Switch back delay',Min=0,Max=2,DefaultMin=0.1,DefaultMax=0.2,Decimal=100,Darker=
 true,Visible=bc.Enabled,Tooltip=[[Random wait in seconds between both ends before switching back]]}bd=ba:CreateToggle{Name='Wait for landing',Darker=true,Visible=bc.Enabled,Tooltip=
-'Holds the pearl until it lands, then switches back'}end)(),['Utility/AutoDodge']=(function()
+'Holds the pearl until it lands, then switches back'}end)(),['Combat/KnockbackReflect']=(function()
+local Cat=ar.Cat
+local Module,Horizontal,Vertical,Chance,Targeting,Pool
+local Constants=y(i.getupvalue)~='function'
+local Direction='ConstantManager_kbDirectionStrength'
+local Upward='ConstantManager_kbUpwardStrength'
+local Rng=u.new()
+local Original
+local Wrapper
+local Active=false
+local Roll=true
+local Utility
+local BaseDirection,BaseUpward,LastDirection,LastUpward
+
+local function Rolled()
+	local Percent=Chance:GetRandomValue()
+	return Percent>0 and Rng:NextNumber(0,100)<=Percent
+end
+
+local function Targeted()
+	if not Targeting.Enabled then return true end
+	return #aw.Targets{Range=50,Players=Pool.Players.Enabled,NPCs=Pool.NPCs.Enabled,Invisible=Pool.Invisible.Enabled,Wallcheck=Pool.Walls.Enabled}>0
+end
+
+-- attribute mode, for executors without debug.getupvalue
+local function Sync(Restore)
+	if BaseDirection==nil or BaseUpward==nil then return end
+	local Reflect=not Restore and Module.Enabled and Roll and Targeted()
+	local Dir=Reflect and -BaseDirection*(Horizontal.Value/100) or BaseDirection
+	local Up=Reflect and BaseUpward*(Vertical.Value/100) or BaseUpward
+	if LastDirection~=Dir then
+		Utility:SetAttribute(Direction,Dir)
+		LastDirection=Dir
+	end
+	if LastUpward~=Up then
+		Utility:SetAttribute(Upward,Up)
+		LastUpward=Up
+	end
+end
+
+if Constants then
+	Cat:Clean(function()
+		Sync(true)
+	end)
+end
+
+Module=Cat.Categories.Combat:CreateModule{
+	Name='KnockbackReflect',
+	Function=function(Called)
+		if Called then
+			if Constants then
+				Utility=Utility or M.ReplicatedStorage.TS.damage['knockback-util']
+				if BaseDirection==nil then
+					local Value=Utility:GetAttribute(Direction)
+					BaseDirection=y(Value)=='number' and Value or 11750
+				end
+				if BaseUpward==nil then
+					local Value=Utility:GetAttribute(Upward)
+					BaseUpward=y(Value)=='number' and Value or 10000
+				end
+				Roll=Rolled()
+				Sync(false)
+				Module:Clean(aU.Events.EntityDamageEvent:Connect(function(Event)
+					if Event.entityInstance==M.LocalPlayer.Character then
+						Roll=Rolled()
+						Sync(false)
+					end
+				end))
+				Module:Clean(M.RunService.Heartbeat:Connect(function()
+					Sync(false)
+				end))
+				Module:Clean(function()
+					Sync(true)
+				end)
+			else
+				local Controller=aU.Controllers.KnockbackUtil
+				Original=Controller.applyKnockback
+				Active=true
+				Wrapper=function(Root,Mass,Dir,Data,...)
+					if not Active or not Rolled() or not Targeted() then
+						return Original(Root,Mass,Dir,Data,...)
+					end
+					-- the direction is pointing away from whoever hit you, so flipping it pulls you toward them
+					if x(Dir)=='Vector3' then
+						Dir=k.new(-Dir.X,Dir.Y,-Dir.Z)
+					end
+					local Copy={}
+					if y(Data)=='table' then
+						for Key,Value in Data do
+							Copy[Key]=Value
+						end
+					end
+					Copy.horizontal=(Copy.horizontal or 1)*(Horizontal.Value/100)
+					Copy.vertical=(Copy.vertical or 1)*(Vertical.Value/100)
+					return Original(Root,Mass,Dir,Copy,...)
+				end
+				Controller.applyKnockback=Wrapper
+			end
+		elseif Constants then
+			Sync(true)
+		elseif Original then
+			Active=false
+			local Controller=aU.Controllers.KnockbackUtil
+			if Controller.applyKnockback==Wrapper then
+				Controller.applyKnockback=Original
+			end
+			Original=nil
+		end
+	end,
+	Tooltip='When something knocks you back you fly toward it instead of away'
+}
+Horizontal=Module:CreateSlider{
+	Name='Horizontal',
+	Min=0,
+	Max=300,
+	Suffix='%',
+	Default=100,
+	Function=function()
+		if Constants and Module.Enabled then
+			Sync(false)
+		end
+	end,
+	Tooltip='How hard you are pulled toward them'
+}
+Vertical=Module:CreateSlider{
+	Name='Vertical',
+	Min=0,
+	Max=300,
+	Suffix='%',
+	Default=100,
+	Function=function()
+		if Constants and Module.Enabled then
+			Sync(false)
+		end
+	end
+}
+Chance=Module:CreateTwoSlider{
+	Name='Chance',
+	Min=0,
+	Max=100,
+	DefaultMin=100,
+	DefaultMax=100,
+	Function=function()
+		if Constants and Module.Enabled then
+			Roll=Rolled()
+			Sync(false)
+		end
+	end,
+	Tooltip='Chance that a hit pulls you toward them'
+}
+Targeting=Module:CreateToggle{
+	Name='Only when targeting',
+	Function=function()
+		if Constants and Module.Enabled then
+			Sync(false)
+		end
+	end
+}
+Pool=Module:CreateTargets{Players=true}
+end)(),['Combat/CageTarget']=(function()
+local Cat=ar.Cat
+local Player=M.Players.LocalPlayer
+local Module,Pool,Range,Reach,Layers,Roof,Corners,Mode,Alone,Void,Back,Delay
+local Params=s.new()
+Params.FilterType=q.RaycastFilterType.Exclude
+local Caged=setmetatable({},{__mode='k'})
+local Busy=false
+local Token=0
+local Warned=0
+local Sides={{1,0},{-1,0},{0,1},{0,-1}}
+local Diagonals={{1,1},{1,-1},{-1,1},{-1,-1}}
+local Steps={k.new(3,0,0),k.new(-3,0,0),k.new(0,3,0),k.new(0,-3,0),k.new(0,0,3),k.new(0,0,-3)}
+
+local function Snap(Value)
+	return a.round(Value/3)*3
+end
+
+local function Key(Position)
+	return a.round(Position.X)..','..a.round(Position.Y)..','..a.round(Position.Z)
+end
+
+local function Occupied(Position)
+	local Controller=aU.Controllers.BlockController
+	return Controller:getStore():getBlockAt(Controller:getBlockPosition(Position))~=nil
+end
+
+-- the block spots that box the target in, lowest first so every block has something to sit against
+local function Cells(Root)
+	local Here=Root.Position
+	local Base=k.new(Snap(Here.X),Snap(Here.Y-1.5),Snap(Here.Z))
+	local List={}
+	for Level=0,Layers.Value-(Roof.Enabled and 0 or 1)do
+		for _,Offset in Sides do
+			table.insert(List,Base+k.new(Offset[1]*3,Level*3,Offset[2]*3))
+		end
+		if Corners.Enabled then
+			for _,Offset in Diagonals do
+				table.insert(List,Base+k.new(Offset[1]*3,Level*3,Offset[2]*3))
+			end
+		end
+	end
+	if Roof.Enabled then
+		-- the lid sits on top of the walls, its middle last so it has a neighbour to rest against
+		table.insert(List,Base+k.new(0,Layers.Value*3,0))
+	end
+	return List
+end
+
+local function Blocks()
+	local Hand=aU.Storage.Hand
+	local Held=Hand.Type=='block' and Hand.Tool or nil
+	local List={}
+	for _,Item in(aU.Storage.Inventory.inventory.items or{})do
+		local Info=aU.Instances.Items[Item.itemType]
+		local Block=Info and Info.block
+		if Block and(Mode.Value~='Held' or(Held and Item.tool==Held))and(Mode.Value~='Wool' or Item.itemType:find'wool')then
+			table.insert(List,{Type=Item.itemType,Health=Block.health or 0,Tool=Item.tool,Amount=Item.amount or a.huge})
+		end
+	end
+	table.sort(List,function(A,B)
+		return A.Health>B.Health
+	end)
+	return List
+end
+
+local function Supported(Position,Fresh)
+	for _,Step in Steps do
+		local Near=Position+Step
+		if Fresh[Key(Near)] or Occupied(Near) then return true end
+	end
+	return false
+end
+
+local function Cage(Entity)
+	local Root=Entity.RootPart
+	if not Root or not aw.Alive then return end
+	local Available=Blocks()
+	if #Available==0 then
+		if F()-Warned>5 then
+			Warned=F()
+			Cat:CreateNotification('CageTarget','No blocks to cage with',3,'warning')
+		end
+		return
+	end
+	local Previous=aU.Storage.Hand.Tool
+	local Wait=1/aU.Storage.PlaceCPS
+	local Fresh={}
+	local Switched=false
+	local Equipped=Previous
+	for _=1,4 do
+		if not Module.Enabled or not aw.Alive then break end
+		local Open={}
+		for _,Cell in Cells(Root)do
+			if not Fresh[Key(Cell)] and not Occupied(Cell) and(aw.RootPart.Position-Cell).Magnitude<=Reach.Value then
+				table.insert(Open,Cell)
+			end
+		end
+		if #Open==0 then break end
+		local Count=0
+		for _,Cell in Open do
+			if not Module.Enabled or not aw.Alive then break end
+			if Supported(Cell,Fresh)then
+				local Choice
+				for _,Candidate in Available do
+					if Candidate.Amount>0 then
+						Choice=Candidate
+						break
+					end
+				end
+				if not Choice then break end
+				if w:GetServerTimeNow()-aU.Controllers.BlockCpsController.lastPlaceTimestamp<Wait then
+					repeat
+						d.wait()
+					until not Module.Enabled or not aw.Alive or w:GetServerTimeNow()-aU.Controllers.BlockCpsController.lastPlaceTimestamp>=Wait
+				end
+				if not Module.Enabled or not aw.Alive then break end
+				if Choice.Tool and Choice.Tool~=Equipped and(not a3.Owner or a3.Owner=='CageTarget' or F()>=a3.Expires)then
+					a3.Owner,a3.Expires='CageTarget',F()+1
+					Switched=true
+					Equipped=Choice.Tool
+					if a3.Select(Choice.Tool)then d.wait()end
+				end
+				d.spawn(a4.Place,Cell,Choice.Type)
+				Choice.Amount-=1
+				Fresh[Key(Cell)]=true
+				Count+=1
+			end
+		end
+		if Count==0 then break end
+		d.wait(0.15)
+	end
+	if Switched and Back.Enabled and Previous then
+		a3.Select(Previous)
+	end
+end
+
+local function Pick()
+	local Mine=aw.RootPart.Position
+	local List=aw.Targets{Range=Range.Value,Players=Pool.Players.Enabled,NPCs=Pool.NPCs.Enabled,Invisible=Pool.Invisible.Enabled,Wallcheck=Pool.Walls.Enabled}
+	local Best,Distance
+	for _,Entity in List do
+		local Root=Entity.RootPart
+		local Seen=Caged[Entity.Character or Entity]
+		if Root and(not Seen or F()-Seen>=Delay.Value)then
+			local Gap=(Root.Position-Mine).Magnitude
+			if not Distance or Gap<Distance then
+				local Allowed=true
+				if Void.Enabled then
+					local List2={w.CurrentCamera}
+					if Player.Character then table.insert(List2,Player.Character)end
+					if Entity.Character then table.insert(List2,Entity.Character)end
+					Params.FilterDescendantsInstances=List2
+					Allowed=w:Raycast(Root.Position,k.new(0,-200,0),Params)~=nil
+				end
+				if Allowed and Alone.Enabled then
+					for _,Other in aw.Targets{Range=Range.Value+20,Players=true,NPCs=Pool.NPCs.Enabled,Invisible=true}do
+						if Other~=Entity and Other.RootPart and(Other.RootPart.Position-Root.Position).Magnitude<=12 then
+							Allowed=false
+							break
+						end
+					end
+				end
+				if Allowed then Best,Distance=Entity,Gap end
+			end
+		end
+	end
+	return Best
+end
+
+Module=Cat.Categories.Combat:CreateModule{
+	Name='CageTarget',
+	Function=function(Called)
+		if Called then
+			Token+=1
+			local Mine=Token
+			d.spawn(function()
+				repeat
+					if aw.Alive and not Busy then
+						local Target=Pick()
+						if Target then
+							Busy=true
+							B(Cage,Target)
+							Caged[Target.Character or Target]=F()
+							Busy=false
+						end
+					end
+					d.wait(0.15)
+				until not Module.Enabled or Mine~=Token
+			end)
+		else
+			Token+=1
+		end
+	end,
+	Tooltip='Builds a box of blocks around the nearest enemy so they cannot run'
+}
+Pool=Module:CreateTargets{Players=true}
+Range=Module:CreateSlider{
+	Name='Target range',
+	Min=5,
+	Max=30,
+	Default=18,
+	Suffix=function(Value)
+		return Value==1 and'stud' or'studs'
+	end
+}
+Reach=Module:CreateSlider{
+	Name='Place range',
+	Min=5,
+	Max=30,
+	Default=18,
+	Suffix=function(Value)
+		return Value==1 and'stud' or'studs'
+	end,
+	Tooltip='Blocks farther than this from you are skipped'
+}
+Layers=Module:CreateSlider{
+	Name='Layers',
+	Min=2,
+	Max=3,
+	Default=2,
+	Tooltip='How many blocks high the walls are, two covers a whole player'
+}
+Roof=Module:CreateToggle{
+	Name='Roof',
+	Default=true,
+	Tooltip='Also covers the top so they cannot jump out'
+}
+Corners=Module:CreateToggle{
+	Name='Corners',
+	Default=true,
+	Tooltip='Fills the diagonal gaps too, in case they stand near an edge'
+}
+Mode=Module:CreateDropdown{
+	Name='Block',
+	List={'Strongest','Held','Wool'},
+	Default='Strongest'
+}
+Alone=Module:CreateToggle{
+	Name='Only when alone',
+	Tooltip='Skips targets that have another enemy next to them'
+}
+Void=Module:CreateToggle{
+	Name='Skip over void',
+	Default=true,
+	Tooltip='Does not bother with targets that are standing over the void'
+}
+Back=Module:CreateToggle{
+	Name='Switch back',
+	Default=true
+}
+Delay=Module:CreateSlider{
+	Name='Re-cage delay',
+	Min=1,
+	Max=30,
+	Default=6,
+	Suffix='s',
+	Tooltip='Waits this long before boxing the same enemy in again'
+}
+end)(),['Utility/AutoDodge']=(function()
 local Cat=ar.Cat
 local Player=M.Players.LocalPlayer
 local Module,Names,Show,Radius,Distance,Speed,Delay,Chance,Cooldown,Directions,Depth,Range,Ground
