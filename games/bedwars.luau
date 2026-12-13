@@ -6874,136 +6874,248 @@ Tooltip='Shows how far away each object is'}ba=a8:CreateSlider{Name='Distance sc
 Visible=bf.Enabled,Suffix='px'}Sync()a7:Clean(Clear)end)(),['Render/KingAuto']=(function()
 local Cat=ar.Cat
 local Lighting=M.Lighting
+local Player=M.Players.LocalPlayer
 local Module,Brightness
 local Saved={}
 local Original={}
 local Added={}
 local Stash=p.new'Folder'
 local CloudState
+local UsedFlags=false
 local Fixing=false
 local Props={'Ambient','OutdoorAmbient','Brightness','ExposureCompensation','GlobalShadows','FogColor','FogEnd','FogStart'}
+local Raw={wool_white={184,184,184},wool_red={140,47,47},wool_blue={47,79,140},wool_green={47,107,58},wool_yellow={140,122,47},wool_cyan={47,140,140},wool_pink={140,58,107},wool_orange={140,74,47},wool_purple={90,47,140},wool_brown={107,74,47},wool_builder={184,184,184},stone={74,74,74},stone_brick={63,63,63},cobblestone={58,58,58},stone_slab={63,63,63},stone_tiles={58,58,58},stone_pillar={74,74,74},stone_player_block={74,74,74},stone_brick_builder={63,63,63},granite={90,74,69},granite_polished={106,90,85},diorite={106,106,106},diorite_polished={122,122,122},andesite={80,80,80},andesite_polished={90,90,90},marble={106,106,106},marble_pillar={106,106,106},limestone={138,126,106},slate_brick={47,47,47},slate_tiles={47,47,47},galactite={47,42,74},galactite_brick={47,42,74},kobblak={58,58,74},void_grass={42,42,42},altar_block_one={74,74,74},altar_block_two={74,74,74},altar_block_three={74,74,74},broken_altar_block={74,74,74},oak_log={107,74,47},spruce_log={74,53,38},birch_log={122,106,74},hickory_log={74,53,38},wood_plank_oak={107,74,47},wood_plank_oak_builder={107,74,47},wood_plank_birch={122,106,74},wood_plank_spruce={74,53,38},wood_plank_maple={107,74,47},bookshelf={90,58,42},dirt={75,58,42},grass={47,90,47},sand={122,111,74},red_sand={122,74,58},sandstone={111,102,80},sandstone_smooth={122,114,90},sandstone_polished={111,102,80},red_sandstone={111,74,63},red_sandstone_smooth={122,90,79},red_sandstone_polished={111,74,63},moss_block={47,95,58},clay={107,90,90},haybale={140,122,47},clay_black={42,42,42},clay_white={184,184,184},clay_red={140,47,47},clay_blue={47,79,140},clay_green={47,107,58},clay_yellow={140,122,47},clay_cyan={47,140,140},clay_pink={140,58,107},clay_orange={140,74,47},clay_purple={90,47,140},clay_dark_brown={74,53,38},clay_dark_green={47,90,47},clay_light_brown={107,74,47},clay_light_green={47,140,90},clay_gray={80,80,80},clay_tan={122,111,74},brick={106,47,47},glass={154,167,176},magic_glass={154,167,176},ice={79,111,140},snow={176,184,192},snow_pile={176,184,192},glowstone={140,122,47},magma_block={140,58,31},concrete_green={47,107,58},blue_tile={47,79,140},obsidian={26,15,46},bedrock={42,42,42},ceramic={90,90,106},barrier={15,15,15},iron_block={138,138,138},iron_ore={138,138,138},iron_ore_mesh_block={138,138,138},gold_block={140,122,47},diamond_block={47,111,140},emerald_block={47,140,90},copper_block={140,90,58},steel_block={74,79,90},guilded_iron={122,106,74},diamond_ore={47,111,140},emerald_ore={47,140,90},diamond_capture_block={47,111,140},bed={140,47,58},og_bed={140,47,58},royale_bed={140,47,58},fake_bed={90,31,37},team_door={58,58,58},enchant_table={47,42,74},enchant_table_glitched={47,42,74},broken_enchant_table={47,42,74},forge={74,58,47},chest={90,63,42},personal_chest={74,51,37},og_personal_chest={74,51,37},brewing_cauldron={47,74,74},barrel={107,74,47},drawbridge={58,74,90},christmas_drawbridge={58,74,90},scaffold={90,74,53},christmas_scaffold={90,74,53},zipline_base={47,90,90},jump_pad={74,90,47},gumdrop_bounce_pad={74,90,47},camera_turret={58,58,74},lasso_hook={90,74,53},ladder={107,74,47},vine_ladder={47,106,58},survival_crate={90,63,42},team_crate={90,63,42},juggernaut_crate={138,138,138},solar_panel={74,79,90},satellite_dish={138,138,138},healing_fountain={47,140,90},healing_turret={47,140,90},tnt={140,58,47},siege_tnt={106,42,31},snap_trap={74,31,47},invisible_landmine={10,10,10},tesla_trap={47,47,106},void_turret={26,10,42},spike_trap={58,26,26},grave_trap={58,26,26},grave_trap_block={58,26,26},volatile_stone={140,58,47},exploding_tank_block={140,58,47},lightning_coil={47,47,106},cannon={74,74,90},auto_cannon={74,74,90},manual_cannon={74,74,90},ballista={74,74,90},classic_auto_turret={74,74,90},spread_cannon={74,74,90},classic_shock_wave_turret={74,74,90},squad_launcher={74,74,90},party_cannon={90,42,42},firework_crate={90,42,42},vending_machine={58,58,74},snow_cone_machine={74,106,122},broken_snow_cone_machine={74,106,122},target_dummy_block_tier_1={138,138,138},target_dummy_block_tier_2={47,111,140},target_dummy_block_tier_3={47,140,90},target_dummy_block_tier_4={122,106,74},lucky_block={140,122,47},cosmic_lucky_block={90,47,140},flying_lucky_block={47,111,140},food_lucky_block={140,90,47},huge_lucky_block={122,106,47},lucky_block_trap={106,31,47},forge_lucky_block={74,58,47},lucky_block_item_smelter={74,58,47},halloween_lucky_block={106,31,47},growing_halloween_lucky_block={106,31,47},purple_lucky_block={90,47,140},rainbow_lucky_block={140,122,47},new_years_lucky_block={47,140,106},new_years_lucky_block_2024={47,140,106},magical_hero_lucky_block={90,47,140},glitched_lucky_block={15,15,15},beehive={140,122,47},chicken_egg_block={176,160,122},egg_block={176,160,122},fisherman_coral={47,140,122},pinata={140,58,107},smoke_block={58,58,58},damage_banner={140,47,47},heal_banner={47,140,58},defense_banner={47,74,140},aquamarine_lantern={47,140,140},lantern_block={140,122,47},nest={74,58,47},nest_deposit_block={74,58,47},pirate_gunpowder_barrel={140,58,47},sacrophagus={111,102,80},desert_pot={122,111,74},scarab_portal={122,111,74},cake_one={176,160,122},cake_three={176,160,122},large_bush={47,106,58},small_bush={47,106,58},flower_purple={106,58,106},pumpkin={140,74,47},pumpkin_block={140,74,47},melon={47,106,58},carrot={140,74,47},crystalheart_flower={47,140,122},soulvine_flower={90,47,140},tearbloom_flower={47,140,122},radioactive_plant={47,140,90},slime_block={47,106,58},spider_web={90,90,90},spider_queen_web={90,90,90},void_block={10,10,10},void_bait={10,10,10},invisible_block={10,10,10},void_portal={5,5,5},void_teleport_portal={26,26,42},teleport_block={26,26,42},styx_entrance_portal={26,10,42},styx_exit_portal={26,10,42},void_dirt={42,26,10},void_growth={26,10,42},gum_block={106,90,122},dragon_egg={47,47,74},fire_sheep_statue={74,31,31},excalibur={138,138,138},spawn_gadget={138,138,138},global_generator_gadget={140,122,47},team_generator_gadget={140,122,47},merchant_region_block={140,122,47},black_market_shop={42,42,42},defense_scanner_block_snapping={47,74,140},jellyfish_block_snapping={47,140,140},pirate_flag={42,42,42}}
+local Colors={}
+for Name,Rgb in Raw do Colors[Name]=m.fromRGB(Rgb[1],Rgb[2],Rgb[3]) end
+local FlagsOn={
+	{'RenderShadowIntensity','0'},{'PartTexturePackTable2022','{}'},{'PartTexturePackTablePre2022','{}'},
+	{'TextureCompositorActiveJobs','0'},{'FRMQualityLevelOverride','1'},{'GrassMaxDistance','0'},
+	{'CSGLevelOfDetailSwitchingDistance','0'},{'CSGLevelOfDetailSwitchingDistanceL12','0'},
+	{'CSGLevelOfDetailSwitchingDistanceL23','0'},{'CSGLevelOfDetailSwitchingDistanceL34','0'},
+	{'DebugPauseVoxelizer','True'},{'RenderLocalLightUpdatesMax','0'},{'RenderLocalLightUpdatesMin','0'}
+}
+local FlagsOff={
+	{'TextureCompositorActiveJobs','8'},{'RenderShadowIntensity','1'},{'FRMQualityLevelOverride','0'},
+	{'GrassMaxDistance','100'},{'CSGLevelOfDetailSwitchingDistance','250'},{'CSGLevelOfDetailSwitchingDistanceL12','400'},
+	{'CSGLevelOfDetailSwitchingDistanceL23','600'},{'CSGLevelOfDetailSwitchingDistanceL34','800'},
+	{'DebugPauseVoxelizer','False'},{'RenderLocalLightUpdatesMax','8'},{'RenderLocalLightUpdatesMin','6'}
+}
 
-local function Flatten(Part)
- if Saved[Part] or not Part:IsA'BasePart' then return end
- local Info={Material=Part.Material,Hidden={}}
- Saved[Part]=Info
- Part.Material=q.Material.SmoothPlastic
- if Part:IsA'MeshPart' and Part.TextureID~='' then
-  Info.Texture=Part.TextureID
-  Part.TextureID=''
- end
- for _,Child in Part:GetChildren() do
-  if Child:IsA'SurfaceAppearance' or Child:IsA'Decal' or Child:IsA'Texture' then
-   table.insert(Info.Hidden,{Child,Part})
-   Child.Parent=nil
-  end
- end
+local function IsSkin(Inst)
+	return Inst:IsA'SurfaceAppearance' or Inst:IsA'Decal' or Inst:IsA'Texture'
 end
 
-local function Unflatten(Part,Info)
- if not Part.Parent then return end
- Part.Material=Info.Material
- if Info.Texture and Part:IsA'MeshPart' then Part.TextureID=Info.Texture end
- for _,Pair in Info.Hidden do
-  if Pair[1] and Pair[2].Parent then Pair[1].Parent=Pair[2] end
- end
+-- colour of the block an object belongs to, nil when it is not part of a block
+local function ColorFor(Inst,Stop)
+	local Current=Inst
+	while Current and Current~=Stop and Current~=w do
+		local Color=Colors[Current.Name]
+		if Color then return Color end
+		Current=Current.Parent
+	end
+	return nil
+end
+
+local function Flatten(Part,Color)
+	if Saved[Part] or not Part:IsA'BasePart' then return end
+	if Part.Material==q.Material.Neon or Part.Material==q.Material.ForceField then return end
+	local Info={Material=Part.Material,Color=Part.Color,Hidden={}}
+	Saved[Part]=Info
+	if Part.Name~='Handle' then
+		for _,Child in Part:GetChildren() do
+			if IsSkin(Child) then
+				table.insert(Info.Hidden,Child)
+				Child.Parent=nil
+			end
+		end
+		if Part:IsA'MeshPart' and Part.TextureID~='' then
+			Info.Texture=Part.TextureID
+			Part.TextureID=''
+		end
+	end
+	Part.Material=q.Material.SmoothPlastic
+	if Color then Part.Color=Color end
+end
+
+local function Restore(Part,Info)
+	if not Part.Parent then return end
+	Part.Material=Info.Material
+	Part.Color=Info.Color
+	if Info.Texture and Part:IsA'MeshPart' then Part.TextureID=Info.Texture end
+	for _,Child in Info.Hidden do Child.Parent=Part end
+end
+
+local function Scan(Root,Color)
+	if Root:IsA'BasePart' then B(Flatten,Root,Color) end
+	for _,Part in Root:GetDescendants() do
+		if Part:IsA'BasePart' then B(Flatten,Part,Color) end
+	end
+end
+
+-- new parts flash their real look for a frame, so hide them until they are flat
+local function FlattenNew(Part,Color)
+	Part.LocalTransparencyModifier=1
+	B(Flatten,Part,Color)
+	d.defer(function()
+		if Part.Parent then Part.LocalTransparencyModifier=0 end
+	end)
 end
 
 local function Grey()
- if Fixing then return end
- Fixing=true
- Lighting.Ambient=m.fromRGB(120,120,120)
- Lighting.OutdoorAmbient=m.fromRGB(100,100,100)
- Lighting.Brightness=Brightness.Value
- Lighting.ExposureCompensation=-0.3
- Lighting.GlobalShadows=false
- Lighting.FogColor=m.fromRGB(140,140,140)
- Lighting.FogEnd=1200
- Lighting.FogStart=600
- Fixing=false
+	if Fixing then return end
+	Fixing=true
+	Lighting.Ambient=m.fromRGB(120,120,120)
+	Lighting.OutdoorAmbient=m.fromRGB(100,100,100)
+	Lighting.Brightness=Brightness.Value
+	Lighting.ExposureCompensation=-0.3
+	Lighting.GlobalShadows=false
+	Lighting.FogColor=m.fromRGB(140,140,140)
+	Lighting.FogEnd=1200
+	Lighting.FogStart=600
+	Fixing=false
+end
+
+-- held blocks and the first person arms
+local function Watch(Root)
+	for _,Part in Root:GetDescendants() do
+		if Part:IsA'BasePart' then
+			local Color=ColorFor(Part,Root)
+			if Color then B(Flatten,Part,Color) end
+		end
+	end
+	Module:Clean(Root.DescendantAdded:Connect(function(Inst)
+		if not Module.Enabled then return end
+		local Color=ColorFor(Inst,Root)
+		if not Color then return end
+		if Inst:IsA'BasePart' then
+			FlattenNew(Inst,Color)
+		elseif IsSkin(Inst) then
+			B(function() Inst:Destroy() end)
+		end
+	end))
 end
 
 Module=Cat.Categories.Render:CreateModule{
- Name='KingAuto',
- Function=function(Enabled)
-  if Enabled then
-   repeat d.wait() until aU.Storage.Map or not Module.Enabled
-   if not Module.Enabled then return end
+	Name='KingAuto',
+	Function=function(Enabled)
+		if Enabled then
+			repeat d.wait() until aU.Storage.Map or not Module.Enabled
+			if not Module.Enabled then return end
+			local Map=aU.Storage.Map
 
-   local Blocks=aU.Storage.Map:FindFirstChild'Blocks'
-   if Blocks then
-    for _,Inst in Blocks:GetDescendants() do
-     if Inst:IsA'BasePart' then B(Flatten,Inst) end
-    end
-    Module:Clean(Blocks.DescendantAdded:Connect(function(Inst)
-     if not Module.Enabled then return end
-     if Inst:IsA'BasePart' then
-      B(Flatten,Inst)
-     elseif Inst:IsA'SurfaceAppearance' or Inst:IsA'Decal' or Inst:IsA'Texture' then
-      d.defer(function() B(function() Inst:Destroy() end) end)
-     end
-    end))
-   end
+			-- engine level texture removal when the executor allows FFlags
+			UsedFlags=y(setfflag)=='function' and B(setfflag,'RenderShadowIntensity','0')
+			if UsedFlags then
+				for _,Flag in FlagsOn do B(setfflag,Flag[1],Flag[2]) end
+			end
 
-   for _,Prop in Props do Original[Prop]=Lighting[Prop] end
-   for _,Child in Lighting:GetChildren() do
-    if Child:IsA'Sky' or Child:IsA'Atmosphere' or Child:IsA'BloomEffect' or Child:IsA'SunRaysEffect' then
-     Child.Parent=Stash
-    end
-   end
-   local Terrain=w:FindFirstChildOfClass'Terrain'
-   local Clouds=Terrain and Terrain:FindFirstChildOfClass'Clouds'
-   if Clouds then
-    CloudState=Clouds.Enabled
-    Clouds.Enabled=false
-   end
+			-- blocks
+			local Blocks=Map:FindFirstChild'Blocks'
+			if Blocks then
+				for _,Model in Blocks:GetChildren() do Scan(Model,Colors[Model.Name]) end
+				Module:Clean(Blocks.DescendantAdded:Connect(function(Inst)
+					if not Module.Enabled then return end
+					if Inst:IsA'BasePart' then
+						FlattenNew(Inst,ColorFor(Inst,Blocks))
+					elseif IsSkin(Inst) then
+						d.defer(function() B(function() Inst:Destroy() end) end)
+					end
+				end))
+				if not UsedFlags then
+					d.spawn(function()
+						while Module.Enabled do
+							for _,Inst in Blocks:GetDescendants() do
+								if IsSkin(Inst) then B(function() Inst:Destroy() end) end
+							end
+							d.wait(0.5)
+						end
+					end)
+				end
+			end
 
-   local Haze=p.new'Atmosphere'
-   Haze.Density=0.85
-   Haze.Color=m.fromRGB(145,145,145)
-   Haze.Decay=m.fromRGB(125,125,125)
-   Haze.Glare=0
-   Haze.Haze=0
-   Haze.Offset=0
-   Haze.Parent=Lighting
-   table.insert(Added,Haze)
-   Grey()
+			-- blocks outside the map folder (dropped, thrown, placed by kits)
+			Module:Clean(w.DescendantAdded:Connect(function(Inst)
+				if not Module.Enabled then return end
+				if IsSkin(Inst) then
+					if ColorFor(Inst,w) then B(function() Inst:Destroy() end) end
+				elseif Inst:IsA'Model' and Colors[Inst.Name] then
+					B(Scan,Inst,Colors[Inst.Name])
+				elseif Inst:IsA'BasePart' and not Saved[Inst] then
+					local Color=ColorFor(Inst,w)
+					if Color then FlattenNew(Inst,Color) end
+				end
+			end))
 
-   Module:Clean(Lighting.ChildAdded:Connect(function(Child)
-    if Child:IsA'Sky' or (Child:IsA'Atmosphere' and Child~=Haze) then
-     Child.Parent=Stash
-    end
-   end))
-   Module:Clean(Lighting.Changed:Connect(function(Prop)
-    if b.find(Props,Prop) then Grey() end
-   end))
-  else
-   for Part,Info in Saved do B(Unflatten,Part,Info) end
-   table.clear(Saved)
-   for _,Item in Added do Item:Destroy() end
-   table.clear(Added)
-   for _,Child in Stash:GetChildren() do Child.Parent=Lighting end
-   for Prop,Value in Original do Lighting[Prop]=Value end
-   table.clear(Original)
-   local Terrain=w:FindFirstChildOfClass'Terrain'
-   local Clouds=Terrain and Terrain:FindFirstChildOfClass'Clouds'
-   if Clouds and CloudState~=nil then
-    Clouds.Enabled=CloudState
-    CloudState=nil
-   end
-  end
- end,
- Tooltip='Flat blocks, grey sky, full bright and no clouds'
+			-- the block in your hand and the first person view
+			if Player.Character then Watch(Player.Character) end
+			Module:Clean(Player.CharacterAdded:Connect(function(Char)
+				if Module.Enabled then Watch(Char) end
+			end))
+			local Camera=w.CurrentCamera
+			if Camera then Watch(Camera) end
+
+			-- grey sky, full bright, no clouds
+			for _,Prop in Props do Original[Prop]=Lighting[Prop] end
+			for _,Child in Lighting:GetChildren() do
+				if Child:IsA'Sky' or Child:IsA'Atmosphere' or Child:IsA'BloomEffect' or Child:IsA'SunRaysEffect' then
+					Child.Parent=Stash
+				end
+			end
+			local Terrain=w:FindFirstChildOfClass'Terrain'
+			local Clouds=Terrain and Terrain:FindFirstChildOfClass'Clouds'
+			if Clouds then
+				CloudState=Clouds.Enabled
+				Clouds.Enabled=false
+			end
+			local Haze=p.new'Atmosphere'
+			Haze.Density=0.85
+			Haze.Color=m.fromRGB(145,145,145)
+			Haze.Decay=m.fromRGB(125,125,125)
+			Haze.Glare=0
+			Haze.Haze=0
+			Haze.Offset=0
+			Haze.Parent=Lighting
+			table.insert(Added,Haze)
+			Grey()
+			Module:Clean(Lighting.ChildAdded:Connect(function(Child)
+				if Child:IsA'Sky' or (Child:IsA'Atmosphere' and Child~=Haze) then
+					Child.Parent=Stash
+				end
+			end))
+			Module:Clean(Lighting.Changed:Connect(function(Prop)
+				if b.find(Props,Prop) then Grey() end
+			end))
+		else
+			if UsedFlags then
+				for _,Flag in FlagsOff do B(setfflag,Flag[1],Flag[2]) end
+				UsedFlags=false
+			end
+			for Part,Info in Saved do B(Restore,Part,Info) end
+			table.clear(Saved)
+			for _,Item in Added do Item:Destroy() end
+			table.clear(Added)
+			for _,Child in Stash:GetChildren() do Child.Parent=Lighting end
+			for Prop,Value in Original do Lighting[Prop]=Value end
+			table.clear(Original)
+			local Terrain=w:FindFirstChildOfClass'Terrain'
+			local Clouds=Terrain and Terrain:FindFirstChildOfClass'Clouds'
+			if Clouds and CloudState~=nil then
+				Clouds.Enabled=CloudState
+				CloudState=nil
+			end
+		end
+	end,
+	Tooltip='Flat coloured blocks, grey sky, full bright and no clouds'
 }
 Brightness=Module:CreateSlider{
- Name='Brightness',
- Min=0,
- Max=10,
- Default=2,
- Tooltip='Controls how bright the grey sky looks',
- Function=function()
-  if Module.Enabled then Grey() end
- end
+	Name='Brightness',
+	Min=0,
+	Max=10,
+	Default=2,
+	Tooltip='Controls how bright the grey sky looks',
+	Function=function()
+		if Module.Enabled then Grey() end
+	end
 }
 end)(),
 ['Render/KitSkinChanger']=(function(as,K,a_,aw)local bc=as.Cat local bd=K.Services local be=bd.Players.
