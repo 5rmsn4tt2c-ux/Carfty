@@ -7759,139 +7759,71 @@ Object.Visible=bj end end end,Tooltip='Goes back to what you were holding after 
 true,Visible=bc.Enabled,Tooltip=[[Random wait in seconds between both ends before switching back]]}bd=ba:CreateToggle{Name='Wait for landing',Darker=true,Visible=bc.Enabled,Tooltip=
 'Holds the pearl until it lands, then switches back'}end)(),['Combat/KnockbackReflect']=(function()
 local Cat=ar.Cat
-local Module,Horizontal,Vertical,Chance,Targeting,Pool
-local Constants=y(i.getupvalue)~='function'
-local Direction='ConstantManager_kbDirectionStrength'
-local Upward='ConstantManager_kbUpwardStrength'
+local Player=M.Players.LocalPlayer
+local Module,Strength,Chance,Targeting,Pool,Stop
 local Rng=u.new()
-local Original
-local Wrapper
-local Active=false
-local Roll=true
-local Utility
-local BaseDirection,BaseUpward,LastDirection,LastUpward
-
-local function Rolled()
-	local Percent=Chance:GetRandomValue()
-	return Percent>0 and Rng:NextNumber(0,100)<=Percent
-end
+local Until,Total,Speed=0,1,0
+local Source,Attacker
 
 local function Targeted()
 	if not Targeting.Enabled then return true end
 	return #aw.Targets{Range=50,Players=Pool.Players.Enabled,NPCs=Pool.NPCs.Enabled,Invisible=Pool.Invisible.Enabled,Wallcheck=Pool.Walls.Enabled}>0
 end
 
--- attribute mode, for executors without debug.getupvalue
-local function Sync(Restore)
-	if BaseDirection==nil or BaseUpward==nil then return end
-	local Reflect=not Restore and Module.Enabled and Roll and Targeted()
-	local Dir=Reflect and -BaseDirection*(Horizontal.Value/100) or BaseDirection
-	local Up=Reflect and BaseUpward*(Vertical.Value/100) or BaseUpward
-	if LastDirection~=Dir then
-		Utility:SetAttribute(Direction,Dir)
-		LastDirection=Dir
-	end
-	if LastUpward~=Up then
-		Utility:SetAttribute(Upward,Up)
-		LastUpward=Up
-	end
-end
-
-if Constants then
-	Cat:Clean(function()
-		Sync(true)
+-- how fast the hit would have thrown you, the same way the game works it out
+local function Force(Event)
+	local Horizontal=Event.knockbackMultiplier and Event.knockbackMultiplier.horizontal or 1
+	local Ok,Result=B(function()
+		return aU.Controllers.KnockbackUtil.calculateKnockbackVelocity(k.one,1,{vertical=0,horizontal=Horizontal}).Magnitude
 	end)
+	if Ok and y(Result)=='number' and Result>0 then return Result end
+	return 35*Horizontal
 end
 
 Module=Cat.Categories.Combat:CreateModule{
 	Name='KnockbackReflect',
 	Function=function(Called)
 		if Called then
-			if Constants then
-				Utility=Utility or M.ReplicatedStorage.TS.damage['knockback-util']
-				if BaseDirection==nil then
-					local Value=Utility:GetAttribute(Direction)
-					BaseDirection=y(Value)=='number' and Value or 11750
-				end
-				if BaseUpward==nil then
-					local Value=Utility:GetAttribute(Upward)
-					BaseUpward=y(Value)=='number' and Value or 10000
-				end
-				Roll=Rolled()
-				Sync(false)
-				Module:Clean(aU.Events.EntityDamageEvent:Connect(function(Event)
-					if Event.entityInstance==M.LocalPlayer.Character then
-						Roll=Rolled()
-						Sync(false)
-					end
-				end))
-				Module:Clean(M.RunService.Heartbeat:Connect(function()
-					Sync(false)
-				end))
-				Module:Clean(function()
-					Sync(true)
-				end)
-			else
-				local Controller=aU.Controllers.KnockbackUtil
-				Original=Controller.applyKnockback
-				Active=true
-				Wrapper=function(Root,Mass,Dir,Data,...)
-					if not Active or not Rolled() or not Targeted() then
-						return Original(Root,Mass,Dir,Data,...)
-					end
-					-- the direction is pointing away from whoever hit you, so flipping it pulls you toward them
-					if x(Dir)=='Vector3' then
-						Dir=k.new(-Dir.X,Dir.Y,-Dir.Z)
-					end
-					local Copy={}
-					if y(Data)=='table' then
-						for Key,Value in Data do
-							Copy[Key]=Value
-						end
-					end
-					Copy.horizontal=(Copy.horizontal or 1)*(Horizontal.Value/100)
-					Copy.vertical=(Copy.vertical or 1)*(Vertical.Value/100)
-					return Original(Root,Mass,Dir,Copy,...)
-				end
-				Controller.applyKnockback=Wrapper
-			end
-		elseif Constants then
-			Sync(true)
-		elseif Original then
-			Active=false
-			local Controller=aU.Controllers.KnockbackUtil
-			if Controller.applyKnockback==Wrapper then
-				Controller.applyKnockback=Original
-			end
-			Original=nil
+			Until=0
+			Module:Clean(aU.Events.EntityDamageEvent:Connect(function(Event)
+				if not aw.Alive or Event.entityInstance~=Player.Character or Event.fromEntity==Player.Character then return end
+				if Event.knockbackMultiplier and Event.knockbackMultiplier.disabled then return end
+				local From=Event.fromPosition and k.new(Event.fromPosition.X,Event.fromPosition.Y,Event.fromPosition.Z)
+				local Part=Event.fromEntity and Event.fromEntity.PrimaryPart
+				From=From or Part and Part.Position
+				if not From then return end
+				local Percent=Chance:GetRandomValue()
+				if Percent<=0 or Rng:NextNumber(0,100)>Percent or not Targeted() then return end
+				Speed=Force(Event)*(Strength.Value/100)
+				Total=a.clamp(Speed/45,0.15,0.6)
+				Until=F()+Total
+				Source,Attacker=From,Part
+			end))
+			Module:Clean(M.RunService.PreSimulation:Connect(function()
+				if F()>=Until then return end
+				local Root=aw.RootPart
+				if not aw.Alive or not Root then Until=0 return end
+				if Attacker and Attacker.Parent then Source=Attacker.Position end
+				local Flat=k.new(Source.X-Root.Position.X,0,Source.Z-Root.Position.Z)
+				if Flat.Magnitude<=Stop.Value then Until=0 return end
+				-- starts at full pull and fades out, like the push it replaces
+				local Pull=Flat.Unit*Speed*(0.4+0.6*((Until-F())/Total))
+				local Velocity=Root.AssemblyLinearVelocity
+				Root.AssemblyLinearVelocity=k.new(Pull.X,Velocity.Y,Pull.Z)
+			end))
+		else
+			Until=0
 		end
 	end,
-	Tooltip='When something knocks you back you fly toward it instead of away'
+	Tooltip='When something hits you, the knockback pulls you toward it instead of away'
 }
-Horizontal=Module:CreateSlider{
-	Name='Horizontal',
+Strength=Module:CreateSlider{
+	Name='Strength',
 	Min=0,
 	Max=300,
 	Suffix='%',
 	Default=100,
-	Function=function()
-		if Constants and Module.Enabled then
-			Sync(false)
-		end
-	end,
-	Tooltip='How hard you are pulled toward them'
-}
-Vertical=Module:CreateSlider{
-	Name='Vertical',
-	Min=0,
-	Max=300,
-	Suffix='%',
-	Default=100,
-	Function=function()
-		if Constants and Module.Enabled then
-			Sync(false)
-		end
-	end
+	Tooltip='How hard you are pulled toward them, 100 is the same as the knockback you would have taken'
 }
 Chance=Module:CreateTwoSlider{
 	Name='Chance',
@@ -7899,22 +7831,18 @@ Chance=Module:CreateTwoSlider{
 	Max=100,
 	DefaultMin=100,
 	DefaultMax=100,
-	Function=function()
-		if Constants and Module.Enabled then
-			Roll=Rolled()
-			Sync(false)
-		end
-	end,
 	Tooltip='Chance that a hit pulls you toward them'
 }
-Targeting=Module:CreateToggle{
-	Name='Only when targeting',
-	Function=function()
-		if Constants and Module.Enabled then
-			Sync(false)
-		end
-	end
+Stop=Module:CreateSlider{
+	Name='Stop distance',
+	Min=0,
+	Max=6,
+	Default=2.5,
+	Decimal=10,
+	Suffix=function(Value) return Value==1 and'stud' or'studs' end,
+	Tooltip='Stops pulling this close to them so you do not run through them'
 }
+Targeting=Module:CreateToggle{Name='Only when targeting'}
 Pool=Module:CreateTargets{Players=true}
 end)(),['Combat/CageTarget']=(function()
 local Cat=ar.Cat
@@ -8185,6 +8113,10 @@ local Last=0
 local Busy=false
 local LastKey,LastTime='',0
 
+local function Say(Text)
+	if Show.Enabled then Cat:CreateNotification('AutoDodge',Text,3) end
+end
+
 local function Matches(Kind)
 	if y(Kind)~='string' then return false end
 	for _,Name in Names.ListEnabled do
@@ -8217,10 +8149,18 @@ local function Analyze(Launch,Elapsed)
 		Time+=0.03
 		local Point=Launch.Origin+Launch.Velocity*Time+Pull*(0.5*Time*Time)
 		if w:Raycast(Previous,Point-Previous,Params) then return nil end
-		local Mine=Here+Drift*(Time-Elapsed)
-		local Flat=k.new(Point.X-Mine.X,0,Point.Z-Mine.Z).Magnitude
-		if Flat<=Radius.Value and a.abs(Point.Y-Mine.Y)<=4.5 then
-			return {Time=Time-Elapsed,Point=Point,Velocity=Launch.Velocity+Pull*Time}
+		-- a fast arrow covers many studs per step, so look along the whole step and not only where it lands
+		local Span=Point-Previous
+		local Pieces=a.max(1,a.ceil(Span.Magnitude/1.5))
+		for Piece=1,Pieces do
+			local Fraction=Piece/Pieces
+			local Spot=Previous+Span*Fraction
+			local Moment=Time-0.03*(1-Fraction)
+			local Mine=Here+Drift*(Moment-Elapsed)
+			local Flat=k.new(Spot.X-Mine.X,0,Spot.Z-Mine.Z).Magnitude
+			if Flat<=Radius.Value and a.abs(Spot.Y-Mine.Y)<=4.5 then
+				return {Time=Moment-Elapsed,Point=Spot,Velocity=Launch.Velocity+Pull*Moment}
+			end
 		end
 		if Point.Y<Here.Y-60 then return nil end
 		Previous=Point
@@ -8256,7 +8196,10 @@ local function Choose(Threat)
 		table.insert(Options,Flat)
 		table.insert(Options,-Flat)
 	end
-	local Reach=a.min(Distance.Value,Speed.Value*(Threat.Time-0.05))
+	-- a fast arrow leaves little time, so step quicker when there is not enough
+	if Threat.Time<0.06 then return nil end
+	local Quick=a.clamp((Radius.Value+0.7)/(Threat.Time-0.02),Speed.Value,Speed.Value*2.5)
+	local Reach=a.min(Distance.Value,Quick*(Threat.Time-0.02))
 	if Reach<1 then return nil end
 	local From=Root.Position
 	local Best,Score
@@ -8268,18 +8211,22 @@ local function Choose(Threat)
 			Best,Score=Dir,Lateral
 		end
 	end
-	return Best,Reach
+	return Best,Reach,Quick
 end
 
-local function Dodge(Dir,Reach)
+local function Dodge(Dir,Reach,Pace)
 	Busy=true
-	local Stop=F()+Reach/Speed.Value
+	local Stop=F()+Reach/Pace
 	repeat
 		local Root=aw.RootPart
 		if not Module.Enabled or not aw.Alive or not Root then break end
+		local Step=M.RunService.PreSimulation:Wait()
+		Root=aw.RootPart
+		if not Module.Enabled or not aw.Alive or not Root then break end
+		-- the humanoid pulls a standing character back to rest, so the step is done by moving it directly
 		local Velocity=Root.AssemblyLinearVelocity
-		Root.AssemblyLinearVelocity=k.new(Dir.X*Speed.Value,Velocity.Y,Dir.Z*Speed.Value)
-		M.RunService.Heartbeat:Wait()
+		Root.CFrame+=Dir*(Pace*a.min(y(Step)=='number' and Step or 0.016,0.05))
+		Root.AssemblyLinearVelocity=k.new(Dir.X*Pace*0.5,Velocity.Y,Dir.Z*Pace*0.5)
 	until F()>=Stop
 	Busy=false
 end
@@ -8294,22 +8241,27 @@ local function Follow(Launch)
 	for _,Entity in aw.Entities do
 		if Entity.Character and Entity.Character==Launch.Shooter and Entity.TargetCheck() then Shooter=Entity end
 	end
-	if not Shooter then return end
-	if (Launch.Origin-aw.RootPart.Position).Magnitude>Range.Value then return end
-	if Show.Enabled then Cat:CreateNotification('AutoDodge',`Projectile: {Launch.Kind}`,3) end
-	if not Matches(Launch.Kind) then return end
-	if Ground.Enabled and aw.Humanoid and aw.Humanoid.FloorMaterial==q.Material.Air then return end
-	if a.random(1,100)>Chance.Value then return end
+	if not Shooter then Say(`{Launch.Kind}: shooter is not an enemy`) return end
+	if (Launch.Origin-aw.RootPart.Position).Magnitude>Range.Value then Say(`{Launch.Kind}: too far away`) return end
+	Say(`Projectile: {Launch.Kind}`)
+	if not Matches(Launch.Kind) then Say(`{Launch.Kind} is not in the list`) return end
+	if Ground.Enabled and aw.Humanoid and aw.Humanoid.FloorMaterial==q.Material.Air then Say('In the air, skipped') return end
+	if a.random(1,100)>Chance.Value then Say('Chance said no') return end
 	local Started=e.clock()
-	if not Analyze(Launch,0) then return end
-	d.wait(Delay:GetRandomValue())
+	local First=Analyze(Launch,0)
+	if not First then Say('Not coming at you') return end
+	-- never spend more than a third of the time you have just reacting
+	d.wait(a.min(Delay:GetRandomValue(),First.Time*0.3))
 	if not Module.Enabled or not aw.Alive or Busy then return end
 	local Threat=Analyze(Launch,e.clock()-Started)
-	if not Threat then return end
-	local Dir,Reach=Choose(Threat)
+	if not Threat then Say('Stopped being a threat') return end
+	local Dir,Reach,Pace=Choose(Threat)
 	if Dir then
+		Say('Dodging')
 		Last=e.clock()+Cooldown.Value
-		Dodge(Dir,Reach)
+		Dodge(Dir,Reach,Pace)
+	else
+		Say('No safe way to step')
 	end
 end
 
@@ -8348,7 +8300,7 @@ Directions=Module:CreateDropdown{Name='Directions',List={'Sideways','Diagonal','
 Depth=Module:CreateSlider{Name='Void check',Min=5,Max=60,Default=15,Suffix=function(Value) return Value==1 and 'stud' or 'studs' end,Tooltip='Only steps onto ground with solid floor this close below it'}
 Range=Module:CreateSlider{Name='Shooter range',Min=20,Max=200,Default=120,Suffix=function(Value) return Value==1 and 'stud' or 'studs' end,Tooltip='Ignores shooters farther away than this'}
 Ground=Module:CreateToggle{Name='Only on ground',Default=true,Tooltip='Does not dodge while you are in the air'}
-Show=Module:CreateToggle{Name='Show projectile names',Tooltip='Shows the name of every enemy projectile, to help you fill the list'}
+Show=Module:CreateToggle{Name='Show debug',Tooltip='Shows every enemy projectile it sees and why it did or did not dodge, to help you fill the list'}
 end)(),
 ['Utility/AutoPearlAggro']=(function(as,K,a_,ax,a9,bb,a6,a3)local bd=as.Cat local be=K.Services local bf=be.Players.LocalPlayer local bg local bh,bi,bj,bk,bl,bm,bn,bo,bp,bq
 local bs=s.new()bs.FilterType=q.RaycastFilterType.Include local bt=k.new(3,1,3)local bu=0 local bv,bw='',0 local function Landing(bx,by,bz)local bA=bx for bB=1,80 do local bC=bB*0.05 local bD=bx+by*bC
