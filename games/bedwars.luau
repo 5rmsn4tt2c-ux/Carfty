@@ -6871,7 +6871,142 @@ Tooltip='Shows how far away each object is'}ba=a8:CreateSlider{Name='Distance sc
 [[Draws a dark copy of the text behind it so it reads on bright floors]]}bd=a8:CreateSlider{Name='Scale',Min=0.1,Max=1.5,Default=1,Decimal=10,Function=Restyle}be=a8:CreateSlider{Name='Icon scale',Min=
 0.2,Max=2,Default=1,Decimal=10}bf=a8:CreateToggle{Name='Boxes',Function=Sync,Tooltip='Draws a box around each object'}bg=a8:CreateDropdown{Name='Box style',List={'Corners','Full','Rounded'},Default=
 'Corners',Darker=true,Visible=bf.Enabled}bh=a8:CreateColorSlider{Name='Box color',DefaultSat=0,Darker=true,Visible=bf.Enabled}bi=a8:CreateSlider{Name='Box thickness',Min=1,Max=4,Default=1,Darker=true,
-Visible=bf.Enabled,Suffix='px'}Sync()a7:Clean(Clear)end)(),['Render/KitSkinChanger']=(function(as,K,a_,aw)local bc=as.Cat local bd=K.Services local be=bd.Players.
+Visible=bf.Enabled,Suffix='px'}Sync()a7:Clean(Clear)end)(),['Render/KingAuto']=(function()
+local Cat=ar.Cat
+local Lighting=M.Lighting
+local Module,Brightness
+local Saved={}
+local Original={}
+local Added={}
+local Stash=p.new'Folder'
+local CloudState
+local Fixing=false
+local Props={'Ambient','OutdoorAmbient','Brightness','ExposureCompensation','GlobalShadows','FogColor','FogEnd','FogStart'}
+
+local function Flatten(Part)
+ if Saved[Part] or not Part:IsA'BasePart' then return end
+ local Info={Material=Part.Material,Hidden={}}
+ Saved[Part]=Info
+ Part.Material=q.Material.SmoothPlastic
+ if Part:IsA'MeshPart' and Part.TextureID~='' then
+  Info.Texture=Part.TextureID
+  Part.TextureID=''
+ end
+ for _,Child in Part:GetChildren() do
+  if Child:IsA'SurfaceAppearance' or Child:IsA'Decal' or Child:IsA'Texture' then
+   table.insert(Info.Hidden,{Child,Part})
+   Child.Parent=nil
+  end
+ end
+end
+
+local function Unflatten(Part,Info)
+ if not Part.Parent then return end
+ Part.Material=Info.Material
+ if Info.Texture and Part:IsA'MeshPart' then Part.TextureID=Info.Texture end
+ for _,Pair in Info.Hidden do
+  if Pair[1] and Pair[2].Parent then Pair[1].Parent=Pair[2] end
+ end
+end
+
+local function Grey()
+ if Fixing then return end
+ Fixing=true
+ Lighting.Ambient=m.fromRGB(120,120,120)
+ Lighting.OutdoorAmbient=m.fromRGB(100,100,100)
+ Lighting.Brightness=Brightness.Value
+ Lighting.ExposureCompensation=-0.3
+ Lighting.GlobalShadows=false
+ Lighting.FogColor=m.fromRGB(140,140,140)
+ Lighting.FogEnd=1200
+ Lighting.FogStart=600
+ Fixing=false
+end
+
+Module=Cat.Categories.Render:CreateModule{
+ Name='KingAuto',
+ Function=function(Enabled)
+  if Enabled then
+   repeat d.wait() until aU.Storage.Map or not Module.Enabled
+   if not Module.Enabled then return end
+
+   local Blocks=aU.Storage.Map:FindFirstChild'Blocks'
+   if Blocks then
+    for _,Inst in Blocks:GetDescendants() do
+     if Inst:IsA'BasePart' then B(Flatten,Inst) end
+    end
+    Module:Clean(Blocks.DescendantAdded:Connect(function(Inst)
+     if not Module.Enabled then return end
+     if Inst:IsA'BasePart' then
+      B(Flatten,Inst)
+     elseif Inst:IsA'SurfaceAppearance' or Inst:IsA'Decal' or Inst:IsA'Texture' then
+      d.defer(function() B(function() Inst:Destroy() end) end)
+     end
+    end))
+   end
+
+   for _,Prop in Props do Original[Prop]=Lighting[Prop] end
+   for _,Child in Lighting:GetChildren() do
+    if Child:IsA'Sky' or Child:IsA'Atmosphere' or Child:IsA'BloomEffect' or Child:IsA'SunRaysEffect' then
+     Child.Parent=Stash
+    end
+   end
+   local Terrain=w:FindFirstChildOfClass'Terrain'
+   local Clouds=Terrain and Terrain:FindFirstChildOfClass'Clouds'
+   if Clouds then
+    CloudState=Clouds.Enabled
+    Clouds.Enabled=false
+   end
+
+   local Haze=p.new'Atmosphere'
+   Haze.Density=0.85
+   Haze.Color=m.fromRGB(145,145,145)
+   Haze.Decay=m.fromRGB(125,125,125)
+   Haze.Glare=0
+   Haze.Haze=0
+   Haze.Offset=0
+   Haze.Parent=Lighting
+   table.insert(Added,Haze)
+   Grey()
+
+   Module:Clean(Lighting.ChildAdded:Connect(function(Child)
+    if Child:IsA'Sky' or (Child:IsA'Atmosphere' and Child~=Haze) then
+     Child.Parent=Stash
+    end
+   end))
+   Module:Clean(Lighting.Changed:Connect(function(Prop)
+    if b.find(Props,Prop) then Grey() end
+   end))
+  else
+   for Part,Info in Saved do B(Unflatten,Part,Info) end
+   table.clear(Saved)
+   for _,Item in Added do Item:Destroy() end
+   table.clear(Added)
+   for _,Child in Stash:GetChildren() do Child.Parent=Lighting end
+   for Prop,Value in Original do Lighting[Prop]=Value end
+   table.clear(Original)
+   local Terrain=w:FindFirstChildOfClass'Terrain'
+   local Clouds=Terrain and Terrain:FindFirstChildOfClass'Clouds'
+   if Clouds and CloudState~=nil then
+    Clouds.Enabled=CloudState
+    CloudState=nil
+   end
+  end
+ end,
+ Tooltip='Flat blocks, grey sky, full bright and no clouds'
+}
+Brightness=Module:CreateSlider{
+ Name='Brightness',
+ Min=0,
+ Max=10,
+ Default=2,
+ Tooltip='Controls how bright the grey sky looks',
+ Function=function()
+  if Module.Enabled then Grey() end
+ end
+}
+end)(),
+['Render/KitSkinChanger']=(function(as,K,a_,aw)local bc=as.Cat local bd=K.Services local be=bd.Players.
 LocalPlayer local bf=aw.BuildCatalog(a_)local bg local bh,bi,bj local bk={}local bl=false local bm=0 local bn={}local bo local function ClearCharConnections()for bp,bq in bk do if bq.Connected then bq
 :Disconnect()end end b.clear(bk)end local function RefreshItemsNow()if not bg.Enabled or not bj or not bj.Enabled then return end local bp=bi and bf.ByLabel[bi.Value]if bp then aw.ApplyItemSkins(a_,bp
 )end end local function QueueItemRefresh()RefreshItemsNow()if bl then return end bl=true d.defer(function()bl=false RefreshItemsNow()end)end local function WatchValueSlot(bp)if bp:IsA'ObjectValue'then
