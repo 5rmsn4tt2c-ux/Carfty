@@ -7757,7 +7757,182 @@ falling a certain distance.]]}be=ba:CreateToggle{Name='Pearl check',Default=true
 Default=true,Tooltip='Shows the switch to the pearl on your own screen too'}bc=ba:CreateToggle{Name='Switch back',Default=true,Function=function(bj)for bk,bm in{bf,bd}do if bm and bm.Object then bm.
 Object.Visible=bj end end end,Tooltip='Goes back to what you were holding after the throw'}bf=ba:CreateTwoSlider{Name='Switch back delay',Min=0,Max=2,DefaultMin=0.1,DefaultMax=0.2,Decimal=100,Darker=
 true,Visible=bc.Enabled,Tooltip=[[Random wait in seconds between both ends before switching back]]}bd=ba:CreateToggle{Name='Wait for landing',Darker=true,Visible=bc.Enabled,Tooltip=
-'Holds the pearl until it lands, then switches back'}end)(),['Utility/AutoPearlAggro']=(function(as,K,a_,ax,a9,bb,a6,a3)local bd=as.Cat local be=K.Services local bf=be.Players.LocalPlayer local bg local bh,bi,bj,bk,bl,bm,bn,bo,bp,bq
+'Holds the pearl until it lands, then switches back'}end)(),['Utility/AutoDodge']=(function()
+local Cat=ar.Cat
+local Player=M.Players.LocalPlayer
+local Module,Names,Show,Radius,Distance,Speed,Delay,Chance,Cooldown,Directions,Depth,Range,Ground
+local Params=s.new()
+Params.FilterType=q.RaycastFilterType.Exclude
+local Last=0
+local Busy=false
+local LastKey,LastTime='',0
+
+local function Matches(Kind)
+	if y(Kind)~='string' then return false end
+	for _,Name in Names.ListEnabled do
+		if Kind:find(Name,1,true) then return true end
+	end
+	return false
+end
+
+local function Ignore()
+	local List={w.CurrentCamera}
+	if Player.Character then table.insert(List,Player.Character) end
+	for _,Entity in aw.Entities do
+		if Entity.Character then table.insert(List,Entity.Character) end
+	end
+	Params.FilterDescendantsInstances=List
+end
+
+-- follows the arrow from where it is now and reports when it would reach you
+local function Analyze(Launch,Elapsed)
+	local Root=aw.RootPart
+	if not aw.Alive or not Root then return nil end
+	Ignore()
+	local Here=Root.Position
+	local Drift=Root.AssemblyLinearVelocity*k.new(1,0,1)
+	local Meta=aU.Instances.ProjectileMeta[Launch.Kind]
+	local Pull=k.new(0,-(Meta and Meta.gravitationalAcceleration or 196.2),0)
+	local Time=Elapsed
+	local Previous=Launch.Origin+Launch.Velocity*Time+Pull*(0.5*Time*Time)
+	for _=1,120 do
+		Time+=0.03
+		local Point=Launch.Origin+Launch.Velocity*Time+Pull*(0.5*Time*Time)
+		if w:Raycast(Previous,Point-Previous,Params) then return nil end
+		local Mine=Here+Drift*(Time-Elapsed)
+		local Flat=k.new(Point.X-Mine.X,0,Point.Z-Mine.Z).Magnitude
+		if Flat<=Radius.Value and a.abs(Point.Y-Mine.Y)<=4.5 then
+			return {Time=Time-Elapsed,Point=Point,Velocity=Launch.Velocity+Pull*Time}
+		end
+		if Point.Y<Here.Y-60 then return nil end
+		Previous=Point
+	end
+	return nil
+end
+
+local function Safe(From,Dir,Reach)
+	-- something solid in the way
+	if w:Raycast(From+k.new(0,1.5,0),Dir*(Reach+1.5),Params) then return false end
+	-- ground under the whole step, close enough that it is not the void
+	for _,Part in {0.5,1} do
+		local Spot=From+Dir*(Reach*Part)
+		if not w:Raycast(Spot+k.new(0,3,0),k.new(0,-(Depth.Value+3),0),Params) then return false end
+	end
+	return true
+end
+
+local function Choose(Threat)
+	local Root=aw.RootPart
+	local Flat=k.new(Threat.Velocity.X,0,Threat.Velocity.Z)
+	if Flat.Magnitude<1 then return nil end
+	Flat=Flat.Unit
+	local Side=k.new(-Flat.Z,0,Flat.X)
+	local Options={Side,-Side}
+	if Directions.Value~='Sideways' then
+		table.insert(Options,(Side+Flat).Unit)
+		table.insert(Options,(Side-Flat).Unit)
+		table.insert(Options,(-Side+Flat).Unit)
+		table.insert(Options,(-Side-Flat).Unit)
+	end
+	if Directions.Value=='Any' then
+		table.insert(Options,Flat)
+		table.insert(Options,-Flat)
+	end
+	local Reach=a.min(Distance.Value,Speed.Value*(Threat.Time-0.05))
+	if Reach<1 then return nil end
+	local From=Root.Position
+	local Best,Score
+	for _,Dir in Options do
+		local Target=From+Dir*Reach
+		local Off=k.new(Target.X-Threat.Point.X,0,Target.Z-Threat.Point.Z)
+		local Lateral=a.abs(Off.X*Flat.Z-Off.Z*Flat.X)
+		if Lateral>=Radius.Value+0.6 and (not Score or Lateral>Score) and Safe(From,Dir,Reach) then
+			Best,Score=Dir,Lateral
+		end
+	end
+	return Best,Reach
+end
+
+local function Dodge(Dir,Reach)
+	Busy=true
+	local Stop=F()+Reach/Speed.Value
+	repeat
+		local Root=aw.RootPart
+		if not Module.Enabled or not aw.Alive or not Root then break end
+		local Velocity=Root.AssemblyLinearVelocity
+		Root.AssemblyLinearVelocity=k.new(Dir.X*Speed.Value,Velocity.Y,Dir.Z*Speed.Value)
+		M.RunService.Heartbeat:Wait()
+	until F()>=Stop
+	Busy=false
+end
+
+local function Follow(Launch)
+	if x(Launch.Origin)~='Vector3' or x(Launch.Velocity)~='Vector3' or y(Launch.Kind)~='string' then return end
+	local Key=`{Launch.Origin}{Launch.Velocity}`
+	if Key==LastKey and e.clock()-LastTime<1 then return end
+	LastKey,LastTime=Key,e.clock()
+	if Busy or e.clock()<Last or not aw.Alive then return end
+	local Shooter
+	for _,Entity in aw.Entities do
+		if Entity.Character and Entity.Character==Launch.Shooter and Entity.TargetCheck() then Shooter=Entity end
+	end
+	if not Shooter then return end
+	if (Launch.Origin-aw.RootPart.Position).Magnitude>Range.Value then return end
+	if Show.Enabled then Cat:CreateNotification('AutoDodge',`Projectile: {Launch.Kind}`,3) end
+	if not Matches(Launch.Kind) then return end
+	if Ground.Enabled and aw.Humanoid and aw.Humanoid.FloorMaterial==q.Material.Air then return end
+	if a.random(1,100)>Chance.Value then return end
+	local Started=e.clock()
+	if not Analyze(Launch,0) then return end
+	d.wait(Delay:GetRandomValue())
+	if not Module.Enabled or not aw.Alive or Busy then return end
+	local Threat=Analyze(Launch,e.clock()-Started)
+	if not Threat then return end
+	local Dir,Reach=Choose(Threat)
+	if Dir then
+		Last=e.clock()+Cooldown.Value
+		Dodge(Dir,Reach)
+	end
+end
+
+Module=Cat.Categories.Utility:CreateModule{
+	Name='AutoDodge',
+	Function=function(Enabled)
+		if Enabled then
+			local Sync=aU.Instances.SyncEvents.ProjectileLaunched:connect(function(Data)
+				d.spawn(Follow,{Kind=Data.projectileType,Origin=Data.origin,Velocity=Data.launchVelocity,Shooter=Data.shooter})
+			end)
+			Module:Clean(function() Sync:Destroy() end)
+			aU.Controllers.ClientScript:WaitFor'ProjectileLaunchClient':andThen(function(Remote)
+				if Remote and Module.Enabled then
+					Module:Clean(Remote:Connect(function(Data)
+						local Shooter=y(Data)=='table' and Data.shooter or nil
+						if Shooter then
+							d.spawn(Follow,{Kind=Data.projectileType,Origin=Data.positionFrom,Velocity=Data.initialVelocity,Shooter=Shooter:IsA'Player' and Shooter.Character or Shooter})
+						end
+					end))
+				end
+			end)
+		else
+			Busy=false
+		end
+	end,
+	Tooltip='Steps out of the way of arrows an enemy shoots at you'
+}
+Names=Module:CreateTextList{Name='Projectiles',Default={'arrow','bolt','headhunter'},Tooltip='Dodges any projectile whose name contains one of these'}
+Radius=Module:CreateSlider{Name='Danger radius',Min=1,Max=8,Default=3.5,Decimal=10,Suffix=function(Value) return Value==1 and 'stud' or 'studs' end,Tooltip='How close an arrow has to pass before it counts as aimed at you'}
+Distance=Module:CreateSlider{Name='Step distance',Min=2,Max=10,Default=5,Decimal=10,Suffix=function(Value) return Value==1 and 'stud' or 'studs' end}
+Speed=Module:CreateSlider{Name='Step speed',Min=10,Max=40,Default=24,Tooltip='24 looks like a normal sprint strafe'}
+Delay=Module:CreateTwoSlider{Name='Reaction delay',Min=0,Max=0.6,DefaultMin=0.1,DefaultMax=0.25,Decimal=100,Tooltip='Random wait in seconds before you react, so it looks human'}
+Chance=Module:CreateSlider{Name='Dodge chance',Min=1,Max=100,Default=90,Suffix='%',Tooltip='Sometimes you just get hit'}
+Cooldown=Module:CreateSlider{Name='Cooldown',Min=0,Max=3,Default=0.5,Decimal=10,Suffix='seconds'}
+Directions=Module:CreateDropdown{Name='Directions',List={'Sideways','Diagonal','Any'},Default='Diagonal',Tooltip='Any also lets you step straight forwards or back'}
+Depth=Module:CreateSlider{Name='Void check',Min=5,Max=60,Default=15,Suffix=function(Value) return Value==1 and 'stud' or 'studs' end,Tooltip='Only steps onto ground with solid floor this close below it'}
+Range=Module:CreateSlider{Name='Shooter range',Min=20,Max=200,Default=120,Suffix=function(Value) return Value==1 and 'stud' or 'studs' end,Tooltip='Ignores shooters farther away than this'}
+Ground=Module:CreateToggle{Name='Only on ground',Default=true,Tooltip='Does not dodge while you are in the air'}
+Show=Module:CreateToggle{Name='Show projectile names',Tooltip='Shows the name of every enemy projectile, to help you fill the list'}
+end)(),
+['Utility/AutoPearlAggro']=(function(as,K,a_,ax,a9,bb,a6,a3)local bd=as.Cat local be=K.Services local bf=be.Players.LocalPlayer local bg local bh,bi,bj,bk,bl,bm,bn,bo,bp,bq
 local bs=s.new()bs.FilterType=q.RaycastFilterType.Include local bt=k.new(3,1,3)local bu=0 local bv,bw='',0 local function Landing(bx,by,bz)local bA=bx for bB=1,80 do local bC=bB*0.05 local bD=bx+by*bC
 -k.new(0,0.5*bz*bC*bC,0)local bE=w:Blockcast(l.new(bA),bt,bD-bA,bs)if bE then return bA+(bD-bA).Unit*bE.Distance end bA=bD end return nil end local function Aim(bx,by,bz)local bA=a_.Instances.
 ProjectileMeta.telepearl.launchVelocity*bz local bB=a_.Instances.ProjectileMeta.telepearl.gravitationalAcceleration or 196.2 local bC=by-bx local bD=k.new(bC.X,0,bC.Z)local bE=bA^4-bB*(bB*bD.Magnitude
