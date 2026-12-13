@@ -726,7 +726,135 @@ and aH~='default'and'Delete profile'or nil)aK.MouseButton1Click:Connect(function
 ImageColor3=aa.Text end end)aK.MouseLeave:Connect(function()if not aI then aL.ImageColor3=aa.Icon end end)aJ.MouseButton1Click:Connect(function()if aI then return end ap:Switch(aH)Build()ap.Notify(
 'Profiles',`Switched to <font color="#FFAA00">{aH}</font>`,3)end)if aI then at=aJ end b.insert(ar,aJ)end Paint()if au and au.Label then au.Label.Text=ap.Profile au.Label.Size=o.fromOffset(a.max(ap:
 Measure(ap.Profile,12,aa.Font).X+16,53),24)end end local function Submit()local aF=al.Clean(aD.Text)aD.Text=''if aF==''or aF=='default'or b.find(al.List(),aF)then return end ap:Write()al.Write(`{al.
-Folder}/{aF}.json`,{})Build()end local function Expand()as=not as ay.Visible=as ax.Rotation=as and 0 or 180 local aF=a.min(51+aB.AbsoluteContentSize.Y/ap.Scale.Scale,611)av.Size=o.fromOffset(220,as
+Folder}/{aF}.json`,{})Build()end local ProfAlphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+local ProfLookup={}
+for Index=1,64 do ProfLookup[c.byte(ProfAlphabet,Index)]=Index-1 end
+local ProfStored
+local function ProfEncode(Data)
+	local Out={}
+	for Index=1,#Data,3 do
+		local X,Y,Z=c.byte(Data,Index,Index+2)
+		local Bits=bit32.lshift(X,16)+bit32.lshift(Y or 0,8)+(Z or 0)
+		local Part={}
+		for Shift=18,0,-6 do
+			local Value=bit32.extract(Bits,Shift,6)
+			table.insert(Part,c.sub(ProfAlphabet,Value+1,Value+1))
+		end
+		if not Y then Part[3],Part[4]='=','=' elseif not Z then Part[4]='=' end
+		table.insert(Out,table.concat(Part))
+	end
+	return table.concat(Out)
+end
+local function ProfDecode(Text)
+	local Out={}
+	local Bits,Count=0,0
+	for Index=1,#Text do
+		local Value=ProfLookup[c.byte(Text,Index)]
+		if Value then
+			Bits=bit32.lshift(Bits,6)+Value
+			Count+=6
+			if Count>=8 then
+				Count-=8
+				table.insert(Out,c.char(bit32.extract(Bits,Count,8)))
+				Bits=bit32.band(Bits,bit32.lshift(1,Count)-1)
+			end
+		end
+	end
+	return table.concat(Out)
+end
+local ProfPasteFrame=ae.New('Frame',{BackgroundColor3=aa.Hover,Size=o.fromOffset(200,31),Parent=ay},{ae.Corner(5)})
+ae.New('Frame',{BackgroundColor3=aa.Panel,Position=o.fromOffset(1,1),Size=o.new(1,-2,1,-2),Parent=ProfPasteFrame},{ae.Corner(5)})
+local ProfPaste=ah(13,aa.Font,{BackgroundTransparency=1,ClearTextOnFocus=false,ClipsDescendants=true,PlaceholderColor3=m.new(0.8,0.8,0.8),PlaceholderText='Paste a config to import',Position=o.fromOffset(10,0),Size=o.new(1,-20,1,0),Text='',TextColor3=m.new(1,1,1),TextXAlignment=q.TextXAlignment.Left,Parent=ProfPasteFrame},nil,'TextBox')
+local ProfButtons=ae.New('Frame',{BackgroundTransparency=1,Size=o.fromOffset(200,30),Parent=ay})
+local function ProfButton(Text,Left,Tip)
+	local Button=ah(14,aa.Font,{AutoButtonColor=false,BackgroundColor3=aa.Hover,Position=o.fromOffset(Left,0),Size=o.fromOffset(98,30),Text=Text,TextColor3=aa.Text,Parent=ProfButtons},{ae.Corner(5)},'TextButton')
+	ap:Tip(Button,Tip)
+	Button.MouseEnter:Connect(function()ap:Tween(Button,{BackgroundColor3=aa.Off},aa.Tween)end)
+	Button.MouseLeave:Connect(function()ap:Tween(Button,{BackgroundColor3=aa.Hover},aa.Tween)end)
+	return Button
+end
+local ProfExport=ProfButton('Export',0,'Copies this profile as one line of text you can send to someone, and saves it in carfty/exports')
+local ProfImport=ProfButton('Import',102,'Loads a config you pasted above as a new profile, the name box above names it')
+ProfPaste.Focused:Connect(function()
+	if ProfStored then
+		ProfStored=nil
+		ProfPaste.Text=''
+	end
+end)
+ProfPaste.FocusLost:Connect(function()
+	-- a long config would make the box lag, so it is kept aside and only its size is shown
+	if #ProfPaste.Text>200 then
+		ProfStored=ProfPaste.Text
+		ProfPaste.Text=`Pasted {#ProfStored} characters`
+	end
+end)
+ProfExport.MouseButton1Click:Connect(function()
+	local Done,Err=B(function()
+		local Keep,Count={},0
+		for Key,Value in ap:Export()do
+			if y(Key)=='string' and c.sub(Key,1,8)=='Modules/' then
+				Keep[Key]=Value
+				Count+=1
+			end
+		end
+		local Good,Json=B(M.HttpService.JSONEncode,M.HttpService,Keep)
+		if not Good then error('could not encode the profile',0) end
+		local Text=`CARFTY1:{ProfEncode(Json)}`
+		local Where=''
+		if not ai('carfty/exports')then B(aj,'carfty/exports')end
+		local Path=`carfty/exports/{al.Clean(ap.Profile)}.txt`
+		if B(R,Path,Text)then Where=`, saved to {Path}`end
+		if y(setclipboard)=='function' and B(setclipboard,Text)then
+			ap.Notify('Profiles',`Copied <font color="#FFAA00">{ap.Profile}</font> ({Count} settings){Where}`,6)
+		else
+			ap.Notify('Profiles',`Your executor has no clipboard{Where ~='' and Where or ', and the file could not be saved'}`,8)
+		end
+	end)
+	if not Done then ap.Notify('Profiles',`Export failed: {Err}`,6)end
+end)
+ProfImport.MouseButton1Click:Connect(function()
+	local Done,Err=B(function()
+		local Raw=ProfStored or ProfPaste.Text
+		if Raw=='' then
+			local File='carfty/exports/import.txt'
+			Raw=O(File)and N(File)or''
+		end
+		Raw=c.match(Raw,'^%s*(.-)%s*$')or''
+		if Raw=='' then error('paste a config first, or save one as carfty/exports/import.txt',0)end
+		local Json=Raw
+		if c.sub(Raw,1,1)~='{' then
+			local Body=c.gsub(c.gsub(Raw,'%s',''),'^CARFTY1:','')
+			Json=ProfDecode(Body)
+		end
+		local Good,Data=B(M.HttpService.JSONDecode,M.HttpService,Json)
+		if not Good or y(Data)~='table' then error('that is not a Carfty config',0)end
+		local Keep,Count={},0
+		for Key,Value in Data do
+			if y(Key)=='string' and c.sub(Key,1,8)=='Modules/' then
+				Keep[Key]=Value
+				Count+=1
+			end
+		end
+		if Count==0 then error('no module settings found in it',0)end
+		local Base=al.Clean(aD.Text)
+		if Base=='' or Base=='default' then Base='imported' end
+		local Name,Number=Base,1
+		while b.find(al.List(),Name)do
+			Number+=1
+			Name=`{c.sub(Base,1,24)} {Number}`
+		end
+		al.Write(`{al.Folder}/{Name}.json`,Keep)
+		ap:Switch(Name)
+		aD.Text=''
+		ProfStored=nil
+		ProfPaste.Text=''
+		Build()
+		ap.Notify('Profiles',`Imported {Count} settings as <font color="#FFAA00">{Name}</font>`,6)
+	end)
+	if not Done then ap.Notify('Profiles',`Import failed: {Err}`,6)end
+end)
+
+local function Expand()as=not as ay.Visible=as ax.Rotation=as and 0 or 180 local aF=a.min(51+aB.AbsoluteContentSize.Y/ap.Scale.Scale,611)av.Size=o.fromOffset(220,as
 and aF or 45)aA.Visible=ay.CanvasPosition.Y>10 and ay.Visible ap:Save()end aE.MouseEnter:Connect(function()aE.ImageTransparency=0 end)aE.MouseLeave:Connect(function()aE.ImageTransparency=0.3 end)aE.
 MouseButton1Click:Connect(Submit)aD.FocusLost:Connect(function(aF)if aF then Submit()end end)aD.MouseEnter:Connect(function()ap:Tween(aC,{BackgroundColor3=aa.Off},aa.Tween)end)aD.MouseLeave:Connect(
 function()ap:Tween(aC,{BackgroundColor3=aa.Hover},aa.Tween)end)aw.MouseButton1Click:Connect(Expand)aw.MouseButton2Click:Connect(Expand)aw.MouseEnter:Connect(function()ax.ImageColor3=aa.ArrowHover end)
