@@ -7792,7 +7792,7 @@ local function Analyze(Launch,Elapsed)
 	local Here=Root.Position
 	local Drift=Root.AssemblyLinearVelocity*k.new(1,0,1)
 	local Meta=aU.Instances.ProjectileMeta[Launch.Kind]
-	local Pull=k.new(0,-(Meta and Meta.gravitationalAcceleration or 196.2),0)
+	local Pull=k.new(0,-(Meta and Meta.gravitationalAcceleration or 196.2)*(y(Launch.Gravity)=='number' and Launch.Gravity or 1),0)
 	local Time=Elapsed
 	local Previous=Launch.Origin+Launch.Velocity*Time+Pull*(0.5*Time*Time)
 	for _=1,120 do
@@ -7900,7 +7900,7 @@ Module=Cat.Categories.Utility:CreateModule{
 	Function=function(Enabled)
 		if Enabled then
 			local Sync=aU.Instances.SyncEvents.ProjectileLaunched:connect(function(Data)
-				d.spawn(Follow,{Kind=Data.projectileType,Origin=Data.origin,Velocity=Data.launchVelocity,Shooter=Data.shooter})
+				d.spawn(Follow,{Kind=Data.projectileType,Origin=Data.origin,Velocity=Data.launchVelocity,Shooter=Data.shooter,Gravity=Data.gravityMultiplier})
 			end)
 			Module:Clean(function() Sync:Destroy() end)
 			aU.Controllers.ClientScript:WaitFor'ProjectileLaunchClient':andThen(function(Remote)
@@ -7908,7 +7908,7 @@ Module=Cat.Categories.Utility:CreateModule{
 					Module:Clean(Remote:Connect(function(Data)
 						local Shooter=y(Data)=='table' and Data.shooter or nil
 						if Shooter then
-							d.spawn(Follow,{Kind=Data.projectileType,Origin=Data.positionFrom,Velocity=Data.initialVelocity,Shooter=Shooter:IsA'Player' and Shooter.Character or Shooter})
+							d.spawn(Follow,{Kind=Data.projectileType,Origin=Data.positionFrom,Velocity=Data.initialVelocity,Gravity=Data.gravityMultiplier,Shooter=Shooter:IsA'Player' and Shooter.Character or Shooter})
 						end
 					end))
 				end
