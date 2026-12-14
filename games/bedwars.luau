@@ -5531,7 +5531,115 @@ Object then bk.Object.Visible=bA end end,Tooltip=
 'Target mode',List=bA,Default='Angle'}bd=a9:CreateDropdown{Name='Target area',List={'Center','Closest'},Default='Center',Tooltip=
 [[Center aims at the middle of the body, Closest aims at the body part nearest your mouse]]}bs=a9:CreateToggle{Name='Show aim direction',Function=function(bB)if bt and bt.Object then bt.Object.Visible
 =bB end end,Tooltip=[[Draws an arrow around your cursor pointing where third person aiming is turning your character]]}bt=a9:CreateColorSlider{Name='Aim direction color',DefaultHue=0.44,DefaultSat=1,
-DefaultValue=1,DefaultOpacity=1,Darker=true,Visible=false}end)(),['Combat/AutoClicker']=(function()local a7=ar.Cat local a8=M.Players.LocalPlayer local a9 local ba,bb,bc,bd local be,bf,bg,bh,bi local
+DefaultValue=1,DefaultOpacity=1,Darker=true,Visible=false}end)(),['Combat/ShopClicker']=(function()
+local Cat=ar.Cat
+local Player=M.Players.LocalPlayer
+local Module,HoldDelay,CPS,BlocksOnly
+local Holding=false
+local Thread
+
+-- the shop that is within reach of you
+local function ShopId()
+	if not aw.Alive then return nil end
+	local Here=aw.RootPart.Position
+	local Found
+	for _,Shop in M.CollectionService:GetTagged'BedwarsItemShop' do
+		if Shop:IsA'BasePart' and (Shop.Position-Here).Magnitude<=20 then Found=Shop.Name end
+	end
+	return Found
+end
+
+-- the item whose shop card is under the cursor or finger
+local function Hovered(Touch)
+	local Spot=Touch or (M.UserInputService:GetMouseLocation()-M.GuiService:GetGuiInset())
+	local PlayerGui=Player:FindFirstChildOfClass'PlayerGui'
+	if not PlayerGui then return nil end
+	for _,Object in PlayerGui:GetGuiObjectsAtPosition(Spot.X,Spot.Y) do
+		local Current=Object
+		while Current and Current~=PlayerGui do
+			local Kind=Current.Name:match'^(.+)_ShopItemCard$'
+			if Kind then return Kind end
+			Current=Current.Parent
+		end
+	end
+	return nil
+end
+
+local function Count(Currency)
+	local Total=0
+	for _,Item in (aU.Storage.Inventory.inventory.items or {}) do
+		if Item.itemType==Currency then Total+=Item.amount or 0 end
+	end
+	return Total
+end
+
+local function Buy(Kind,Shop)
+	if aU.Controllers.BedwarsShopController.alreadyPurchasedMap[Kind]~=nil then return end
+	local Meta=aU.Instances.Items[Kind]
+	if BlocksOnly.Enabled and not (Meta and Meta.block) then return end
+	local Ok,Item=B(aU.Controllers.BedwarsShop.getShopItem,Kind,Player,{shopId=Shop})
+	if not Ok or y(Item)~='table' or Item.disabled or Item.lockedByForge then return end
+	if y(Item.price)~='number' or Count(Item.currency)<Item.price then return end
+	aU.Controllers.ClientScript:Get'BedwarsPurchaseItem':CallServerAsync{itemType=Kind,shopId=Shop}:andThen(function(Done)
+		if not Done then return end
+		aU.Controllers.AudioManager:playAudio(aU.Instances.Sounds.BEDWARS_PURCHASE_ITEM)
+		aU.Controllers.Store:dispatch{type='BedwarsAddItemPurchased',itemType=Kind}
+		if Item.tiered then aU.Controllers.BedwarsShopController.alreadyPurchasedMap[Kind]=true end
+	end)
+end
+
+local function Stop()
+	if Thread then
+		B(d.cancel,Thread)
+		Thread=nil
+	end
+end
+
+local function Start(Kind)
+	Stop()
+	Thread=d.spawn(function()
+		repeat
+			local Shop=aU.Controllers.AppController:isAppOpen'BedwarsItemShopApp' and ShopId()
+			if Shop then Buy(Kind,Shop) end
+			d.wait(1/CPS.Value)
+		until not Holding or not Module.Enabled
+		Thread=nil
+	end)
+end
+
+Module=Cat.Categories.Combat:CreateModule{
+	Name='ShopClicker',
+	Function=function(Enabled)
+		if Enabled then
+			Module:Clean(M.UserInputService.InputBegan:Connect(function(Input)
+				if Input.UserInputType~=q.UserInputType.MouseButton1 and Input.UserInputType~=q.UserInputType.Touch then return end
+				if not aU.Controllers.AppController:isAppOpen'BedwarsItemShopApp' then return end
+				local Touch=Input.UserInputType==q.UserInputType.Touch and j.new(Input.Position.X,Input.Position.Y) or nil
+				local Kind=Hovered(Touch)
+				if not Kind then return end
+				Holding=true
+				d.delay(HoldDelay.Value,function()
+					if Holding and Module.Enabled and Hovered(Touch)==Kind then Start(Kind) end
+				end)
+			end))
+			Module:Clean(M.UserInputService.InputEnded:Connect(function(Input)
+				if Input.UserInputType==q.UserInputType.MouseButton1 or Input.UserInputType==q.UserInputType.Touch then Holding=false end
+			end))
+			Module:Clean(M.UserInputService.InputChanged:Connect(function(Input)
+				if Input.UserInputType==q.UserInputType.Touch and Input.UserInputState==q.UserInputState.Cancel then Holding=false end
+			end))
+		else
+			Holding=false
+			Stop()
+		end
+	end,
+	Tooltip='Hold on a shop item to rapidly buy it.'
+}
+HoldDelay=Module:CreateSlider{Name='Hold Delay',Min=0,Max=1,Default=0.15,Decimal=20,Suffix='seconds',Tooltip='How long you hold before it starts buying'}
+CPS=Module:CreateSlider{Name='CPS',Min=1,Max=20,Default=20,Darker=true,Tooltip='Purchases per second while you hold'}
+BlocksOnly=Module:CreateToggle{Name='Blocks only',Default=true,Tooltip='Only buys blocks, like wool. Turn off to repeat-buy any item you can afford'}
+end)(),
+['Combat/AutoClicker']=(function()local a7=ar.Cat local a8=M.Players.LocalPlayer local a9 local ba,bb,bc,bd local be,bf,bg,bh,bi local
 bj local bk={q.UserInputType.MouseButton1,q.KeyCode.ButtonR2}local function Click(bm)if aU.Controllers.AppController:isLayerOpen(aU.Instances.Layers.MAIN)then return end if be.Enabled and(bm or'sword'
 )=='sword'and not aU.Storage.Triggering then local bn=aU.Controllers.SwordController if aU.Storage.Hand.Type=='sword'then if bn.disableSwingState then return end local bo=a8:GetAttribute'IsCasting'
 local bp=aU.Instances.Items[aU.Storage.Hand.Tool.Name]if M.UserInputService.TouchEnabled then bn:mobileSwingPressed()elseif not bn:getSwordSwingDisabled()and not(bo and bo~=0 and bo~='')and bp and bp.
