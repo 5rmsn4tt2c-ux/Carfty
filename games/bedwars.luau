@@ -4401,28 +4401,28 @@ a8.Kits.melody=function()
 	end)
 	repeat
 		local Guitar=aY.Item'guitar'
-		local Reach,Lowest,Target=Range.Value,a.huge,nil
+		local Reach,Lowest,Target,Read=Range.Value,a.huge,nil,nil
 		if aw.Alive then
 			local Here=aw.RootPart.Position
 			local Facing=w.CurrentCamera.CFrame.LookVector*k.new(1,0,1)
 			local Team=M.LocalPlayer:GetAttribute'Team'
-			local function Consider(Health,MaxHealth,Position,Character,Mine)
+			local function Consider(Health,MaxHealth,Position,Character,Mine,Reader)
 				local Delta=Position-Here
 				if not Mine then
 					local Flat=Delta*k.new(1,0,1)
 					if Facing.Magnitude>0 and Flat.Magnitude>0 and a.acos(a.clamp(Facing.Unit:Dot(Flat.Unit),-1,1))>a.rad(Angle.Value)/2 then return end
 				end
 				if Delta.Magnitude<=Reach and Health<Lowest and Health<MaxHealth then
-					Reach,Lowest,Target=Delta.Magnitude,Health,Character
+					Reach,Lowest,Target,Read=Delta.Magnitude,Health,Character,Reader
 				end
 			end
 			if SelfHeal.Enabled then
-				Consider(aw.Health,aw.MaxHealth,Here,aw.Character,true)
+				Consider(aw.Health,aw.MaxHealth,Here,aw.Character,true,function() return aw.Health end)
 			end
 			if TeamHeal.Enabled then
 				for _,Entity in aw.Entities do
 					if not Entity.Self and Entity.Player and Entity.Player~=M.LocalPlayer and Entity.Player:GetAttribute'Team'==Team and Entity.RootPart then
-						Consider(Entity.Health,Entity.MaxHealth,Entity.RootPart.Position,Entity.Character,false)
+						Consider(Entity.Health,Entity.MaxHealth,Entity.RootPart.Position,Entity.Character,false,function() return Entity.Health end)
 					end
 				end
 			end
@@ -4430,17 +4430,34 @@ a8.Kits.melody=function()
 		if Target and Guitar then
 			local OldSlot=aU.Storage.Inventory.hotbarSlot
 			local OldTool=aU.Storage.Hand.Tool
-			a3.Select(Guitar.tool)
-			d.wait(0.05)
-			aU.Controllers.ClientScript:Get'PlayGuitar':SendToServer{healTarget=Target}
-			d.spawn(function()
-				d.wait(0.1)
-				if OldSlot and OldSlot~=aU.Storage.Inventory.hotbarSlot then
-					aU.Controllers.Store:dispatch{type='InventorySelectHotbarSlot',slot=OldSlot}
-				elseif OldTool then
-					a3.Switch(OldTool)
-				end
-			end)
+			local Tool=Guitar.tool
+			local Ping=M.LocalPlayer:GetNetworkPing()
+			-- keep other modules from swapping the item away while the heal is going through
+			a3.Owner,a3.Expires='AutoMelody',F()+3
+			-- 1. get the guitar in hand, and make sure it really is there before healing
+			for Try=1,3 do
+				if aU.Storage.Hand.Tool~=Tool then a3.Select(Tool) end
+				local Limit=e.clock()+0.35+Ping*2
+				repeat d.wait() until (aU.Storage.Hand.Tool==Tool and a3.Settled(Tool)) or e.clock()>=Limit or not a8.Enabled
+				if aU.Storage.Hand.Tool==Tool then break end
+			end
+			if aU.Storage.Hand.Tool==Tool and a8.Enabled then
+				-- 2. give the server a moment to see the guitar, then heal
+				d.wait(0.05+Ping*0.5)
+				local Before=Read()
+				aU.Controllers.ClientScript:Get'PlayGuitar':SendToServer{healTarget=Target}
+				-- 3. wait until the heal actually lands (their health goes up) before leaving the guitar
+				local Limit=e.clock()+0.5+Ping*2
+				repeat d.wait() until Read()>Before or e.clock()>=Limit or not a8.Enabled
+				d.wait(0.05+Ping*0.5)
+			end
+			-- 4. now switch back
+			if OldSlot and OldSlot~=aU.Storage.Inventory.hotbarSlot then
+				aU.Controllers.Store:dispatch{type='InventorySelectHotbarSlot',slot=OldSlot}
+			elseif OldTool and aU.Storage.Hand.Tool~=OldTool then
+				a3.Switch(OldTool)
+			end
+			if a3.Owner=='AutoMelody' then a3.Owner=nil end
 		end
 		d.wait(Interval.Value)
 	until not a8.Enabled
