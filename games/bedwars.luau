@@ -6870,7 +6870,172 @@ Tooltip=[[How many blocks above your current height to check for ceilings]]}bc=a
 [[Expands the danger zone by your character's width so you see every position that clips your head]]}bd=a9:CreateToggle{Name='Ceiling blocks',Default=true,Tooltip=
 [[Also highlights the lowest overhead blocks that cause each blocked zone]]}be=a9:CreateToggle{Name='Through walls',Function=function()bu=0 end,Default=true,Tooltip=
 [[Draws the blocked range and ceiling blocks through obstacles]]}bf=a9:CreateColorSlider{Name='Fill color',Function=function()bu=0 end,DefaultHue=0,DefaultSat=0.85,DefaultValue=1,DefaultOpacity=0.35}
-bg=a9:CreateColorSlider{Name='Outline color',Function=function()bu=0 end,DefaultHue=0,DefaultSat=0.9,DefaultValue=1,DefaultOpacity=1}a7:Clean(Clear)end)(),['Render/ItemESP']=(function()local a7=ar.Cat
+bg=a9:CreateColorSlider{Name='Outline color',Function=function()bu=0 end,DefaultHue=0,DefaultSat=0.9,DefaultValue=1,DefaultOpacity=1}a7:Clean(Clear)end)(),['Render/BenItemESP']=(function()
+local Cat=ar.Cat
+local Player=M.Players.LocalPlayer
+local Module,Background,Group,WhitelistOnly,Whitelist
+local Gui
+local Cards={}
+
+local function Allowed(Name,Raw)
+	if not WhitelistOnly.Enabled then return true end
+	for _,Entry in Whitelist.ListEnabled do
+		local Low=y(Entry)=='string' and Entry:lower() or ''
+		if Low==Name:lower() or Low==Raw:lower() then return true end
+	end
+	return false
+end
+
+local function Text(Parent,Name,Order,Size,Color)
+	local Label=p.new'TextLabel'
+	Label.Name=Name
+	Label.AutomaticSize=q.AutomaticSize.XY
+	Label.BackgroundTransparency=1
+	Label.Font=q.Font.GothamBold
+	Label.TextSize=Size
+	Label.TextColor3=Color
+	Label.LayoutOrder=Order
+	Label.Parent=Parent
+	return Label
+end
+
+local function Added(Item)
+	if Cards[Item] or not Gui or not Item:IsA'BasePart' then return end
+	local Meta=aU.Instances.Items[Item.Name]
+	local Name=y(Meta)=='table' and Meta.displayName or Item.Name
+	if not Allowed(Name,Item.Name) then return end
+	local Card=p.new'Frame'
+	Card.Name=Item.Name
+	Card.AnchorPoint=j.new(0.5,1)
+	Card.BackgroundColor3=m.new()
+	Card.BackgroundTransparency=Background.Enabled and 0.35 or 1
+	Card.BorderSizePixel=0
+	Card.AutomaticSize=q.AutomaticSize.XY
+	Card.Visible=false
+	local Corner=p.new'UICorner'
+	Corner.CornerRadius=n.new(0,4)
+	Corner.Parent=Card
+	local Padding=p.new'UIPadding'
+	Padding.PaddingLeft=n.new(0,6)
+	Padding.PaddingRight=n.new(0,6)
+	Padding.PaddingTop=n.new(0,3)
+	Padding.PaddingBottom=n.new(0,3)
+	Padding.Parent=Card
+	local Layout=p.new'UIListLayout'
+	Layout.SortOrder=q.SortOrder.LayoutOrder
+	Layout.HorizontalAlignment=q.HorizontalAlignment.Center
+	Layout.Padding=n.new(0,1)
+	Layout.Parent=Card
+	local Title=Text(Card,'Title',1,9,m.new(1,1,1))
+	Title.Text=Name
+	local Info=Text(Card,'Info',2,8,m.fromRGB(200,200,200))
+	Info.RichText=true
+	Card.Parent=Gui
+	Cards[Item]={Card=Card,Info=Info,Name=Name}
+end
+
+local function Removing(Item)
+	local Entry=Cards[Item]
+	if Entry then
+		Entry.Card:Destroy()
+		Cards[Item]=nil
+	end
+end
+
+local function Restart()
+	if Module and Module.Enabled then
+		Module:Toggle()
+		Module:Toggle()
+	end
+end
+
+Module=Cat.Categories.Render:CreateModule{
+	Name='BenItemESP',
+	Function=function(Enabled)
+		if Enabled then
+			Gui=p.new'ScreenGui'
+			Gui.Name=M.HttpService:GenerateGUID(false)
+			Gui.ResetOnSpawn=false
+			Gui.IgnoreGuiInset=true
+			Gui.DisplayOrder=50
+			Gui.Parent=Player:WaitForChild'PlayerGui'
+			Module:Clean(function()
+				for Item in Cards do Removing(Item) end
+				if Gui then Gui:Destroy() Gui=nil end
+			end)
+			Module:Clean(M.CollectionService:GetInstanceAddedSignal'ItemDrop':Connect(Added))
+			Module:Clean(M.CollectionService:GetInstanceRemovedSignal'ItemDrop':Connect(Removing))
+			Module:Clean(M.RunService.PreRender:Connect(function()
+				local Camera=w.CurrentCamera
+				if not Camera then return end
+				local Here=aw.Alive and aw.RootPart and aw.RootPart.Position or nil
+				local Shown={}
+				for Item,Entry in Cards do
+					if not Item.Parent then
+						Removing(Item)
+						continue
+					end
+					local Point,Visible=Camera:WorldToViewportPoint(Item.Position+k.new(0,1,0))
+					Entry.Visible,Entry.Point,Entry.Hidden=Visible,Point,false
+					Entry.Count=a.max(y(Item:GetAttribute'Amount')=='number' and Item:GetAttribute'Amount' or 1,1)
+					if Visible then table.insert(Shown,Item) end
+				end
+				-- items of the same kind lying close together share one tag
+				if Group.Enabled then
+					for Index,Item in Shown do
+						local Entry=Cards[Item]
+						if Entry and not Entry.Hidden then
+							for Next=Index+1,#Shown do
+								local Other=Cards[Shown[Next]]
+								if Other and not Other.Hidden and Other.Name==Entry.Name and (Shown[Next].Position-Item.Position).Magnitude<6 then
+									Other.Hidden=true
+									Entry.Count+=Other.Count
+								end
+							end
+						end
+					end
+				end
+				for Item,Entry in Cards do
+					local Show=Entry.Visible and not Entry.Hidden
+					Entry.Card.Visible=Show
+					if Show then
+						local Distance=Here and a.floor((Here-Item.Position).Magnitude) or 0
+						Entry.Info.Text=(Entry.Count>=2 and `x{Entry.Count}  ` or '')..`<font color="rgb(130,130,130)">{Distance}m</font>`
+						Entry.Card.Position=o.fromOffset(Entry.Point.X,Entry.Point.Y)
+					end
+				end
+			end))
+			for _,Item in M.CollectionService:GetTagged'ItemDrop' do
+				Added(Item)
+			end
+		end
+	end,
+	Tooltip='Renders tags on dropped items'
+}
+Background=Module:CreateToggle{
+	Name='Background',
+	Default=true,
+	Function=function(Enabled)
+		for _,Entry in Cards do
+			Entry.Card.BackgroundTransparency=Enabled and 0.35 or 1
+		end
+	end
+}
+Group=Module:CreateToggle{Name='Group items',Tooltip='Group items lying close together into one tag'}
+WhitelistOnly=Module:CreateToggle{
+	Name='Whitelist Only',
+	Tooltip='Only renders whitelisted items',
+	Function=function(Enabled)
+		if Whitelist and Whitelist.Object then
+			Whitelist.Object.Visible=Enabled
+			Restart()
+		end
+	end
+}
+Whitelist=Module:CreateTextList{Name='Allowed items',Darker=true,Function=Restart,Tooltip='Only shows the items in this list, by name or item id'}
+Whitelist.Object.Visible=WhitelistOnly.Enabled
+end)(),
+['Render/ItemESP']=(function()local a7=ar.Cat
 local a8 local a9,ba,bb,bc,bd,be,bf,bg,bh,bi,bj,bk,bm,bn,bo,bp,bq,br,bs,bt,bu,bv,bw,bx,by local bz={}local bA={glue_trap='Gloop',grave_trap='Grave',grave_trap_block='Grave',invisible_landmine=
 'Landmine',lucky_block_trap='Lucky Trap',snap_trap='Snap Trap',spike_trap='Spikes',tesla_trap='Tesla'}local function Sync()if not by then return end for bB,bC in{{ba,a9.Enabled},{bb,a9.Enabled},{bd,bc
 .Enabled},{bf,be.Enabled},{bg,be.Enabled},{bi,bh.Enabled},{bj,bh.Enabled},{bm,bk.Enabled},{bq,bp.Enabled},{br,bp.Enabled},{bv,bu.Enabled},{bw,bu.Enabled},{bx,bu.Enabled}}do bC[1].Object.Visible=bC[2]
