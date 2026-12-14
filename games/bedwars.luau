@@ -4437,17 +4437,17 @@ a8.Kits.melody=function()
 			-- 1. get the guitar in hand, and make sure it really is there before healing
 			for Try=1,3 do
 				if aU.Storage.Hand.Tool~=Tool then a3.Select(Tool) end
-				local Limit=e.clock()+0.35+Ping*2
+				local Limit=e.clock()+0.3+Ping*1.5
 				repeat d.wait() until (aU.Storage.Hand.Tool==Tool and a3.Settled(Tool)) or e.clock()>=Limit or not a8.Enabled
 				if aU.Storage.Hand.Tool==Tool then break end
 			end
 			if aU.Storage.Hand.Tool==Tool and a8.Enabled then
 				-- 2. give the server a moment to see the guitar, then heal
-				d.wait(0.02+Ping*0.25)
+				if Ping>0.03 then d.wait(Ping*0.1) end
 				local Before=Read()
 				aU.Controllers.ClientScript:Get'PlayGuitar':SendToServer{healTarget=Target}
 				-- 3. wait until the heal actually lands (their health goes up) and leave the guitar the moment it does
-				local Limit=e.clock()+0.3+Ping*2
+				local Limit=e.clock()+0.25+Ping*1.5
 				repeat d.wait() until Read()>Before or e.clock()>=Limit or not a8.Enabled
 			end
 			-- 4. now switch back
@@ -4464,7 +4464,7 @@ end
 SelfHeal=a8:CreateToggle{Name='Self heal',Default=true}
 TeamHeal=a8:CreateToggle{Name='Teammate heal',Default=true}
 Range=a8:CreateSlider{Name='Range',Min=1,Max=30,Default=30,Decimal=4,Suffix=function(Value) return Value==1 and 'stud' or 'studs' end}
-Interval=a8:CreateSlider{Name='Interval',Min=0.1,Max=10,Default=0.5,Decimal=10,Suffix=function() return 's' end}
+Interval=a8:CreateSlider{Name='Interval',Min=0.1,Max=10,Default=0.3,Decimal=10,Suffix=function() return 's' end}
 Angle=a8:CreateSlider{Name='Max angle',Min=1,Max=360,Default=360}
 a8.Settings.melody={SelfHeal,TeamHeal,Range,Interval,Angle}
 end K.Metal=function(a7)local a8=a7'Metal'local a9,ba,bb,bc,bd,be local bf=0 local bg=false for bh,bi in i.
