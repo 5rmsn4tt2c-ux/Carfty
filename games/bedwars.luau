@@ -9065,7 +9065,181 @@ Build puts it on every layer instead of only the first, Patch uses it even when 
 [[How many layers go around your bed. Your strongest block goes closest to it, and your weakest one is reused when you have fewer block types than layers]]}bj=a9:CreateTextList{Name='Whitelist',
 Default={'wool','obsidian'},Visible=false}bk=a9:CreateSlider{Name='Defense Radius',Min=3,Max=30,Default=15,Suffix=function(bs)return bs==1 and'stud'or'studs'end,Tooltip=
 'How far out from the bed still counts as your defense',Visible=false}bm=a9:CreateToggle{Name='No Animation',Tooltip=[[Hides the arm swing every patched block would otherwise play]],Visible=false}end
-)(),['World/Block-In']=(function()local a7=ar.Cat local a8=M.Players.LocalPlayer local a9 local ba,bb,bc,bd,be,bf,bg,bh,bi,bj,bk local bm,bn,bo,bp local bq=false local br,bs=0,0 local bt={}local bu=e.
+)(),['World/DracoX2']=(function()
+local Cat=ar.Cat
+local Player=M.Players.LocalPlayer
+local Module,Mode,Blacklist,Range,Layers,Hz,Switch,AutoPatch,Protected,Speed
+
+local function Store()
+	return aU.Controllers.BlockController:getStore()
+end
+
+local function Placed(Position)
+	return Store():getBlockAt(aU.Controllers.BlockController:getBlockPosition(Position))~=nil
+end
+
+-- the closest bed that belongs to your team
+local function OwnBed()
+	local Team=Player:GetAttribute'Team'
+	local Best,Near
+	local Here=aw.Alive and aw.RootPart.Position or nil
+	for _,Bed in M.CollectionService:GetTagged'bed' do
+		if Bed:IsA'BasePart' and Bed:GetAttribute(`Team{Team or -1}NoBreak`) then
+			local Distance=Here and (Here-Bed.Position).Magnitude or a.huge
+			if not Near or Distance<Near then Best,Near=Bed,Distance end
+		end
+	end
+	return Best
+end
+
+-- the blocks you carry, strongest first
+local function Blocks()
+	local List={}
+	for _,Item in (aU.Storage.Inventory.inventory.items or {}) do
+		local Meta=aU.Instances.Items[Item.itemType]
+		local Block=Meta and Meta.block
+		if Block and not b.find(Blacklist.ListEnabled,Item.itemType:find'wool' and 'wool' or Item.itemType) then
+			b.insert(List,{Type=Item.itemType,Health=Block.health or 0,Tool=Item.tool,Amount=Item.amount or a.huge})
+		end
+	end
+	b.sort(List,function(One,Two) return One.Health>Two.Health end)
+	return List
+end
+
+local function Pyramid(Size)
+	local List={}
+	for Height=Size,0,-1 do
+		for Width=Height,0,-1 do
+			b.insert(List,k.new(Width,Size-Height,Height+1-Width)*3)
+			b.insert(List,k.new(-Width,Size-Height,Height+1-Width)*3)
+			b.insert(List,k.new(Width,Size-Height,-(Height-Width))*3)
+			b.insert(List,k.new(-Width,Size-Height,-(Height-Width))*3)
+		end
+	end
+	return List
+end
+
+local function Grid(Vector)
+	return k.new(a.floor(Vector.X/3+0.5),a.floor(Vector.Y/3+0.5),a.floor(Vector.Z/3+0.5))
+end
+
+-- is this spot one of the layers AutoPatch looks after
+local function Inside(World,Bed)
+	local Spot=Grid(Bed.CFrame:PointToObjectSpace(World))
+	for Layer=1,Protected.Value do
+		for _,Offset in Pyramid(Layer) do
+			if Grid(Offset)==Spot then return true end
+		end
+	end
+	return false
+end
+
+local function Hand()
+	return aU.Storage.Hand.Tool
+end
+
+local function Pick(Tool)
+	if Tool and (not a3.Owner or a3.Owner=='DracoX2' or F()>=a3.Expires) then
+		a3.Owner,a3.Expires='DracoX2',F()+1
+		return a3.Select(Tool)
+	end
+	return false
+end
+
+local function Throttle()
+	local Gap=1/a.min(Hz.Value,a.max(aU.Storage.PlaceCPS,1))
+	if w:GetServerTimeNow()-aU.Controllers.BlockCpsController.lastPlaceTimestamp<Gap then
+		repeat d.wait() until not Module.Enabled or not aw.Alive or w:GetServerTimeNow()-aU.Controllers.BlockCpsController.lastPlaceTimestamp>=Gap
+	end
+end
+
+local function Build(Bed)
+	for Layer,Block in Blocks() do
+		if Layer>Layers.Value or not Module.Enabled then break end
+		local Old=Hand()
+		local Changed=false
+		for _,Offset in Pyramid(Layer) do
+			if not Module.Enabled or not aw.Alive then break end
+			local Position=(Bed.CFrame*l.new(Offset)).Position
+			if Block.Amount>0 and (aw.RootPart.Position-Position).Magnitude<=Range.Value and not Placed(Position) then
+				if Switch.Enabled and Block.Tool and Pick(Block.Tool) then
+					Changed=true
+					d.wait()
+				end
+				Throttle()
+				if Module.Enabled and aw.Alive then
+					d.spawn(a4.Place,Position,Block.Type)
+					Block.Amount-=1
+				end
+			end
+		end
+		if Changed and Old then a3.Select(Old) end
+	end
+end
+
+-- puts a block back where an enemy broke one out of your layers
+local function Patch(World,Bed)
+	local List=Blocks()
+	local Block=List[1]
+	if not Block then return end
+	if Speed.Value>0 then d.wait(Speed.Value/1000) end
+	if not Module.Enabled or not aw.Alive or Placed(World) then return end
+	local Old=Hand()
+	local Changed=false
+	if Switch.Enabled and Block.Tool and Pick(Block.Tool) then
+		Changed=true
+		d.wait()
+	end
+	d.spawn(a4.Place,World,Block.Type)
+	if Changed and Old then
+		d.wait()
+		a3.Select(Old)
+	end
+end
+
+Module=Cat.Categories.World:CreateModule{
+	Name='DracoX2',
+	Function=function(Enabled)
+		if not Enabled then return end
+		Module:Clean(aU.Instances.Network.BreakBlockEventZap.On(function(Position,Name,...)
+			if not AutoPatch.Enabled or not aw.Alive then return end
+			local Breaker=select(3,...)
+			if x(Breaker)~='Instance' or Breaker==Player or Breaker:GetAttribute'Team'==Player:GetAttribute'Team' then return end
+			if y(Name)~='string' or Name:find'bed' or x(Position)~='Vector3' then return end
+			local World=Position*3
+			local Bed=OwnBed()
+			if not Bed or (World-Bed.Position).Magnitude>Range.Value or not Inside(World,Bed) or Placed(World) then return end
+			d.spawn(Patch,World,Bed)
+		end))
+		repeat
+			local Bed=OwnBed()
+			if Bed then
+				if aw.Alive then Build(Bed) end
+			elseif Mode.Value=='On Key' then
+				Cat:CreateNotification('DracoX2','Unable to locate bed',5)
+				Module:Toggle()
+				break
+			end
+			d.wait(0.5)
+			if Mode.Value=='On Key' then
+				Module:Toggle()
+				break
+			end
+		until not Module.Enabled
+	end,
+	Tooltip='Automatically places and defends blocks around the bed.'
+}
+Mode=Module:CreateDropdown{Name='Mode',List={'Toggle','On Key'},Default='Toggle',Tooltip='On Key builds once each time you press the bind'}
+Blacklist=Module:CreateTextList{Name='Blacklist',Default={'siege_tnt','tnt'}}
+Range=Module:CreateSlider{Name='Place Range',Min=1,Max=40,Default=15,Tooltip='Blocks farther than this from you, or from the bed when patching, are skipped'}
+Layers=Module:CreateSlider{Name='Layers',Min=1,Max=8,Default=3,Suffix=function(Value) return Value==1 and 'layer' or 'layers' end,Tooltip='How many pyramid layers to build around the bed; set to 1 to only build the closest layer'}
+Hz=Module:CreateSlider{Name='Place Hz',Min=1,Max=20,Default=10,Suffix='hz',Tooltip='How many blocks to place per second; higher = faster'}
+Switch=Module:CreateToggle{Name='Auto Switch'}
+AutoPatch=Module:CreateToggle{Name='AutoPatch',Tooltip='Automatically replaces blocks broken by enemies within the protected layers'}
+Protected=Module:CreateSlider{Name='Protected Layers',Min=1,Max=8,Default=2,Suffix=function(Value) return Value==1 and 'layer' or 'layers' end,Tooltip='How many pyramid layers AutoPatch will monitor and rebuild when broken by enemies'}
+Speed=Module:CreateSlider{Name='Placement Speed',Min=0,Max=500,Default=100,Suffix='ms',Tooltip='Delay in milliseconds before AutoPatch places a replacement block; 0 for instant'}
+end)(),
+['World/Block-In']=(function()local a7=ar.Cat local a8=M.Players.LocalPlayer local a9 local ba,bb,bc,bd,be,bf,bg,bh,bi,bj,bk local bm,bn,bo,bp local bq=false local br,bs=0,0 local bt={}local bu=e.
 clock()local bv=s.new()bv.FilterType=q.RaycastFilterType.Include local bw,bx,by,bz,bA,bB=30,14,24,0.35,0.3,4 local bC={k.new(1,0,0),k.new(-1,0,0),k.new(0,0,1),k.new(0,0,-1)}local bD={}for bG,bH in q.
 NormalId:GetEnumItems()do b.insert(bD,k.FromNormalId(bH)*3)end local function Origin()if aU.Storage.Map and bv.FilterDescendantsInstances[1]~=aU.Storage.Map then bv.FilterDescendantsInstances={aU.
 Storage.Map}end local bG=aw.RootPart.Position local bH=w:Raycast(bG,k.new(0,-bw,0),bv)local bI=bH and k.new(bG.X,bH.Position.Y+1.5,bG.Z)or bG return k.new(a.round(bI.X/3)*3,a.round(bI.Y/3)*3,a.round(
