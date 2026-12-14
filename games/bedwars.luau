@@ -4391,16 +4391,67 @@ function(a7)local a8=a7('Martin',true)local a9,ba local bb=0 a8.Kits.cactus=func
 disableBlockedAbilityAlert=true})and aw.Targets{Origin=aw.RootPart.Position,Range=a9.Value,Players=a8.Options.Targets.Players.Enabled,NPCs=a8.Options.Targets.NPCs.Enabled,Invisible=a8.Options.Targets.
 Invisible.Enabled,Wallcheck=a8.Options.Targets.Walls.Enabled,Priority=a8.Options.Targets.Priority.Value,Sort='Distance'}[1]then bb=F()+ba.Value aU.Controllers.AbilityController:useAbility'cactus_fire'
 end d.wait(0.1)until not a8.Enabled end a9=a8:CreateSlider{Name='Range',Min=1,Max=22,Default=22,Suffix=function(bc)return bc==1 and'stud'or'studs'end}ba=a8:CreateSlider{Name='Delay',Min=0,Max=2,
-Default=0,Decimal=100,Suffix='seconds'}a8.Settings.cactus={a9,ba}end K.Melody=function(a7)local a8=a7'Melody'local a9,ba,bb,bc,bd local be=0 local MAng,MInt local function MFacing(Pos)if not MAng or MAng.Value>=360 then return true end local Look=w.CurrentCamera.CFrame.LookVector*k.new(1,0,1)local Delta=(Pos-aw.RootPart.Position)*k.new(1,0,1)if Look.Magnitude==0 or Delta.Magnitude==0 then return true end return a.acos(a.clamp(Look.Unit:Dot(Delta.Unit),-1,1))<=a.rad(MAng.Value)/2 end  a8.Kits.melody=function()be=0 a8:Clean(function()aU.
-Controllers.ClientScript:Get'StopPlayingGuitar':SendToServer()end)repeat local bf=a.huge local bg if aw.Alive and F()>=be then if a9.Enabled and aw.Health<aw.MaxHealth then bf=aw.Health bg=aw.
-Character end if ba.Enabled then for bh,bi in aw.Entities do if not bi.Self and bi.Player and bi.Player:GetAttribute'Team'==M.LocalPlayer:GetAttribute'Team'and bi.Health>0 and bi.Health<bi.MaxHealth
-and bi.Health<bf and(aw.RootPart.Position-bi.RootPart.Position).Magnitude<=bb.Value and MFacing(bi.RootPart.Position) then bf=bi.Health bg=bi.Character end end end end local bh=bg and aY.Item'guitar'if bh then local bi=aU.Storage.
-Inventory.hotbarSlot local bj=aU.Storage.Hand.Tool if bc.Enabled then a3.Select(bh.tool)end be=F()+aU.Instances.MelodyKitBalance.HEAL_COOLDOWN+(MInt and MInt.Value or 0) aU.Controllers.ClientScript:Get'PlayGuitar':SendToServer{
-healTarget=bg}if bc.Enabled and bd.Enabled then if bi and bi~=aU.Storage.Inventory.hotbarSlot then aU.Controllers.Store:dispatch{type='InventorySelectHotbarSlot',slot=bi}elseif bj then a3.Switch(bj)
-end end end d.wait(0.1)until not a8.Enabled end a9=a8:CreateToggle{Name='Self heal',Default=true}ba=a8:CreateToggle{Name='Teammate heal',Default=true}bb=a8:CreateSlider{Name='Range',Min=1,Max=51,
-Default=51,Suffix=function(bf)return bf==1 and'stud'or'studs'end,Tooltip='The guitar reaches 51 studs, which is what this defaults to'}bc=a8:CreateToggle{Name='Use hotbar',Tooltip=
-[[Visibly swaps onto the guitar slot before healing instead of playing it silently]]}bd=a8:CreateToggle{Name='Switch back',Default=true,Darker=true,Tooltip=
-'Returns to whatever you were holding after the heal'}MAng=a8:CreateSlider{Name='Max angle',Min=1,Max=360,Default=360,Tooltip='Only heals teammates inside this cone in front of you, 360 heals anyone in range'}MInt=a8:CreateSlider{Name='Interval',Min=0,Max=10,Default=0,Decimal=10,Suffix=function(v)return v==1 and'second'or'seconds'end,Tooltip='Extra seconds to wait after each heal, on top of the guitar cooldown'}a8.Settings.melody={a9,ba,bb,bc,bd,MAng,MInt}end K.Metal=function(a7)local a8=a7'Metal'local a9,ba,bb,bc,bd,be local bf=0 local bg=false for bh,bi in i.
+Default=0,Decimal=100,Suffix='seconds'}a8.Settings.cactus={a9,ba}end K.Melody=function(a7)
+local a8=a7'Melody'
+local SelfHeal,TeamHeal,Range,Interval,Angle
+
+a8.Kits.melody=function()
+	a8:Clean(function()
+		aU.Controllers.ClientScript:Get'StopPlayingGuitar':SendToServer()
+	end)
+	repeat
+		local Guitar=aY.Item'guitar'
+		local Reach,Lowest,Target=Range.Value,a.huge,nil
+		if aw.Alive then
+			local Here=aw.RootPart.Position
+			local Facing=w.CurrentCamera.CFrame.LookVector*k.new(1,0,1)
+			local Team=M.LocalPlayer:GetAttribute'Team'
+			local function Consider(Health,MaxHealth,Position,Character,Mine)
+				local Delta=Position-Here
+				if not Mine then
+					local Flat=Delta*k.new(1,0,1)
+					if Facing.Magnitude>0 and Flat.Magnitude>0 and a.acos(a.clamp(Facing.Unit:Dot(Flat.Unit),-1,1))>a.rad(Angle.Value)/2 then return end
+				end
+				if Delta.Magnitude<=Reach and Health<Lowest and Health<MaxHealth then
+					Reach,Lowest,Target=Delta.Magnitude,Health,Character
+				end
+			end
+			if SelfHeal.Enabled then
+				Consider(aw.Health,aw.MaxHealth,Here,aw.Character,true)
+			end
+			if TeamHeal.Enabled then
+				for _,Entity in aw.Entities do
+					if not Entity.Self and Entity.Player and Entity.Player~=M.LocalPlayer and Entity.Player:GetAttribute'Team'==Team and Entity.RootPart then
+						Consider(Entity.Health,Entity.MaxHealth,Entity.RootPart.Position,Entity.Character,false)
+					end
+				end
+			end
+		end
+		if Target and Guitar then
+			local OldSlot=aU.Storage.Inventory.hotbarSlot
+			local OldTool=aU.Storage.Hand.Tool
+			a3.Select(Guitar.tool)
+			d.wait(0.05)
+			aU.Controllers.ClientScript:Get'PlayGuitar':SendToServer{healTarget=Target}
+			d.spawn(function()
+				d.wait(0.1)
+				if OldSlot and OldSlot~=aU.Storage.Inventory.hotbarSlot then
+					aU.Controllers.Store:dispatch{type='InventorySelectHotbarSlot',slot=OldSlot}
+				elseif OldTool then
+					a3.Switch(OldTool)
+				end
+			end)
+		end
+		d.wait(Interval.Value)
+	until not a8.Enabled
+end
+SelfHeal=a8:CreateToggle{Name='Self heal',Default=true}
+TeamHeal=a8:CreateToggle{Name='Teammate heal',Default=true}
+Range=a8:CreateSlider{Name='Range',Min=1,Max=30,Default=30,Decimal=4,Suffix=function(Value) return Value==1 and 'stud' or 'studs' end}
+Interval=a8:CreateSlider{Name='Interval',Min=1,Max=10,Default=1,Suffix=function() return 's' end}
+Angle=a8:CreateSlider{Name='Max angle',Min=1,Max=360,Default=360}
+a8.Settings.melody={SelfHeal,TeamHeal,Range,Interval,Angle}
+end K.Metal=function(a7)local a8=a7'Metal'local a9,ba,bb,bc,bd,be local bf=0 local bg=false for bh,bi in i.
 getconstants(aU.Controllers.HiddenMetalController.onKitLocalActivated)do if bg then bf=x(bi)=='number'and bi or 0 break end bg=bi=='maxActivationDistance'end local bh={}a8.Kits.metal_detector=function
 ()a8:Clean(function()b.clear(bh)end)a8:Clean(M.ProximityPromptService.PromptShown:Connect(function(bi)if ba.Enabled and bi.Name=='hidden-metal-prompt'and(not a9.Enabled or aU.Storage.Hand.Tool and aU.
 Storage.Hand.Tool.Name=='metal_detector')then d.wait(0.1)bi:InputHoldBegin()end end))repeat if not ba.Enabled and aw.Alive then local bi=aw.RootPart.Position for bj,bk in M.CollectionService:GetTagged
