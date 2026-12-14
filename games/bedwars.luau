@@ -4464,7 +4464,7 @@ end
 SelfHeal=a8:CreateToggle{Name='Self heal',Default=true}
 TeamHeal=a8:CreateToggle{Name='Teammate heal',Default=true}
 Range=a8:CreateSlider{Name='Range',Min=1,Max=30,Default=30,Decimal=4,Suffix=function(Value) return Value==1 and 'stud' or 'studs' end}
-Interval=a8:CreateSlider{Name='Interval',Min=0.1,Max=10,Default=0.3,Decimal=10,Suffix=function() return 's' end}
+Interval=a8:CreateSlider{Name='Interval',Min=0.1,Max=10,Default=0.2,Decimal=10,Suffix=function() return 's' end}
 Angle=a8:CreateSlider{Name='Max angle',Min=1,Max=360,Default=360}
 a8.Settings.melody={SelfHeal,TeamHeal,Range,Interval,Angle}
 end K.Metal=function(a7)local a8=a7'Metal'local a9,ba,bb,bc,bd,be local bf=0 local bg=false for bh,bi in i.
