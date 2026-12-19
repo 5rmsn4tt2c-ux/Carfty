@@ -4079,7 +4079,115 @@ BlockBreakController.blockBreaker.blockHealthbar:destroy()bg.MaxHealth=0 bg.Posi
 local bM if bl~='Minimal'or u.new(e.clock()*1.2):NextInteger(0,1)==1 then bM=aU.Controllers.AnimationUtil:playAnimation(a6,aU.Controllers.BlockController:getAnimationController():getAssetId(1))end aU.
 Controllers.ViewmodelController:playAnimation(15)d.wait(bl=='Minimal'and 0.01 or 0.3)if bM then bM:Stop()bM:Destroy()end end end end if bK=='destroyed'then b.clear(bb)end end):catch(function()local bK
 =b.find(bd,bJ)if bK then b.remove(bd,bK)end be=bd[#bd]if bf==bJ.Focus then bf=nil end b.clear(bb)end)if bG then bG.HitAt=e.clock()end return bA,bC,bB,true end end end end end end end end return ba end
-)()I.CatModules['games/bedwars/components/Break.luau']=a6 K.Davey=(function()local cq=ar.Cat local cr=M local cs=y(i.getupvalue)~='function'local ct=k.new(1,0,1)local cu=k.new(0,3,0)
+)()I.CatModules['games/bedwars/components/Break.luau']=a6 do local StOk,StErr=B(function()K.Viewer=(function()local HolderStub={Visible=false,GetPropertyChangedSignal=function()return p.new'BindableEvent'.Event end}local function LegitHolder()local Legit=ar.Cat.Legit return Legit and Legit.Holder or HolderStub end local bR={}bR.__index=bR local bS=M local bT=t.new(
+0.32,q.EasingStyle.Quint,q.EasingDirection.Out)local bU=t.new(0.24,q.EasingStyle.Quint,q.EasingDirection.Out)local bV=0.1 local bW={Staff=m.fromRGB(240,92,92),Clan=m.fromRGB(236,152,68),Spectator=m.
+fromRGB(205,210,214),Total=m.fromRGB(16,198,146),White=m.fromRGB(245,247,249),Muted=m.fromRGB(172,178,184)}local bX={['&']='&amp;',['<']='&lt;',['>']='&gt;'}local bY={}local bZ=0 local function 
+FormatRole(b_)local b0=bY[b_]if b0 then return b0 end local b1=c.upper((c.gsub(c.gsub(b_,'[%(%)]',''),'%s+',' ')))if bZ<256 then bY[b_]=b1 bZ+=1 end return b1 end local function EscapeRich(b_)if c.
+find(b_,'[&<>]')then return(c.gsub(b_,'[&<>]',bX))end return b_ end local function RoleColor(b_,b0)if not b0 then return bW.Spectator end return c.sub(b_,1,5)=='Clan 'and bW.Clan or bW.Staff end local 
+function RolePriority(b_,b0)if not b0 then return 3 end return c.sub(b_,1,5)=='Clan 'and 2 or 1 end local function SortGroupPlayers(b_,b0)return c.lower(b_.Player.Name)<c.lower(b0.Player.Name)end
+local function SortGroups(b_,b0)local b1,b2=RolePriority(b_.Role,b_.Staff),RolePriority(b0.Role,b0.Staff)if b1~=b2 then return b1<b2 end return c.lower(b_.Role)<c.lower(b0.Role)end local function 
+SortFlat(b_,b0)local b1=RolePriority(b_.Entry.Role,b_.Entry.Staff==true)local b2=RolePriority(b0.Entry.Role,b0.Entry.Staff==true)if b1~=b2 then return b1<b2 end if b_.Entry.Role~=b0.Entry.Role then
+return c.lower(b_.Entry.Role)<c.lower(b0.Entry.Role)end return c.lower(b_.Player.Name)<c.lower(b0.Player.Name)end local function PopoverOrigin(b_,b0,b1,b2)local b3=b_.Position.X.Offset local b4=b_.
+Position.Y.Offset local b5=b0.AbsoluteSize local b6=b5.X>0 and b5.Y/b2 or b_.Size.Y.Offset local b7=bS.Workspace.CurrentCamera local b8=(b7 and b7.ViewportSize.Y or 1080)/b2 local b9=b4+b6+6 local ca=
+b9+b1>b8-8 and a.max(b4-b1-6,4)or b9 return a.max(b3,4),ca end local function Label(b_,b0,b1,b2,b3,b4,b5)return ae.New('TextLabel',{AutomaticSize=q.AutomaticSize.XY,BackgroundTransparency=1,FontFace=
+b3,LayoutOrder=b4,Size=o.fromOffset(0,b1),Text=b0,TextColor3=b2,TextSize=b1,TextXAlignment=q.TextXAlignment.Left,ZIndex=b5 or 1,Parent=b_})end local function HBox(b_,b0,b1,b2,b3)return ae.New('Frame',
+{AutomaticSize=q.AutomaticSize.X,BackgroundTransparency=1,LayoutOrder=b1,Size=o.fromOffset(0,b2),ZIndex=b3 or 1,Parent=b_},{ae.New('UIListLayout',{FillDirection=q.FillDirection.Horizontal,Padding=n.
+new(0,b0),SortOrder=q.SortOrder.LayoutOrder,VerticalAlignment=q.VerticalAlignment.Center})})end local function PlayerText(b_,b0)local b1=b_.DisplayName local b2=b_.Name local b3=EscapeRich(b1)local b4
+=`<font color="rgb(245,247,249)"><b>{b3}</b></font>`if b1~=b2 then local b5=EscapeRich(b2)if not b0 then return`{b4}  <font color="rgb(172,178,184)" size="12">@{b5}</font>  <font color="rgb(172,178,184)" size="12">in game</font>`
+end return`{b4}  <font color="rgb(172,178,184)" size="12">@{b5}</font>`end if not b0 then return`{b4}  <font color="rgb(172,178,184)" size="12">in game</font>`end return b4 end local function 
+PlayerRow(b_,b0,b1,b2,b3,b4,b5)local b6=b5 or 1 local b7=b3~=nil local b8=ae.New('Frame',{AutomaticSize=b7 and q.AutomaticSize.None or q.AutomaticSize.X,BackgroundTransparency=1,LayoutOrder=b2,Size=b7
+and o.new(1,0,0,22)or o.fromOffset(0,20),ZIndex=b6,Parent=b_})ae.New('ImageLabel',{BackgroundColor3=m.fromRGB(36,36,38),BorderSizePixel=0,Image=`rbxthumb://type=AvatarHeadShot&id={b0.UserId}&w=48&h=48`
+,Position=o.fromOffset(0,b7 and 1 or 0),Size=o.fromOffset(20,20),ZIndex=b6+1,Parent=b8},{ae.Corner(10)})ae.New('TextLabel',{AutomaticSize=b7 and q.AutomaticSize.None or q.AutomaticSize.X,
+BackgroundTransparency=1,FontFace=aa.Font,Position=o.fromOffset(28,0),RichText=true,Size=b7 and o.new(1,-148,1,0)or o.fromOffset(0,20),Text=PlayerText(b0,b1),TextColor3=bW.White,TextSize=13,
+TextTruncate=b7 and q.TextTruncate.AtEnd or q.TextTruncate.None,TextXAlignment=q.TextXAlignment.Left,ZIndex=b6+1,Parent=b8})if b3 and b4 then ae.New('TextLabel',{AnchorPoint=j.new(1,0.5),AutomaticSize
+=q.AutomaticSize.X,BackgroundTransparency=1,FontFace=aa.SemiBold,Position=o.new(1,0,0.5,0),Size=o.fromOffset(0,22),Text=b3,TextColor3=b4,TextSize=11,TextXAlignment=q.TextXAlignment.Right,ZIndex=b6+1,
+Parent=b8})end end local function Panel(b_,b0,b1,b2)local b3=ae.New('UIListLayout',{FillDirection=q.FillDirection.Vertical,Padding=n.new(0,6),SortOrder=q.SortOrder.LayoutOrder})local b4=ae.New(
+'UISizeConstraint',{MinSize=j.zero})local b5=ae.New('Frame',{Name=b0,AutomaticSize=q.AutomaticSize.XY,BackgroundColor3=m.new(0,0,0),BackgroundTransparency=0.48,BorderSizePixel=0,Size=o.fromOffset(0,0)
+,Visible=b1,ZIndex=b2,Parent=b_},{ae.Corner(4),ae.New('UIPadding',{PaddingBottom=n.new(0,10),PaddingLeft=n.new(0,14),PaddingRight=n.new(0,14),PaddingTop=n.new(0,10)}),b3,b4})return b5,b3,b4 end local 
+function Clear(b_)for b0,b1 in b_:GetChildren()do if not b1:IsA'UIBase'then b1:Destroy()end end end local function CanEdit()return ar.Context.Click.Visible or LegitHolder().Visible end function
+bR.new()local b_={}local b0={}local b1={}local b2=-1 local b3=-1 local b4={}local b5 local b6 local b7=ae.New('Frame',{BackgroundTransparency=1,Name='StaffViewer',Position=o.fromOffset(16,120),Size=o.
+fromOffset(142,54),Visible=false,ZIndex=1,Parent=ar.Context.Scaled})ar.Context:Drag(b7,a.huge,CanEdit,3)local b8=ae.New('UIStroke',{ApplyStrokeMode=q.ApplyStrokeMode.Border,Color=aa.Accent,Thickness=0
+,Transparency=0.412,Parent=b7})local b9=ae.New('Frame',{BackgroundTransparency=1,Name='Editor',Size=o.fromScale(1,1),Visible=false,ZIndex=3,Parent=b7})local ca=ae.New('Frame',{BackgroundTransparency=1
+,Name='Dashes',Position=o.fromOffset(-4,-4),ZIndex=3,Parent=b9})ah(14,aa.Font,{BackgroundTransparency=1,Position=o.fromOffset(1,-23),Size=o.fromOffset(220,20),Text='Staff Viewer',TextColor3=m.new(),
+TextTransparency=0.608,TextXAlignment=q.TextXAlignment.Left,ZIndex=3,Parent=b9})ah(14,aa.Font,{BackgroundTransparency=1,Position=o.fromOffset(0,-24),Size=o.fromOffset(220,20),Text='Staff Viewer',
+TextColor3=m.new(1,1,1),TextXAlignment=q.TextXAlignment.Left,ZIndex=3,Parent=b9})local cb,cc,cd=Panel(b7,'Card',true,1)local ce=ae.New('Frame',{Name='StaffViewerPopover',BackgroundColor3=m.new(0,0,0),
+BackgroundTransparency=0.48,BorderSizePixel=0,ClipsDescendants=true,Size=o.fromOffset(0,0),Visible=false,ZIndex=10,Parent=ar.Context.Scaled},{ae.Corner(4)})local cf=ae.New('Frame',{Name='Body',
+AutomaticSize=q.AutomaticSize.XY,BackgroundTransparency=1,Size=o.fromOffset(0,0),ZIndex=10,Parent=ce},{ae.New('UIPadding',{PaddingBottom=n.new(0,10),PaddingLeft=n.new(0,14),PaddingRight=n.new(0,14),
+PaddingTop=n.new(0,10)}),ae.New('UIListLayout',{FillDirection=q.FillDirection.Vertical,Padding=n.new(0,7),SortOrder=q.SortOrder.LayoutOrder}),ae.New('UISizeConstraint',{MinSize=j.new(196,0)})})local 
+function PlaceDash(cg,ch,ci)local cj=b1[cg]if not cj then cj=b.remove(b0)or ae.New('Frame',{BackgroundColor3=aa.Accent,BorderSizePixel=0,Size=o.fromOffset(2,2),ZIndex=3})b1[cg]=cj cj.Parent=ca end
+local ck=o.fromOffset(ch,ci)if cj.Position~=ck then cj.Position=ck end end local function Outline()local cg=b7.Size.X.Offset+8 local ch=b7.Size.Y.Offset+8 if cg==b2 and ch==b3 and#b1>0 then return end
+b2,b3=cg,ch local ci=0 for cj=0,cg,4 do ci+=1 PlaceDash(ci,cj,0)ci+=1 PlaceDash(ci,cj,ch)end for cj=4,ch-4,4 do ci+=1 PlaceDash(ci,0,cj)ci+=1 PlaceDash(ci,cg,cj)end for cj=#b1,ci+1,-1 do local ck=b1[
+cj]b1[cj]=nil ck.Parent=nil b0[#b0+1]=ck end end local function SyncSize()local cg=a.max(ar.Context.Scale.Scale,0.01)local ch=cb.AbsoluteSize if ch.X>0 and ch.Y>0 then local ci=a.round(ch.X/cg)local
+cj=a.round(ch.Y/cg)if b7.Size.X.Offset~=ci or b7.Size.Y.Offset~=cj then b7.Size=o.fromOffset(ci,cj)if b9.Visible then Outline()end end end end local function ShowLegitHuds(cg)if cg then for ch,ci in
+ar.Cat.Legit.Modules do if ci.Enabled and ci.Children and not ci.Children.Visible then ci.Children.Visible=true b4[ci]=true end end return end for ch in b4 do if ch.Children then ch.Children.Visible=
+ch.Enabled and not ar.Context.Click.Visible end end b.clear(b4)end local function StopDragPeek()if b5 then b5:Disconnect()b5=nil end if b6 then b6:Disconnect()b6=nil end ShowLegitHuds(false)end local
+cg=J({Holder=b7,Editor=b9,Stroke=b8,Spare=b0,ActiveDashes=b1,Links=b_,StopDragPeek=StopDragPeek,Card=cb,Layout=cc,Min=cd,Popover=ce,PopBody=cf,PopGen=0,PopOpening=false,Visible=false,Compact=true,
+Dirty=false,RenderedEmpty=false,Hovered=nil,Tracked={},Dead=false},bR)local function Select(ch)if ch then if ar.Cat.Legit.Selected then ar.Cat.Legit.Selected:Select(false)end if b8.Thickness~=0 then
+b8.Thickness=0 end Outline()cg:HidePopover(true)end if b9.Visible~=ch then b9.Visible=ch end end b_[#b_+1]=cb:GetPropertyChangedSignal'AbsoluteSize':Connect(SyncSize)b_[#b_+1]=cf:
+GetPropertyChangedSignal'AbsoluteSize':Connect(function()if not cg.Dead and cg.Hovered then cg:FitPopover()end end)b_[#b_+1]=ar.Context.Scale:GetPropertyChangedSignal'Scale':Connect(SyncSize)b_[#b_+1]
+=b7.InputBegan:Connect(function(ch)if CanEdit()and(ch.UserInputType==q.UserInputType.MouseButton1 or ch.UserInputType==q.UserInputType.Touch)then Select(true)StopDragPeek()b5=b7:
+GetPropertyChangedSignal'Position':Connect(function()if b5 then b5:Disconnect()b5=nil end ShowLegitHuds(true)end)b6=ch.Changed:Connect(function()if ch.UserInputState==q.UserInputState.End or ch.
+UserInputState==q.UserInputState.Cancel then StopDragPeek()end end)end end)b_[#b_+1]=b7.MouseEnter:Connect(function()if CanEdit()and not b9.Visible and b8.Thickness~=2 then b8.Thickness=2 end end)b_[#
+b_+1]=b7.MouseLeave:Connect(function()if b8.Thickness~=0 then b8.Thickness=0 end end)b_[#b_+1]=bS.UserInputService.InputBegan:Connect(function(ch)if not b9.Visible then return end if ch.UserInputType
+~=q.UserInputType.MouseButton1 and ch.UserInputType~=q.UserInputType.Touch then return end local ci=ch.Position local cj=b7.AbsolutePosition local ck=b7.AbsoluteSize if ci.X<cj.X or ci.X>cj.X+ck.X or
+ci.Y<cj.Y or ci.Y>cj.Y+ck.Y then Select(false)end end)local function OnMenuToggle()if not CanEdit()then if b8.Thickness~=0 then b8.Thickness=0 end Select(false)StopDragPeek()else cg:HidePopover(true)
+end end b_[#b_+1]=ar.Context.Click:GetPropertyChangedSignal'Visible':Connect(OnMenuToggle)b_[#b_+1]=LegitHolder():GetPropertyChangedSignal'Visible':Connect(OnMenuToggle)ar.Context:Register(
+'StaffViewer#Position',function()return{X=b7.Position.X.Offset,Y=b7.Position.Y.Offset}end,function(ch)if y(ch)=='table'and y(ch.X)=='number'and y(ch.Y)=='number'and ch.X==ch.X and ch.Y==ch.Y and a.
+abs(ch.X)<a.huge and a.abs(ch.Y)<a.huge then b7.Position=o.fromOffset(ch.X,ch.Y)end end)cg:Render()d.defer(SyncSize)return cg end function bR:FitPopover()if self.Dead or not self.Hovered or not self.
+Popover then return end local b_=a.max(ar.Context.Scale.Scale,0.01)local b0=self.PopBody.AbsoluteSize if b0.X<=0 or b0.Y<=0 then return end local b1=a.max(a.round(b0.X/b_),196)local b2=a.round(b0.Y/b_
+)local b3,b4=PopoverOrigin(self.Holder,self.Card,b2,b_)self.Popover.Position=o.fromOffset(b3,b4)if self.PopOpening then self.PopOpening=false self.Popover.Size=o.fromOffset(b1,0)end ar.Context:Tween(
+self.Popover,{Size=o.fromOffset(b1,b2)},bT)end function bR:HidePopover(b_)self.Hovered=nil self.PopOpening=false self.PopGen+=1 local b0=self.PopGen if not self.Popover then return end if b_ or not
+self.Popover.Visible then ar.Context:Tween(self.Popover,{Size=o.fromOffset(0,0)})if self.Popover.Visible then self.Popover.Visible=false end return end d.delay(bV,function()if self.Dead or self.PopGen
+~=b0 or not self.Popover or not self.Popover.Visible then return end local b1=self.Popover.Size.X.Offset ar.Context:Tween(self.Popover,{Size=o.fromOffset(b1,0)},bU)d.delay(bU.Time,function()if not
+self.Dead and self.PopGen==b0 and self.Popover then self.Popover.Visible=false end end)end)end function bR:ShowPopover(b_)if self.Dead or not self.Visible or not self.Compact or CanEdit()then return
+end local b0=self.Popover.Visible self.Hovered=nil self.PopGen+=1 local b1=self.PopGen Clear(self.PopBody)Label(self.PopBody,b_.Label,11,RoleColor(b_.Role,b_.Staff),aa.SemiBold,0,11)for b2,b3 in b_.
+Players do PlayerRow(self.PopBody,b3.Player,b3.Spectator,b2,nil,nil,11)end self.Hovered=b_.Role self.PopOpening=not b0 local b2=a.max(ar.Context.Scale.Scale,0.01)local b3=36+#b_.Players*27 local b4,b5
+=PopoverOrigin(self.Holder,self.Card,b3,b2)self.Popover.Position=o.fromOffset(b4,b5)if not b0 then self.Popover.Size=o.fromOffset(0,0)self.Popover.Visible=true else ar.Context:Tween(self.Popover,{Size
+=self.Popover.Size})end d.defer(function()if not self.Dead and self.PopGen==b1 then self:FitPopover()end end)end function bR:Collect(b_)local b0={}local b1={}if E(self.Tracked)==nil then return b0,b1,
+0 end local b2=b_~='Expanded'local b3=b_~='Compact'local b4=b2 and{}or nil local b5=0 for b6,b7 in self.Tracked do if b6.Parent then b5+=1 if b3 then b1[#b1+1]={Player=b6,Entry=b7}end if b4 then local
+b8=b4[b7.Role]if not b8 then b8={Role=b7.Role,Label=FormatRole(b7.Role),Staff=b7.Staff==true,Players={}}b4[b7.Role]=b8 b0[#b0+1]=b8 end local b9=(b8).Players b9[#b9+1]={Player=b6,Spectator=b7.
+Spectator}end end end if b2 then for b6,b7 in b0 do b.sort(b7.Players,SortGroupPlayers)end b.sort(b0,SortGroups)end if b3 then b.sort(b1,SortFlat)end return b0,b1,b5 end function bR:Render()if self.
+Dead then return end self.Dirty=false local b_,b0,b1=self:Collect(self.Compact and'Compact'or'Expanded')if b1==0 then self:HidePopover(true)if self.RenderedEmpty then return end Clear(self.Card)self.
+RenderedEmpty=true self.Card.AutomaticSize=q.AutomaticSize.XY self.Card.Size=o.fromOffset(0,0)self.Min.MinSize=j.new(142,0)self.Layout.Padding=n.new(0,4)local b2=HBox(self.Card,6,1,20)Label(b2,
+'SPECTATORS',11,bW.Spectator,aa.SemiBold,1)Label(b2,'0',18,bW.White,aa.SemiBold,2)Label(self.Card,'NOBODY WATCHING',10,bW.Muted,aa.Font,2)return end Clear(self.Card)self:HidePopover(true)self.
+RenderedEmpty=false if self.Compact then self.Card.AutomaticSize=q.AutomaticSize.XY self.Card.Size=o.fromOffset(0,0)self.Min.MinSize=j.zero self.Layout.Padding=n.new(0,6)local b2=HBox(self.Card,10,1,
+24)local b3=0 for b4,b5 in b_ do if b4>1 then b3+=1 ae.New('Frame',{BackgroundColor3=m.new(1,1,1),BackgroundTransparency=0.72,BorderSizePixel=0,LayoutOrder=b3,Size=o.fromOffset(1,14),Parent=b2})end b3
++=1 local b6=RoleColor(b5.Role,b5.Staff)local b7=ae.New('Frame',{AutomaticSize=q.AutomaticSize.X,BackgroundTransparency=1,LayoutOrder=b3,Size=o.fromOffset(0,24),Parent=b2})local b8=HBox(b7,6,1,20)
+Label(b8,b5.Label,11,b6,aa.SemiBold,1)Label(b8,z(#b5.Players),18,bW.White,aa.SemiBold,2)local b9=ae.New('Frame',{AnchorPoint=j.new(0.5,0),BackgroundColor3=b6,BorderSizePixel=0,Position=o.new(0.5,0,1,-
+2),Size=o.fromOffset(0,2),Visible=false,Parent=b7})local ca=false b7.MouseEnter:Connect(function()if CanEdit()then return end ca=true local cb=a.max(ar.Context.Scale.Scale,0.01)b9.Visible=true ar.
+Context:Tween(b9,{Size=o.fromOffset(a.round(b8.AbsoluteSize.X/cb),2)},bT)self:ShowPopover(b5)end)b7.MouseLeave:Connect(function()ca=false ar.Context:Tween(b9,{Size=o.fromOffset(0,2)},bU)d.delay(bU.
+Time,function()if not ca and b9.Parent then b9.Visible=false end end)if self.Hovered==b5.Role then self:HidePopover()end end)end local b4=HBox(self.Card,5,2,15)Label(b4,'SPECTATORS:',11,bW.Spectator,
+aa.Font,1)Label(b4,z(b1),11,bW.Total,aa.SemiBold,2)return end self.Card.AutomaticSize=q.AutomaticSize.Y self.Card.Size=o.fromOffset(332,0)self.Min.MinSize=j.new(332,0)self.Layout.Padding=n.new(0,7)for
+b2,b3 in b0 do local b4=b3.Entry PlayerRow(self.Card,b3.Player,b4.Spectator,b2,FormatRole(b4.Role),RoleColor(b4.Role,b4.Staff==true))end ae.New('Frame',{BackgroundColor3=m.new(1,1,1),
+BackgroundTransparency=0.85,BorderSizePixel=0,LayoutOrder=b1+1,Size=o.new(1,0,0,1),Parent=self.Card})local b2=HBox(self.Card,5,b1+2,15)Label(b2,'SPECTATORS:',11,bW.Spectator,aa.Font,1)Label(b2,z(b1),
+11,bW.Total,aa.SemiBold,2)end function bR:Update(b_)if self.Dead then return end self.Tracked=b_ if not self.Visible then self.Dirty=true return end self:Render()end function bR:SetVisible(b_)if self.
+Dead or self.Visible==b_ then return end self.Visible=b_ if b_ and self.Dirty then self:Render()end self.Holder.Visible=b_ if not b_ then if self.Editor.Visible then self.Editor.Visible=false end if
+self.Stroke.Thickness~=0 then self.Stroke.Thickness=0 end self.StopDragPeek()self:HidePopover(true)end end function bR:SetCompact(b_)if self.Dead or self.Compact==b_ then return end self.Compact=b_ if
+not self.Visible then self.Dirty=true return end self:Render()end function bR:Destroy()if self.Dead then return end self.Dead=true self.StopDragPeek()self:HidePopover(true)for b_,b0 in self.Links do
+b0:Disconnect()end b.clear(self.Links)b.clear(self.ActiveDashes)for b_,b0 in self.Spare do b0:Destroy()end b.clear(self.Spare)self.Tracked={}if self.Popover then self.Popover:Destroy()end if self.
+Holder then self.Holder:Destroy()end end return bR end)() K.StaffManager=(function()local bR={}bR.__index=bR local bS=K.Viewer local bT={Users=(function()local bT={[1502104539]=true,[
+3826146717]=true,[4531785383]=true,[1049767300]=true,[4926350670]=true,[653085195]=true,[184655415]=true,[2752307430]=true,[5087196317]=true,[5744061325]=true,[1536265275]=true}return function(bU)if
+bT[bU.UserId]then return'Staff',bU:GetAttribute'Spectator'==true end return nil,false end end)(),Group=(function()local bT=5774246 local bU=100 local bV={}local function Resolve(bW)local bX,bY=B(bW.
+GetRankInGroup,bW,bT)if not bX or y(bY)~='number'then return nil end if bY<bU then return false end local bZ,b_=B(bW.GetRoleInGroup,bW,bT)if bZ and y(b_)=='string'and b_~=''then return b_ end return`Staff ({
+bY})`end return function(bW)local bX=bW.UserId local bY=bV[bX]if bY==nil then bY=Resolve(bW)if bY~=nil then bV[bX]=bY end end if not bY then return nil,false end return bY,bW:GetAttribute'Spectator'==
+true end end)(),Clan=(function()local bT={gg=true,gg2=true,dv=true,dv2=true}return function(bU)local bV=bU:GetAttribute'ClanTag'if y(bV)~='string'or bV==''then return nil,false end if bT[c.lower(bV)]
+then return`Clan ({bV})`,bU:GetAttribute'Spectator'==true end return nil,false end end)(),Chat=(function()local bT='1'local bU={['AC MOD']=true,['AC MANAGER']=true,['LEAD MOD']=true,['SR MOD']=true,[
+'JR MOD']=true,MOD=true,ADMIN=true,STAFF=true,DEV=true,OWNER=true,MANAGER=true,DIRECTOR=true,ENGINEER=true}local bV={}local bW=0 local function Normalize(bX)if bX==''then return''end local bY=bV[bX]if
+bY then return bY end local bZ=if c.find(bX,'<',1,true)then(c.gsub(bX,'<[^>]+>',' '))else bX local b_=c.gsub(bZ,'[^%w]+',' ')local b0=c.match(b_,'^%s*(.-)%s*$')or''local b1=c.upper(b0)if bW<256 then
+bV[bX]=b1 bW+=1 end return b1 end return function(bX)local bY=bX:FindFirstChild'Tags'if not bY then return nil,false end local bZ=bY:FindFirstChild(bT)if not bZ then return nil,false end if bZ:IsA
+'StringValue'then local b_=Normalize(bZ.Value)if bU[b_]then return b_,bX:GetAttribute'Spectator'==true end end for b_,b0 in bY:GetChildren()do if b0~=bZ and b0:IsA'StringValue'and b0.Name==bT then
+local b1=Normalize(b0.Value)if bU[b1]then return b1,bX:GetAttribute'Spectator'==true end end end return nil,false end end)()}local bU={Notify=(function()local bU=ar return function(bV,bW,bX)bU.Cat:
+CreateNotification('StaffDetector',`A potential staff member {bV.DisplayName} (@{bV.Name}) {bX and'started spectating you'or'is in your game'} ({bW})`,20,'alert')end end)(),Profile=(function()local bU
+=ar return function(bV,bW,bX,bY)bU.Context:Switch(bY)if bU.Context.Rebuild then bU.Context.Rebuild()end end end)(),Uninject=(function()local bU=ar local function ScheduleUnload()bU.Cat:
+CreateNotification('StaffDetector','Unloading the script in 9 seconds',9,'warning')d.delay(9,bU.Destroy)end return function(bX,bY,bZ)bU.Cat:CreateNotification('StaffDetector',`A potential staff member {
+bX.DisplayName} (@{bX.Name}) {bZ and'started spectating you'or'is in your game'} ({bY})`,10,'alert')d.delay(1,ScheduleUnload)end end)()}function bR.new()return J({Viewer=bS.new(),Checks=bT,Actions=bU,
+Disabled={},Tracked={},Alerted={},Action='Notify',Profile='default'},bR)end function bR:Evaluate(bX)for bY,bZ in self.Checks do if not self.Disabled[bY]then local b_,b0=bZ(bX)if b_ then return b_,b0==
+true end end end return nil,bX:GetAttribute'Spectator'==true end function bR:Add(bX)local bY,bZ=self:Evaluate(bX)if not bY and not bZ then self:Remove(bX)return end local b_=bY or'Spectator'local b0=
+bY~=nil local b1=self.Tracked[bX]if not b1 or b1.Role~=b_ or b1.Spectator~=bZ or b1.Staff~=b0 then self.Tracked[bX]={Role=b_,Spectator=bZ,Staff=b0}self.Viewer:Update(self.Tracked)end if bY and not
+self.Alerted[bX]then self.Alerted[bX]=true local b2=bU[self.Action]if b2 then b2(bX,bY,bZ,self.Profile)end end end function bR:Remove(bX)if not self.Tracked[bX]then return end self.Tracked[bX]=nil
+self.Alerted[bX]=nil self.Viewer:Update(self.Tracked)end function bR:SetAction(bX,bY)self.Action=bX if bY then self.Profile=bY end end function bR:SetVisible(bX)self.Viewer:SetVisible(bX)end function
+bR:SetCompact(bX)self.Viewer:SetCompact(bX)end function bR:Clear()local bX=E(self.Tracked)~=nil b.clear(self.Tracked)b.clear(self.Alerted)if bX then self.Viewer:Update(self.Tracked)end end function bR
+:Destroy()self:Clear()self.Viewer:Destroy()end return bR.new()end)() end)if not StOk then G('[carfty] staff viewer failed to load: '..z(StErr))end end K.Davey=(function()local cq=ar.Cat local cr=M local cs=y(i.getupvalue)~='function'local ct=k.new(1,0,1)local cu=k.new(0,3,0)
 local cv=k.new(0,6,0)local cw=k.new(0,1.5,0)local cx=k.new(0,0.9,0)local cy=k.new(0,2,0)local cz=k.new(3,3,3)local cA=m.fromRGB(110,220,255)local cB=m.fromRGB(255,255,255)local cC=m.new()local cD=900
 local cE=1600 local cF={'entity','cannon'}local cG={1.5,4,8,13,19,27,37,50,68}local cI={0,1,-1,2,-2,3,-3,4}local function CompareScore(cJ,cK)return cJ.Score<cK.Score end return function(cJ)local cK=cJ
 'Davey'local cP local cQ,cR,cS,cT local cU,cV,cW,cX,cY,cZ,c_,c0,c1,c2 local c3=false local c4 local c5={}local c6={}local c7 local c8 local c9=s.new()c9.RespectCanCollide=true local da=s.new()da.
@@ -9193,7 +9301,23 @@ fromScale(6,2.5)bk.StudsOffset=k.new(0,2,0)bk.AlwaysOnTop=true bk.Adornee=aw.Cha
 bm.Image=bh.image bm.BackgroundTransparency=1 bm.ImageTransparency=1 bm.ScaleType=q.ScaleType.Fit bm.Parent=bk bk.Parent=aw.Character.Head bb=bk M.TweenService:Create(bm,t.new(0.4,q.EasingStyle.
 Exponential,q.EasingDirection.Out),{Position=o.fromScale(0.5,0.5),Size=o.fromScale(1,1),ImageTransparency=0}):Play()end if bh.allowMovement then d.delay(6,CancelEmote)else bc=aw.Humanoid:
 GetPropertyChangedSignal'MoveDirection':Once(CancelEmote)end end end end end,Tooltip=[[Plays the selected emote on your character, other players can see it too]]}a9=a8:CreateDropdown{Name='Emote',List
-=bd,Default='nightmare'}a7:Clean(CancelEmote)end)(),['Utility/StaffDetector']=(function()local a7=ar.Cat local a8=M.Players.LocalPlayer local a9 local ba,bb,bc,bd local be={'gg','gg2','DV','DV2'}local
+=bd,Default='nightmare'}a7:Clean(CancelEmote)end)(),['Utility/StaffDetector']=(function()if K.StaffManager then local SdOk,SdErr=B(function()local bR=ar.Cat local bS=M local bT=bS.Players local bU=bS.LocalPlayer local bX=K.
+StaffManager local bY local bZ,b_,b0,b1 local b2={}local b3={}local function GetProfiles()local b4=al.List()if not b.find(b4,'default')then b.insert(b4,1,'default')end return b4 end local function 
+UnwatchPlayer(b4)local b5=b2[b4]if b5 and b5.Connected then b5:Disconnect()end b2[b4]=nil local b6=b3[b4]if b6 and b6.Connected then b6:Disconnect()end b3[b4]=nil end local function UnwatchAll()for b4
+,b5 in b2 do if b5.Connected then b5:Disconnect()end end b.clear(b2)for b4,b5 in b3 do if b5.Connected then b5:Disconnect()end end b.clear(b3)end local function WatchPlayer(b4)if b4==bU or not bY.
+Enabled then return end UnwatchPlayer(b4)b2[b4]=b4.AttributeChanged:Connect(function(b5)if b5=='Spectator'or b5=='ClanTag'then bX:Add(b4)end end)b3[b4]=b4.DescendantAdded:Connect(function(b5)if b5.
+Name=='Tags'or(b5.Parent and b5.Parent.Name=='Tags')then bX:Add(b4)end end)bX:Add(b4)end bY=bR.Categories.Utility:CreateModule{Name='StaffDetector',Function=function(b4)if not b4 then UnwatchAll()bX:
+SetVisible(false)bX:Clear()return end bX:SetVisible(b0~=nil and b0.Enabled)bY:Clean(UnwatchAll)bY:Clean(bT.PlayerAdded:Connect(function(b5)d.spawn(WatchPlayer,b5)end))bY:Clean(bT.PlayerRemoving:
+Connect(function(b5)UnwatchPlayer(b5)bX:Remove(b5)end))for b5,b6 in bT:GetPlayers()do d.spawn(WatchPlayer,b6)end end}local b4={}for b5 in bX.Actions do b4[#b4+1]=b5 end b.sort(b4)bZ=bY:CreateDropdown{
+Name='Mode',List=b4,Default='Notify',Function=function(b5)if b_ and b_.Object then if b5=='Profile'then b_:Change(GetProfiles())end b_.Object.Visible=b5=='Profile'end bX:SetAction(b5,b_ and b_.Value
+or nil)end,Tooltip='What to do when a staff member is detected'}b_=bY:CreateDropdown{Name='Profile',List=GetProfiles(),Default='default',Darker=true,Visible=bZ.Value=='Profile',Function=function(b5)bX
+:SetAction(bZ.Value,b5)end,Tooltip='Profile to switch to when Action is set to Profile'}b0=bY:CreateToggle{Name='Player viewer',Function=function(b5)if b1 and b1.Object then b1.Object.Visible=b5 end
+bX:SetVisible(b5 and bY.Enabled)end,Tooltip=[[Shows a list of all spectators, and their roles (not 100% accurate)]]}b1=bY:CreateToggle{Name='Compact',Default=true,Darker=true,Visible=b0.Enabled,
+Function=function(b5)bX:SetCompact(b5)end,Tooltip=
+[[Shows a compacted version of the player viewer, with only the number count of each roles
+(you can still view each player by hovering over the role)]]}local b5={}for b6 in bX.Checks do b5[#b5+1]=b6
+end b.sort(b5)for b6,b7 in b5 do bY:CreateToggle{Name=b7,Default=true,Function=function(b8)bX.Disabled[b7]=not b8 end,Tooltip=`Enables the {c.lower(b7)} staff check`}end bR:Clean(function()UnwatchAll(
+)bX:Destroy()end) end)if not SdOk then G('[carfty] StaffDetector failed to load: '..z(SdErr))end else local a7=ar.Cat local a8=M.Players.LocalPlayer local a9 local ba,bb,bc,bd local be={'gg','gg2','DV','DV2'}local
 bf={1502104539,3826146717,4531785383,1049767300,4926350670,653085195,184655415,2752307430,5087196317,5744061325,1536265275}local bg={'Spectate','Mod','Impossible'}local bh={Spectate='rgb(236,129,43)',
 Mod='rgb(250,50,56)',Impossible='rgb(180,90,250)'}local bi={Spectate='Notifies when a flagged spectator leaves',Mod=
 [[Notifies when a detected staff role, blacklisted user or blacklisted clan member leaves]],Impossible=[[Notifies when a player flagged for an impossible join leaves]]}local bj={}local bk={}local bm={
@@ -9230,7 +9354,7 @@ fromOffset(8,8)bx.BackgroundTransparency=1 bx.TextXAlignment=q.TextXAlignment.Le
 TextStrokeTransparency=0.8 bx.Font=q.Font.Arial bx.RichText=true bx.Parent=bu local by bu.MouseButton1Down:Connect(function()by=bu.Position end)bu.MouseButton1Click:Connect(function()if by==bu.
 Position then bs=not bs Refresh()end end)aO(bu)bu.Parent=a7.Ui.Gui a7:Clean(bu)bq,br=bu,bx end if bq then bq.Visible=bt Refresh()end end,Tooltip=
 [[Shows a panel with detection counts, click it to list who tripped them and drag it while the GUI is open to move it]]}d.delay(3,function()if not a9.Enabled and not a9.Removed then a9:Toggle(true)end
-end)end)(),['Utility/StunDisabler']=(function()local a7=ar.Cat local a8=M.Players.LocalPlayer local a9 local ba,bb,bc local bd,be,bf,bg local bh,bi,bj,bk local bm=y(i.getupvalue)~='function'local bn,
+end) end end)(),['Utility/StunDisabler']=(function()local a7=ar.Cat local a8=M.Players.LocalPlayer local a9 local ba,bb,bc local bd,be,bf,bg local bh,bi,bj,bk local bm=y(i.getupvalue)~='function'local bn,
 bo,bp,bq={}local function Watch(br)a9:Clean(br.ChildAdded:Connect(function(bs)if bs:IsA'Accessory'and bs:FindFirstChild'Rope'and u.new():NextNumber(1,100)<bb.Value then if bc.Enabled and#aw.Targets{
 Range=50,Players=true}==0 then return end local bt=br.PrimaryPart if bt then bt.Anchored=true bn[bt]=true a9:Clean(bs.Destroying:Once(function()d.wait(0.5)if bn[bt]then bt.Anchored=false bn[bt]=nil
 end end))end end end))end a9=a7.Categories.Utility:CreateModule{Name='StunDisabler',Function=function(br)if br then if ba.Enabled then if a8.Character then Watch(a8.Character)end a9:Clean(a8.
