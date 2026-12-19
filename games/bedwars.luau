@@ -9249,57 +9249,81 @@ UserInputType.MouseButton1)then bj:Fire()end end)end b.insert(aU.Storage.BreakCa
 ,bm)end end)else bd,be,bh=nil,nil,nil end end,Tooltip='Automatically selects the correct tool'}ba=a9:CreateDropdown{Name='Mode',List={'Look','Break'},Default='Break',Function=function(bi)for bj,bk in{
 bb,bc}do if bk and bk.Object then bk.Object.Visible=bi=='Look'end end end,Tooltip=[[Look swaps while you are still aiming at the block, Break swaps on the first hit like it used to]]}bb=a9:
 CreateTwoSlider{Name='Delay',Min=0,Max=1,DefaultMin=0.06,DefaultMax=0.16,Decimal=100,Suffix='seconds',Darker=true,Tooltip=[[How long you have to be looking at the block before it swaps]]}bc=a9:
-CreateToggle{Name='Switch back',Darker=true,Tooltip='Puts the item you were holding back once you look away'}end)(),['World/BedAssist']=(function()local a7=ar.Cat local a8=M.Players.LocalPlayer local
-a9=mousemoverel local ba local bb,bc,bd,be,bf local bg,bh,bi local bj=y(i.getupvalue)~='function'local bk,bm,bn,bo local bp,bq=0,0 local br,bs local bt=u.new()local bu={k.xAxis,-k.xAxis,k.yAxis,-k.
-yAxis,k.zAxis,-k.zAxis}local bv={k.zero,k.xAxis*1.35,-k.xAxis*1.35,k.yAxis*1.35,-k.yAxis*1.35,k.zAxis*1.35,-k.zAxis*1.35}local bw=s.new()bw.FilterType=q.RaycastFilterType.Exclude local function GetAim
-(bx,by,bz)local bA=w.CurrentCamera.CFrame.Position local bB=bx.Name=='bed'local bC=bB and aU.Controllers.BlockController:getStore()or nil local bD=bb.Value~='Silent'and a.cos(a.rad(bf.Value))or-2 for
-bG,bH in bv do if bB and(bH==k.zero or bC:getBlockAt(aU.Controllers.BlockController:getBlockPosition(by+bH.Unit*3)))then continue end local bI=by+bH-bA if bI.Magnitude<=0.001 or bI.Unit:Dot(bz)<bD
-then continue end local bJ=aU.Controllers.GameQueryUtil:raycast(bA,bI.Unit*(bI.Magnitude+3),bw)if not bJ or not(bJ.Instance==bx or bJ.Instance:IsDescendantOf(bx))then continue end if not bB then
-return bJ.Position end local bK,bL=by,a.huge for bM,bN in aU.Controllers.BlockController:getHandlerRegistry():getHandler'bed':getContainedPositions(bx)do local bO=(bN*3-(bJ.Position-bJ.Normal*0.1)).
-Magnitude if bO<bL then bK,bL=bN*3,bO end end if bK==by then return bJ.Position end end return nil end local function GetBest(bx,by)local bz=aU.Controllers.BlockController:getStore()local bA=`Team{a8:
-GetAttribute'Team'or-1}NoBreak`local bB=aU.Controllers.BlockController:getHandlerRegistry():getHandler(bx.Name)local bC=bB and bB:getContainedPositions(bx)or{aU.Controllers.BlockController:
-getBlockPosition(bx.Position)}local bD,bG,bH,bI={},{},{},{}local bJ=aw.RootPart.Position local bK=a.min(be.Value,aU.Controllers.BlockBreakController.blockBreaker:getRange())local bL,bM,bN,bO=a.huge,a.
-huge,a.huge,a.huge local bP,bQ for bR,bS in bC do if bz:getBlockAt(bS)==bx then bG[bS],bH[bS]=0,0 b.insert(bD,{Position=bS,Cost=0,Depth=0})end end for bR=1,512 do local bS,bT for bU,bV in bD do if not
-bT or bV.Cost<bT.Cost or bV.Cost==bT.Cost and bV.Depth<bT.Depth then bS,bT=bU,bV end end if not bT or bT.Cost>bL then break end b.remove(bD,bS)if bI[bT.Position]then continue end bI[bT.Position]=true
-local bU=bz:getBlockAt(bT.Position)local bV=bT.Position*3 local bW=(bJ-bV).Magnitude local bX=a.huge for bY,bZ in bC do bX=a.min(bX,(bT.Position-bZ).Magnitude)end if bU and bW<=bK and(bT.Cost<bL or bT
-.Depth<bM or bT.Depth==bM and(bX<bN or bX==bN and((bU==bk and bP~=bk)or(bU==bk)==(bP==bk)and bW<bO)))and GetAim(bU,bV,by)then bP,bQ=bU,bV bL,bM,bN,bO=bT.Cost,bT.Depth,bX,bW end for bY,bZ in bu do
-local b_=bT.Position+bZ local b0=not bI[b_]and(b_*3-bx.Position).Magnitude<=18 and bz:getBlockAt(b_)or nil local b1=b0 and aU.Instances.Items[b0.Name]if not b0 or not b1 or not b1.block or b0:
-GetAttribute'NoBreak'or b0:GetAttribute(bA)or not aU.Controllers.BlockController:isBlockBreakable({blockPosition=b_},a8)then continue end local b2=aU.Controllers.BlockController:calculateBlockDamage(
-a8,{blockPosition=b_})if b2<=0 then continue end local b3=bT.Cost+a.max(a.ceil(a6.Health(b0,b_)/b2),1)if b3<(bG[b_]or a.huge)or b3==bG[b_]and bT.Depth+1<bH[b_]then bG[b_],bH[b_]=b3,bT.Depth+1 b.
-insert(bD,{Position=b_,Cost=b3,Depth=bT.Depth+1})end end end return bP,bQ,bL,bM,bO end ba=a7.Categories.World:CreateModule{Name='BedAssist',Function=function(bx)if bx then local by=ay('bed',ba)local
-bz=D(getmetatable(aU.Controllers.BlockBreakController.blockBreaker.maid),'new')()ba:Clean(function()bz:DoCleaning()end)if not bj then local bA=aU.Controllers.BlockBreakController.blockBreaker.hitBlock
-br=bA bs=function(bB,bC,bD,...)if bb.Value=='Silent'and bo then bD=r.new(w.CurrentCamera.CFrame.Position,(bo-w.CurrentCamera.CFrame.Position).Unit)end return bA(bB,bC,bD,...)end aU.Controllers.
-BlockBreakController.blockBreaker.hitBlock=bs end ba:Clean(M.RunService.PostSimulation:Connect(function(bA)if bq>0 and F()>bq then bq=0 if aw.Alive then aw.Humanoid.AutoRotate=true end end local bB=aU
-.Storage.Hand.Tool and aU.Instances.Items[aU.Storage.Hand.Tool.Name]if not aw.Alive or aU.Storage.MatchState~=1 or a8:GetAttribute'Spectator'or a8:GetAttribute'DenyBlockBreak'or M.UserInputService:
-GetFocusedTextBox()or M.GuiService.MenuIsOpen or aU.Controllers.AppController:isLayerOpen(aU.Instances.Layers.MAIN)or bi.Enabled and not(bB and bB.breakBlock)then bk,bm,bn,bo,bp=nil,nil,nil,nil,0
-return end local bC=w.CurrentCamera local bD=M.UserInputService.MouseEnabled and M.UserInputService:GetMouseLocation()or bC.ViewportSize/2 local bG=bC:ViewportPointToRay(bD.X,bD.Y)local bH=a.min(be.
-Value,aU.Controllers.BlockBreakController.blockBreaker:getRange())bw.FilterDescendantsInstances={a8.Character,bC}if F()>=bp or bk and not bk.Parent then local bI,bJ,bK local bL,bM,bN=a.huge,a.huge,a.
-huge for bO,bP in by do if not bP.Parent or bP:GetAttribute(`Team{a8:GetAttribute'Team'or-1}NoBreak`)or(bP:GetAttribute'BedShieldEndTime'or 0)>w:GetServerTimeNow()or((bP).Position-aw.RootPart.Position
-).Magnitude>be.Value+3 or not aU.Controllers.BlockController:isBlockBreakable({blockPosition=aU.Controllers.BlockController:getBlockPosition((bP).Position)},a8)then continue end local bQ,bR,bS,bT,bU=
-GetBest(bP,bG.Direction)if bQ and(bS<bL or bS==bL and(bT<bM or bT==bM and bU<bN))then bI,bJ,bK,bL,bM,bN=bQ,bP,bR,bS,bT,bU end end bk,bm,bn,bp=bI,bJ,bK,F()+0.15 end bo=nil if not bk or not bk.Parent or
-not bm or not bn or not bm.Parent or bm:GetAttribute(`Team{a8:GetAttribute'Team'or-1}NoBreak`)or(bm:GetAttribute'BedShieldEndTime'or 0)>w:GetServerTimeNow()or bk==bm and not bh.Enabled or(aw.RootPart.
-Position-bn).Magnitude>bH then return end local bI=GetAim(bk,bn,bG.Direction)if not bI then return end bo=bI local bJ=1-a.exp(-bc.Value*bA)local bK=bI+k.new(bt:NextNumber(-1,1),bt:NextNumber(-1,1),bt:
-NextNumber(-1,1))*bd.Value*0.005 local bL=(aw.Character:FindFirstChild'Head')if bb.Value=='Mouse'and a9 then local bM,bN=bC:WorldToViewportPoint(bK)if bN then a9((bM.X-bD.X)*bJ,(bM.Y-bD.Y)*bJ)end
-elseif bb.Value=='Camera'and bL and bL.LocalTransparencyModifier==1 then local bM=(bK-bG.Origin).Unit local bN=bG.Direction:Cross(bM)if bN.Magnitude>0.0001 then local bO=a.acos(a.clamp(bG.Direction:
-Dot(bM),-1,1))*bJ bC.CFrame=l.new(bC.CFrame.Position)*l.fromAxisAngle(bN.Unit,bO)*bC.CFrame.Rotation end elseif bb.Value=='Silent'then local bM=(bK-aw.RootPart.Position)*k.new(1,0,1)if bM.Magnitude>
-0.01 then aw.Humanoid.AutoRotate=false aw.RootPart.CFrame=l.lookAlong(aw.RootPart.Position,bM.Unit)bq=F()+0.15 end end if not bg.Enabled or M.UserInputService:IsMouseButtonPressed(q.UserInputType.
-MouseButton1)or F()-aU.Controllers.BlockBreakController.blockBreaker.lastHitTime<aU.Controllers.BlockBreakController.blockBreaker:getCooldown()then return end bG=bb.Value=='Silent'and r.new(bC.CFrame.
-Position,(bI-bC.CFrame.Position).Unit)or bC:ViewportPointToRay(bD.X,bD.Y)local bM=aU.Controllers.BlockBreakController.blockBreaker.clientManager:getBlockSelector():getMouseInfo(1,{ray=bG,range=bH})if
-bM and bM.target and bM.target.blockInstance==bk then bz:DoCleaning()aU.Controllers.BlockBreakController.blockBreaker:hitBlock(bz,bG)end end))else if br and aU.Controllers.BlockBreakController.
-blockBreaker.hitBlock==bs then aU.Controllers.BlockBreakController.blockBreaker.hitBlock=br end if bq>0 and aw.Alive then aw.Humanoid.AutoRotate=true end br,bs=nil,nil bk,bm,bn,bo,bp,bq=nil,nil,nil,
-nil,0,0 end end,Tooltip=[[Aims at the weakest block you can see on the way into an enemy bed, with normal reach and mining speed]]}local bx={'Camera','Silent'}if M.UserInputService.MouseEnabled and a9
-then b.insert(bx,1,'Mouse')end bb=ba:CreateDropdown{Name='Mode',List=bx,Default=bx[1],Function=function(by)for bz,bA in{bc,bd,bf}do if bA and bA.Object then bA.Object.Visible=by~='Silent'end end end,
-Tooltip=
+CreateToggle{Name='Switch back',Darker=true,Tooltip='Puts the item you were holding back once you look away'}end)(),['World/BedAssist']=(function()local BedAim=(function()local S={-1.05,-0.5,0}local T=b.create(35)for U=-1,1 do local V=U*0.85 for W,X in S do for Y=-1,1 do T[#T+1]=k.new(V,X,Y*0.85)end end end for U=-1,1 do local V=U*1.25 for W=-1,1 do if U~=0 or W~=0 then T[#T+1]=k.new(V,-0.5,W*1.25)end end end return T end)() local cq=ar.Cat local cr=M local cs=cr.Players.LocalPlayer local ct=mousemoverel local cu local cv,cw,cx,cy,cz,cA,cB local cC,cD,cE,cF local cG=y(i.getupvalue)~='function'local cI,
+cJ,cK,cP,cQ local cR local cS local cT={}local cU={}local cV=0 local cW local cX,cY,cZ=0,0,0 local c_,c0 local c1,c2 local c3 local c4=u.new()local c5=k.new(0,1.5,0)local c6=k.new(1,0,1)local c7=m.
+new(1,0.2,0.2)local c8=m.new(0.2,0.2,1)local c9=m.new(0.2,1,0.2)local da={k.xAxis,-k.xAxis,k.yAxis,-k.yAxis,k.zAxis,-k.zAxis}local db={k.zero,k.xAxis*1.35,-k.xAxis*1.35,k.yAxis*1.35,-k.yAxis*1.35,k.
+zAxis*1.35,-k.zAxis*1.35}local dc={k.zero,k.new(0,-0.25,0),k.new(0,0.35,0)}for dd,de in BedAim do dc[#dc+1]=de end local dd=s.new()dd.FilterType=q.RaycastFilterType.Exclude local
+de=b.create(2)local df=b.create(4)local dg=b.create(1)local dh={}local di={}local dl={}local dm={}local dn={}local dp,dq,dr=-1,-1,-1 local ds=m.new(1,1,1)local function HeapLess(dt,du)return dt.Cost<
+du.Cost or(dt.Cost==du.Cost and dt.Depth<du.Depth)end local function HeapPush(dt,du)local dv=#dt+1 dt[dv]=du while dv>1 do local dw=dv//2 if not HeapLess(du,dt[dw])then break end dt[dv]=dt[dw]dv=dw
+end dt[dv]=du end local function HeapPop(dt)local du=#dt if du==0 then return nil end local dv=dt[1]local dw=dt[du]dt[du]=nil du-=1 if du==0 then return dv end local dx=1 while true do local dy=dx*2
+if dy>du then break end local dz=dy local dA=dy+1 if dA<=du and HeapLess(dt[dA],dt[dy])then dz=dA end if not HeapLess(dt[dz],dw)then break end dt[dx]=dt[dz]dx=dz end dt[dx]=dw return dv end local 
+function UpdateArrow(dt)if not cW then return end local du=cv.Value=='Silent'and cA.Enabled and dt~=nil if du then local dv,dw,dx=cB.Hue,cB.Sat,cB.Value if dv~=dp or dw~=dq or dx~=dr then dp,dq,dr=dv,
+dw,dx ds=m.fromHSV(dv,dw,dx)end cW:Update(dt,ds,1-cB.Opacity,true)elseif cW.Point~=nil or cW.Shown==true then cW:Update(nil,cW.Color,cW.Transparency,cA.Enabled)end end local function FillAimOrigins(dt
+,du)b.clear(df)local dv=0 local dw=aw.Character local dx=(dw and dw.PrimaryPart)or aw.RootPart local dy=dw and(dw:FindFirstChild'Head')local dz=w.CurrentCamera if dx then local dA=dx.Position dv+=1 df
+[dv]=dA if dy then dv+=1 df[dv]=dy.Position end dv+=1 df[dv]=dA-c5 elseif dy then dv+=1 df[dv]=dy.Position end if dz then local dA=dz.CFrame.Position local dB=true if dt and du then local dC=du-dA dB=
+dC:Dot(dC)<=dt end if dB then dv+=1 df[dv]=dA end end return dv end local function GetAim(dt,du,dv,dw)local dx=dw and(dw*dw)or nil local dy=FillAimOrigins(dx,du)if dy==0 then return nil,nil end local
+dz=aU.Controllers.GameQueryUtil local dA=cv.Value~='Silent'and a.cos(a.rad(cz.Value))or-2 local dB=dt.Name=='bed'and dc or db for dC=1,dy do local dD=df[dC]for dE,dF in dB do local dG=du+dF-dD local
+dH=dG:Dot(dG)if dH<=1e-6 then continue end if dx and dH>dx then continue end local dI=a.sqrt(dH)if dG:Dot(dv)<dA*dI then continue end local dJ=dz:raycast(dD,dG*((dI+3)/dI),dd)if not dJ or not(dJ.
+Instance==dt or dJ.Instance:IsDescendantOf(dt))then continue end return dJ.Position,dD end end return nil,nil end local function ClearPath()if cV==0 then cS=nil return end for dt=1,cV do local du=cU[
+dt]if du and du.Visible then du.Visible=false end end cV=0 cS=nil end local function DestroyPath()for dt,du in cT do du:Destroy()end b.clear(cT)b.clear(cU)cV=0 cS=nil end local function ShowPath(dt)if
+not cF or not cF.Enabled or not dt or#dt==0 then ClearPath()return end local du=w.CurrentCamera if not du then ClearPath()return end if dt==cS and cV==#dt then local dv=cT[1]if dv and dv.Parent==du
+then return end end local dv=#dt for dw=1,dv do local dx=cT[dw]local dy=cU[dw]if not dx or not dx.Parent or not dy then local dz=p.new'Part'dz.Size=k.one dz.Anchored=true dz.CanQuery=false dz.
+CanCollide=false dz.CanTouch=false dz.CastShadow=false dz.Transparency=1 aU.Controllers.GameQueryUtil:setQueryIgnored(dz,true)local dA=p.new'BoxHandleAdornment'dA.Size=k.one dA.AlwaysOnTop=true dA.
+ZIndex=1 dA.Transparency=0.5 dA.Adornee=dz dA.Parent=dz dz.Parent=du cT[dw]=dz cU[dw]=dA dx,dy=dz,dA elseif dx.Parent~=du then dx.Parent=du end local dz=dx local dA=dt[dw]if dz.Position~=dA then dz.
+Position=dA end local dB=dy local dC=if dw==dv then c7 elseif dw==1 then c8 else c9 if dB.Color3~=dC then dB.Color3=dC end if not dB.Visible then dB.Visible=true end end for dw=dv+1,cV do local dx=cU[
+dw]if dx and dx.Visible then dx.Visible=false end end cV=dv cS=dt end local function GetBest(dt,du,dv,dw)local dx=aU.Controllers.BlockController local dy=dx:getStore()local dz=aU.Instances.Items local
+dA=dx:getHandlerRegistry():getHandler(dt.Name)local dB=dt.Position local dC if dA then dC=dA:getContainedPositions(dt)else dg[1]=dx:getBlockPosition(dB)dC=dg end b.clear(dh)b.clear(di)b.clear(dl)b.
+clear(dm)b.clear(dn)local dD=aw.RootPart.Position local dE=dv*dv local dF=aU.Storage.Hand.Tool local dG=dF and dz[dF.Name]local dH=dG and dG.breakBlock or nil local dI,dJ,dK,dL=a.huge,a.huge,a.huge,a.
+huge local dM,dN,dO for dP,dQ in dC do if dy:getBlockAt(dQ)==dt then di[dQ],dl[dQ]=0,0 HeapPush(dh,{Position=dQ,Cost=0,Depth=0})end end for dP=1,512 do local dQ=HeapPop(dh)if not dQ or dQ.Cost>dI then
+break end local dR=dQ.Position if dn[dR]then continue end dn[dR]=true local dS=dy:getBlockAt(dR)local dT=dR*3 local dU=dD-dT local dV=dU:Dot(dU)local dW=a.huge for dX,dY in dC do local dZ=dR-dY local
+d_=dZ:Dot(dZ)if d_<dW then dW=d_ end end if dS and dV<=dE and(dQ.Cost<dI or dQ.Cost==dI and(dQ.Depth<dJ or dQ.Depth==dJ and(dW<dK or dW==dK and((dS==cI and dM~=cI)or(dS==cI)==(dM==cI)and dV<dL))))and
+GetAim(dS,dT,du,dv)then dM,dN,dO=dS,dT,dR dI,dJ,dK,dL=dQ.Cost,dQ.Depth,dW,dV end local dX=dQ.Depth+1 for dY,dZ in da do local d_=dR+dZ if dn[d_]then continue end local d0=d_*3-dB if d0:Dot(d0)>324
+then continue end local d1=dy:getBlockAt(d_)if not d1 or d1==dt or d1.Name=='bed'then continue end local d2=dz[d1.Name]if not d2 or not d2.block or d1:GetAttribute'NoBreak'or d1:GetAttribute(dw)or not
+dx:isBlockBreakable({blockPosition=d_},cs)then continue end local d3=d2.block.breakType local d4=(d3 and dH and dH[d3])or 2 if d4<=0 then continue end local d5=dQ.Cost+a.max(a.ceil(a6.Health(d1,d_)/d4
+),1)local d6=di[d_]if not d6 or d5<d6 or(d5==d6 and dX<dl[d_])then di[d_],dl[d_],dm[d_]=d5,dX,dR HeapPush(dh,{Position=d_,Cost=d5,Depth=dX})end end end local dP if dO then local dQ={}local dR=dO while
+dR do dQ[#dQ+1]=dR*3 dR=dm[dR]end dP=dQ end return dM,dN,dP,dI,dJ,dL end cu=cq.Categories.World:CreateModule{Name='BedAssist',Function=function(dt)if not dt then local du=aU.Controllers.
+BlockBreakController local dv=du and du.blockBreaker if c_ and dv and dv.hitBlock==c0 then dv.hitBlock=c_ end if c1 and c3 and c3.getMouseInfo==c2 then c3.getMouseInfo=c1 end if cY>0 and aw.Alive then
+aw.Humanoid.AutoRotate=true end c_,c0,c1,c2,c3=nil,nil,nil,nil,nil cI,cJ,cK,cR,cP,cQ,cX,cY,cZ=nil,nil,nil,nil,nil,nil,0,0,0 DestroyPath()if cW then cW:Destroy()cW=nil end return end local du=aU.
+Controllers.BlockBreakController local dv=du and du.blockBreaker local dw=dv and y(dv.maid)=='table'and getmetatable(dv.maid)local dx=y(dw)=='table'and D(dw,'new')if y(dx)~='function'then cq:
+CreateNotification('BedAssist','Your executor cannot run this module',8,'warning')d.defer(function()if cu.Enabled then cu:Toggle(false)end end)return end local dy=ay('bed',cu)local dz=dx()cW=aL.new()
+cu:Clean(function()dz:DoCleaning()if cW then cW:Destroy()cW=nil end end)if not cG then local dA=dv.hitBlock c_=dA c0=function(dB,dC,dD,...)local dE=cQ or(aw.RootPart and aw.RootPart.Position)if cv.
+Value=='Silent'and cP and dE then local dF=cP-dE if dF:Dot(dF)>1e-6 then dD=r.new(dE,dF.Unit)end end return dA(dB,dC,dD,...)end dv.hitBlock=c0 local dB=dv.clientManager and dv.clientManager:
+getBlockSelector()if dB and y(dB.getMouseInfo)=='function'then local dC=dB.getMouseInfo c3,c1=dB,dC c2=function(dD,dE,dF,...)local dG=cQ or(aw.RootPart and aw.RootPart.Position)if cv.Value=='Silent'
+and dE==1 and cP and dG then local dH=cP-dG if dH:Dot(dH)>1e-6 then local dI=y(dF)=='table'and b.clone(dF)or{}dI.ray=r.new(dG,dH.Unit)dF=dI end end return dC(dD,dE,dF,...)end dB.getMouseInfo=c2 end
+end local dA=aU.Controllers.BlockController local dB=cr.UserInputService cu:Clean(cr.RunService.PostSimulation:Connect(function(dC)local dD=F()if cY>0 and dD>cY then cY=0 if aw.Alive then aw.Humanoid.
+AutoRotate=true end end local dE=aU.Storage.Hand.Tool local dF=dE and aU.Instances.Items[dE.Name]if not aw.Alive or aU.Storage.MatchState~=1 or cs:GetAttribute'Spectator'or cs:GetAttribute
+'DenyBlockBreak'or dB:GetFocusedTextBox()or cr.GuiService.MenuIsOpen or aU.Controllers.AppController:isLayerOpen(aU.Instances.Layers.MAIN)or(cE.Enabled and not(dF and dF.breakBlock))then cI,cJ,cK,cR,
+cP,cQ,cX=nil,nil,nil,nil,nil,nil,0 ClearPath()UpdateArrow(nil)return end local dG=w.CurrentCamera local dH=aU.Controllers.BlockBreakController and aU.Controllers.BlockBreakController.blockBreaker if
+not dG or not dH then ClearPath()UpdateArrow(nil)return end local dI,dJ if dB.MouseEnabled then local dK=dB:GetMouseLocation()dI,dJ=dK.X,dK.Y else local dK=dG.ViewportSize dI,dJ=dK.X*0.5,dK.Y*0.5 end
+local dK=dG:ViewportPointToRay(dI,dJ)local dL=cy.Value local dM=a.min(dL,dH:getRange())local dN=dM*dM local dO=`Team{cs:GetAttribute'Team'or-1}NoBreak`local dP=w:GetServerTimeNow()local dQ=aw.RootPart
+local dR=dQ.Position de[1]=aw.Character de[2]=dG dd.FilterDescendantsInstances=de if dD>=cX or(cI and not cI.Parent)then local dS,dT,dU,dV local dW,dX,dY=a.huge,a.huge,a.huge local dZ=(dL+3)*(dL+3)for
+d_,d0 in dy do if not d0.Parent or d0:GetAttribute(dO)or(d0:GetAttribute'BedShieldEndTime'or 0)>dP then continue end local d1=(d0).Position local d2=d1-dR if d2:Dot(d2)>dZ then continue end if not dA:
+isBlockBreakable({blockPosition=dA:getBlockPosition(d1)},cs)then continue end local d3,d4,d5,d6,d7,d8=GetBest(d0,dK.Direction,dM,dO)if d3 and(d6<dW or d6==dW and(d7<dX or d7==dX and d8<dY))then dS,dT,
+dU,dV,dW,dX,dY=d3,d0,d4,d5,d6,d7,d8 end end cI,cJ,cK,cR,cX=dS,dT,dU,dV,dD+0.15 end cP,cQ=nil,nil if not cI or not cI.Parent or not cJ or not cK or not cJ.Parent or cJ:GetAttribute(dO)or(cJ:
+GetAttribute'BedShieldEndTime'or 0)>dP or(cI==cJ and not cD.Enabled)then ClearPath()UpdateArrow(nil)return end local dS=dR-cK if dS:Dot(dS)>dN then ClearPath()UpdateArrow(nil)return end ShowPath(cR)
+local dT,dU=GetAim(cI,cK,dK.Direction,dM)if not dT or not dU then UpdateArrow(nil)return end cP,cQ=dT,dU UpdateArrow(dT)local dV=cv.Value local dW=1-a.exp(-cw.Value*dC)local dX=cx.Value*0.005 local dY
+=if dX>0 then dT+k.new(c4:NextNumber(-1,1),c4:NextNumber(-1,1),c4:NextNumber(-1,1))*dX else dT if dV=='Mouse'and y(ct)=='function'then local dZ,d_=dG:WorldToViewportPoint(dY)if d_ then B(ct,(dZ.X-dI)*
+dW,(dZ.Y-dJ)*dW)end elseif dV=='Camera'then local dZ=(aw.Character:FindFirstChild'Head')if dZ and dZ.LocalTransparencyModifier==1 then local d_=(dY-dK.Origin).Unit local d0=dK.Direction:Cross(d_)if d0
+:Dot(d0)>1e-8 then local d1=a.acos(a.clamp(dK.Direction:Dot(d_),-1,1))*dW local d2=dG.CFrame dG.CFrame=l.new(d2.Position)*l.fromAxisAngle(d0.Unit,d1)*d2.Rotation end end elseif dV=='Silent'then local
+dZ=(dY-dR)*c6 if dZ:Dot(dZ)>1e-4 then aw.Humanoid.AutoRotate=false dQ.CFrame=l.lookAlong(dR,dZ.Unit)cY=dD+0.15 end end local dZ=dH:getCooldown()local d_=dB:IsMouseButtonPressed(q.UserInputType.
+MouseButton1)local d0=d_ and dZ+0.08 or dZ if not cC.Enabled or dD-cZ<dZ or dD-dH.lastHitTime<d0 then return end local d1=dT-dU local d2=if dV=='Silent'and d1:Dot(d1)>1e-6 then r.new(dU,d1.Unit)else
+dK local d3=dH.clientManager:getBlockSelector():getMouseInfo(1,{ray=d2,range=dM})if d3 and d3.target and d3.target.blockInstance==cI then cZ=dD dz:DoCleaning()dH:hitBlock(dz,d2)end end))end,Tooltip=
+[[Aims at the weakest block you can see on the way into an enemy bed, with normal reach and mining speed]]}local dt={'Camera','Silent'}if cr.UserInputService.MouseEnabled and y(ct)=='function'then b.
+insert(dt,1,'Mouse')end cv=cu:CreateDropdown{Name='Mode',List=dt,Default=dt[1],Function=function(du)for dv,dw in{cw,cx,cz}do if dw and dw.Object then dw.Object.Visible=du~='Silent'end end if cA and cA
+.Object then cA.Object.Visible=du=='Silent'end if cB and cB.Object then cB.Object.Visible=du=='Silent'and cA~=nil and cA.Enabled end if du~='Silent'then UpdateArrow(nil)end end,Tooltip=
 [[Mouse - Moves your mouse onto the block
 Camera - Turns your camera, only while you are in first person
 Silent - Leaves your camera alone, turns your character and sends your mining clicks to the block]]
-}bc=ba:CreateSlider{Name='Aim speed',Min=1,Max=20,Default=7,Darker=true,Visible=bb.Value~='Silent'}bd=ba:CreateSlider{Name='Shake',Min=0,Max=100,Default=3,Tooltip=
-'Adds random jitter to simulate human aim',Darker=true,Visible=bb.Value~='Silent'}be=ba:CreateSlider{Name='Range',Min=1,Max=30,Default=18,Suffix=function(by)return by==1 and'stud'or'studs'end,Tooltip=
-"Never goes past the game's normal mining reach"}bf=ba:CreateSlider{Name='View angle',Min=5,Max=180,Default=60,Suffix='degrees',Tooltip=
-[[How far from your crosshair a block can be, 180 allows every direction]],Visible=bb.Value~='Silent'}bg=ba:CreateToggle{Name='Auto mine',Default=true,Tooltip=
-[[Mines once the aim is on the block, turn off to only get the aim]]}bh=ba:CreateToggle{Name='Mine bed',Default=true,Tooltip=
-[[Mines the bed once it is visible, turn off to stop when the defense is open]]}bi=ba:CreateToggle{Name='Limit to tools',Default=true,Tooltip='Only works while you hold something that breaks blocks'}
-end)(),['World/BedProtector']=(function()local a7=ar.Cat local a8=M.Players.LocalPlayer local BPStrong local a9 local ba,bb,bc,bd,be,bf local bg,bh,bi local bj,bk,bm local bn={}local bo local bp,bq,br=0,0,false
+}cA=cu:CreateToggle{Name='Show aim direction',Darker=true,Visible=cv.Value=='Silent',Function=function(du)if cB and cB.Object then cB.Object.Visible=du and cv.Value=='Silent'end if not du then
+UpdateArrow(nil)end end,Tooltip=[[Draws an arrow at your feet pointing where Silent mode is actually aiming you]]}cB=cu:CreateColorSlider{Name='Aim direction color',DefaultHue=0.44,DefaultSat=1,
+DefaultValue=1,DefaultOpacity=1,Darker=true,Visible=cv.Value=='Silent'and cA.Enabled}cw=cu:CreateSlider{Name='Aim speed',Min=1,Max=20,Default=7,Darker=true,Visible=cv.Value~='Silent'}cx=cu:
+CreateSlider{Name='Shake',Min=0,Max=100,Default=3,Tooltip='Adds random jitter to simulate human aim',Darker=true,Visible=cv.Value~='Silent'}cy=cu:CreateSlider{Name='Range',Min=1,Max=30,Default=18,
+Suffix=function(du)return du==1 and'stud'or'studs'end,Tooltip="Never goes past the game's normal mining reach"}cz=cu:CreateSlider{Name='View angle',Min=5,Max=180,Default=60,Suffix='degrees',Tooltip=
+[[How far from your crosshair a block can be, 180 allows every direction]],Visible=cv.Value~='Silent'}cC=cu:CreateToggle{Name='Auto mine',Default=true,Tooltip=
+[[Mines once the aim is on the block, turn off to only get the aim]]}cD=cu:CreateToggle{Name='Mine bed',Default=true,Tooltip=
+[[Mines the bed once it is visible, turn off to stop when the defense is open]]}cE=cu:CreateToggle{Name='Limit to tools',Default=true,Tooltip='Only works while you hold something that breaks blocks'}
+cF=cu:CreateToggle{Name='Path visual',Default=true,Function=function(du)if not du then ClearPath()elseif cu.Enabled and cR then ShowPath(cR)end end,Tooltip=
+[[Highlights every block on the path into the bed (blue = breaking now, green = next blocks, red = bed)]]} end)(),['World/BedProtector']=(function()local a7=ar.Cat local a8=M.Players.LocalPlayer local BPStrong local a9 local ba,bb,bc,bd,be,bf local bg,bh,bi local bj,bk,bm local bn={}local bo local bp,bq,br=0,0,false
 local function Pyramid(bs)local bt={}for bu=bs,0,-1 do for bv=bu,0,-1 do b.insert(bt,k.new(bv,bs-bu,bu+1-bv)*3)b.insert(bt,k.new(-bv,bs-bu,bu+1-bv)*3)b.insert(bt,k.new(bv,bs-bu,-(bu-bv))*3)b.insert(bt
 ,k.new(-bv,bs-bu,-(bu-bv))*3)end end return bt end local function BedNear(bs)local bt=aw.Alive and aw.RootPart.Position or k.zero local bu=a8:GetAttribute'Team'for bv,bw in M.CollectionService:
 GetTagged'bed'do local bx=bw:GetAttribute'TeamId'if bw:IsA'BasePart'and(bt-bw.Position).Magnitude<bs and bw:GetAttribute(`Team{bu or-1}NoBreak`)and(bx==nil or A(bx)==A(bu))then return bw end end
