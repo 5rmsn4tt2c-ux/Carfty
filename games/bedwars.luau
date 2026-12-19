@@ -9519,7 +9519,7 @@ Default={'wool','obsidian'},Visible=false}bk=a9:CreateSlider{Name='Defense Radiu
 )(),['World/DracoX2']=(function()
 local Cat=ar.Cat
 local Player=M.Players.LocalPlayer
-local Module,Mode,Blacklist,Range,Layers,Hz,Switch,AutoPatch,Protected,Speed
+local Module,Mode,Blacklist,Range,Layers,Hz,Switch,AutoPatch,Protected,Speed,PatchRange
 
 local function Store()
 	return aU.Controllers.BlockController:getStore()
@@ -9659,7 +9659,7 @@ Module=Cat.Categories.World:CreateModule{
 			if y(Name)~='string' or Name:find'bed' or x(Position)~='Vector3' then return end
 			local World=Position*3
 			local Bed=OwnBed()
-			if not Bed or (World-Bed.Position).Magnitude>Range.Value or not Inside(World,Bed) or Placed(World) then return end
+			if not Bed or (World-Bed.Position).Magnitude>Range.Value or (World-aw.RootPart.Position).Magnitude>PatchRange.Value or not Inside(World,Bed) or Placed(World) then return end
 			d.spawn(Patch,World,Bed)
 		end))
 		repeat
@@ -9688,6 +9688,7 @@ Hz=Module:CreateSlider{Name='Place Hz',Min=1,Max=20,Default=10,Suffix='hz',Toolt
 Switch=Module:CreateToggle{Name='Auto Switch'}
 AutoPatch=Module:CreateToggle{Name='AutoPatch',Tooltip='Automatically replaces blocks broken by enemies within the protected layers'}
 Protected=Module:CreateSlider{Name='Protected Layers',Min=1,Max=8,Default=2,Suffix=function(Value) return Value==1 and 'layer' or 'layers' end,Tooltip='How many pyramid layers AutoPatch will monitor and rebuild when broken by enemies'}
+PatchRange=Module:CreateSlider{Name='Patch Range',Min=1,Max=100,Default=30,Suffix=function(Value)return Value==1 and'stud'or'studs'end,Tooltip='AutoPatch only replaces blocks that were broken within this distance of you'}
 Speed=Module:CreateSlider{Name='Placement Speed',Min=0,Max=500,Default=100,Suffix='ms',Tooltip='Delay in milliseconds before AutoPatch places a replacement block; 0 for instant'}
 end)(),
 ['World/Block-In']=(function()local a7=ar.Cat local a8=M.Players.LocalPlayer local a9 local ba,bb,bc,bd,be,bf,bg,bh,bi,bj,bk local bm,bn,bo,bp local bq=false local br,bs=0,0 local bt={}local bu=e.
