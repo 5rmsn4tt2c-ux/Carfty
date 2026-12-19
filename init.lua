@@ -55,7 +55,7 @@ for _, Folder: string in {Directory, `{Directory}/games`, `{Directory}/dropdown`
     EnsureFolder(Folder)
 end
 
-type TreeEntry = {path: string, type: string, sha: string}
+type TreeEntry = {path: string, type: string, sha: string, size: number?}
 type Tree = {sha: string, tree: {TreeEntry}}
 
 local function GetTree(): Tree?
@@ -103,6 +103,10 @@ local function Update(): boolean
         table.insert(Queue, Entry)
     end
 
+    if #Queue > 0 then
+        print(`[carfty] downloading {#Queue} file(s)`)
+    end
+
     local Failed: number = 0
     local Active: number = 0
     local Index: number = 0
@@ -119,7 +123,9 @@ local function Update(): boolean
             local Success: boolean, Content: string = pcall(function()
                 return game:HttpGet(RawUrl(Entry.path), true)
             end)
-            if Success and type(Content) == "string" and Content ~= "" then
+            -- a cut-off download must never be kept, it would be marked as installed and the script would not start
+            local Whole: boolean = Success and type(Content) == "string" and Content ~= "" and (Entry.size == nil or #Content + 16 >= Entry.size)
+            if Whole then
                 local Parent: string? = Entry.path:match("^(.+)/[^/]+$")
                 if Parent then
                     EnsureFolder(`{Directory}/{Parent}`)
@@ -128,6 +134,7 @@ local function Update(): boolean
                 Known[Entry.path] = Entry.sha
             else
                 Failed += 1
+                warn(`[carfty] could not download {Entry.path}`)
             end
         end
 
