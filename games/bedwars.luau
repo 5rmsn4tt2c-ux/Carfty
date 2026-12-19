@@ -8571,7 +8571,126 @@ Delay=Module:CreateSlider{
 	Suffix='s',
 	Tooltip='Waits this long before boxing the same enemy in again'
 }
-end)(),['Utility/AutoDodge']=(function()
+end)(),['Utility/Clutch']=(function()
+local function MapFloor(Map)
+	local Lowest=a.huge
+	for _,Part in Map:GetDescendants() do
+		if Part:IsA'BasePart' and Part.CanCollide then
+			local Frame=Part.CFrame
+			local Size=Part.Size
+			local Up=Frame.UpVector
+			local Bottom=Frame.Y-(Size.Y+a.abs(Up.X)*Size.X+a.abs(Up.Z)*Size.Z)*0.5
+			if Bottom<Lowest then Lowest=Bottom end
+		end
+	end
+	return Lowest==a.huge and -a.huge or Lowest-6
+end
+local function PingNow()
+	local Ok,Ping=B(function() return M.LocalPlayer:GetNetworkPing() end)
+	return Ok and Ping or 0.05
+end
+local cq=ar.Cat local cr=M local cs=cr.
+Players.LocalPlayer local ct=cs.UserId local cu=cr.Workspace local cv=cr.RunService local cw=cr.UserInputService local cx local cy,cz,cA,cB local cC,cD,cE,cF local cG,cI,cJ,cK,cP local cQ,cR,cS,cT,cU
+local cV=s.new()cV.FilterType=q.RaycastFilterType.Include cV.RespectCanCollide=true local cW=OverlapParams.new()cW.FilterType=q.RaycastFilterType.Include cW.MaxParts=256 local cX={k.xAxis,-k.xAxis,k.
+zAxis,-k.zAxis,k.yAxis,-k.yAxis}local cY={k.xAxis,-k.xAxis,k.zAxis,-k.zAxis}local cZ=k.new(0,-500,0)local c_=m.fromRGB(235,77,75)local c0=m.fromRGB(245,200,75)local c1=m.fromRGB(138,220,147)local c2=m
+.fromRGB(0,0,0)local c3 local c4=-a.huge local c5 local c6=-1 local c7 local c8=0 local c9={}local da={}local db={}local dc={MaxHoriz=16,MaxHorizSq=256,MaxVert=15,Budget=0,StepTime=1/12,PingSec=0.05,
+VoidFloor=-a.huge,LethalOnly=false,PeakY=-a.huge,Feet=0,Stand=0,RootPos=k.zero,Vel=k.zero,Gravity=196.2,AirSteer=16,Health=100}local function BlockSuffix(dd)return dd==1 and'block'or'blocks'end local 
+function TickSuffix(dd)return dd==1 and'tick'or'ticks'end local function SetControlVisible(dd,de)if dd and dd.Object then dd.Object.Visible=de end end local function SyncVisibility()if not cU then
+return end local dd=not cC.Enabled SetControlVisible(cB,cA.Enabled)SetControlVisible(cD,dd)SetControlVisible(cE,dd)SetControlVisible(cF,dd and cE.Enabled)SetControlVisible(cI,cG.Enabled)
+SetControlVisible(cS,cR.Enabled)end local function PrepareBlacklist()b.clear(da)local dd=cT and cT.ListEnabled or nil if not dd or#dd==0 then return 0 end local de=0 for df,dg in dd do if dg~=''then
+de+=1 da[de]=c.lower(dg)end end return de end local function IsBlacklisted(dd,de)if de==0 then return false end local df=c.lower(dd)for dg=1,de do local dh=da[dg]if df==dh or c.find(df,dh,1,true)~=nil
+then return true end end return false end local function GetBlock()local dd=aU.Storage.Hand local de=aU.Storage.Inventory.inventory.items local df=PrepareBlacklist()if cU.Enabled then local dg=dd.Tool
+if dd.Type~='block'or not dg or dd.Amount<=0 or IsBlacklisted(dg.Name,df)then return nil,0 end if de then for dh,di in de do if di.tool==dg and(di.amount or 0)>0 then return di,di.amount or dd.Amount
+end end end local dh=aY.Item(dg.Name)return dh,dh and(dh.amount or dd.Amount)or 0 end if not de then return nil,0 end local dg=aU.Instances.Items local dh local di=false local dl=0 local dm local dn=0
+local dp=dd.Type=='block'and dd.Tool or nil for dq,dr in de do local ds=dr.itemType local dt=dg[ds]local du=dr.amount or 0 if not(dt and dt.block and not dt.block.seeThrough and du>0)or IsBlacklisted(
+ds,df)then continue end dn+=du if dp and dr.tool==dp then dm=dr end local dv=c.find(ds,'wool',1,true)~=nil local dw=not dh or(dv and not di)or(dv==di and du>dl)if dw then dh=dr di=dv dl=du end end
+return dm or dh,dn end local function EnsureHud()if c5 then return end local dd=p.new'TextLabel'dd.Name='ClutchBlockCount'dd.AnchorPoint=j.new(0.5,0)dd.Position=o.new(0.5,0,0.5,28)dd.Size=o.
+fromOffset(90,22)dd.BackgroundTransparency=1 dd.Font=q.Font.GothamBold dd.TextSize=14 dd.Text='0'dd.TextColor3=c_ dd.Visible=false local de=p.new'UIStroke'de.Color=c2 de.Thickness=1.5 de.Transparency=
+0.25 de.Parent=dd dd.Parent=cq.Ui.Gui c5=dd c6=-1 c7=nil end local function DestroyHud()if c5 then c5:Destroy()c5=nil end c6=-1 c7=nil end local function UpdateHud(dd,de)if not cQ.Enabled then if c5
+and c5.Visible then c5.Visible=false end return end EnsureHud()local df=c5 if not df then return end if df.Visible~=de then df.Visible=de end if not de or dd==c6 then return end c6=dd df.Text=z(dd)
+local dg=if dd<=8 then c_ elseif dd<=20 then c0 else c1 if dg~=c7 then c7=dg df.TextColor3=dg end end local function GetRanges(dd,de)local df=0.28+a.min(de,0.15)*0.4 local dg=a.clamp(15+dd*df,15,60)
+local dh=a.clamp(16+dd*0.12,16,30)return dh,dg end local function IsPlaceable(dd,de,df,dg,dh)if dd:getBlockAt(df)~=nil then return false end local di=dh.RootPos local dl=df.X*3-di.X local dm=df.Y*3-di
+.Y local dn=df.Z*3-di.Z if dl*dl+dn*dn>dh.MaxHorizSq or a.abs(dm)>dh.MaxVert then return false end local dp=false for dq,dr in cX do if dd:getBlockAt(df+dr)~=nil then dp=true break end end if not dp
+then return false end if y(de.isAllowedPlacement)=='function'then local dq,dr=B(de.isAllowedPlacement,de,cs,dg,df,0)if dq and not dr then return false end end return true end local function CanClutch(
+dd,de)local df=de.Budget if df<=0 then return false,a.huge end local dg=de.RootPos local dh,di=dg.X,dg.Z local dl=de.Vel local dm,dn,dp=dl.X,dl.Y,dl.Z local dq=de.Gravity local dr=0.5*dq local ds=de.
+AirSteer local dt=de.Health local du=de.Feet local dv=de.PeakY local dw=de.LethalOnly local dx=de.VoidFloor local dy=dd.Y local dz=dy*3 local dA=dz+1.5 local dB,dC=dd.X*3,dd.Z*3 if dA>dx and(not dw or
+(dv-dA)-21.5<dt)then local dD=du+(dn>0 and(dn*dn)/(2*dq)or 0)if dD>=dA-1.2 then local dE=du-dA local dF=0 if dE>0 then local dG=dn*dn+2*dq*dE dF=(dn+a.sqrt(a.max(dG,0)))/dq end if dF>=0 then local dG=
+dB-(dh+dm*dF)local dH=dC-(di+dp*dF)local dI=ds*a.max(dF-0.04,0)*0.75+2.4 if dG*dG+dH*dH<=dI*dI then return true,1 end end end end if df<2 then return false,a.huge end local dD=de.StepTime local dE=de.
+PingSec local dF=dE*0.5 local dG=de.Stand local dH=a.max(dD,0.06)local dI=a.min(df*dD+0.35,1.4)local dJ=a.huge local dK=a.max(dD,0.08)while dK<=dI do local dL=du+dn*dK-dr*dK*dK if dL<=dx then break
+end local dM=a.round((dL-1.5)/3)local dN=dM*3+1.5 if dN>dx and(not dw or(dv-dN)-21.5<dt)then local dO=a.abs(dM-dy)if 1+dO<=df and 1+dO<dJ then local dP=dB-(dh+dm*dK)local dQ=dC-(di+dp*dK)local dR=dP*
+dP+dQ*dQ local dS=ds*a.max(dK-0.04,0)*0.75+2.4 local dT=if dR<=dS*dS then 0 else a.ceil((a.sqrt(dR)-dS)/3)local dU=1+dT+dO if dU<=df and dU<dJ then local dV=(dU-1)*dD+dF if dV<=dK+0.04 then local dW=
+dV*0.5 local dX=du+dG+dn*dW-dr*dW*dW local dY=a.max(-(dn-dq*dW),0)local dZ,d_=GetRanges(dY,dE)local d0=dB-(dh+dm*dW)local d1=dC-(di+dp*dW)local d2=dZ+3 if d0*d0+d1*d1<=d2*d2 and a.abs(dz-dX)<=d_+3
+then dJ=dU end end end end end dK+=dH end return dJ<a.huge,dJ end local function IsValidCell(dd,de,df,dg,dh)if not IsPlaceable(dd,de,df,dg,dh)then return false end local di=CanClutch(df,dh)return di
+end local function ScoreAnchorNeighbors(dd,de,df,dg,dh,di,dl,dm,dn,dp,dq)for dr,ds in cX do local dt=df+ds if not IsPlaceable(dd,de,dt,dm,dn)then continue end local du,dv=CanClutch(dt,dn)if not du
+then continue end local dw=a.abs(dt.X-dg)+a.abs(dt.Z-di)local dx=a.abs(dt.Y-dh)local dy=dt.Y>dl-1 and 25 or 0 local dz=dv*4+dw*2+dx+dy if dz<dq then dp,dq=dt,dz end end return dp,dq end local function 
+FindAnchor(dd,de,df,dg,dh,di,dl,dm)local dn=dm.RootPos local dp,dq=a.huge if aU.Storage.Map and cu.GetPartBoundsInBox then b.clear(db)local dr=dm.MaxHoriz*2+4 local ds=dm.MaxVert*2+4 local dt=a.min(dr
+,24)local du=a.min(ds,36)local dv=l.new(dn)for dw=1,2 do local dx=if dw==1 then k.new(dt,du,dt)else k.new(dr,ds,dr)local dy=cu:GetPartBoundsInBox(dv,dx,cW)for dz,dA in dy do local dB=de:
+getBlockPosition(dA.Position)if not db[dB]then db[dB]=true if dd:getBlockAt(dB)~=nil then dq,dp=ScoreAnchorNeighbors(dd,de,dB,df,di,dg,dh,dl,dm,dq,dp)end end end if dq then return dq end end return
+nil end local dr=a.round(dn.Y/3)local ds=a.ceil(dm.MaxHoriz/3)local dt=a.ceil(dm.MaxVert/3)local du=dr-dt local dv=dr+dt local dw=ds*ds for dx=0,ds do for dy=-dx,dx do local dz=a.abs(dy)local dA=dy*dy
+for dB=-dx,dx do if dx>0 and dz~=dx and a.abs(dB)~=dx then continue end if dA+dB*dB>dw then continue end local dC,dD=df+dy,dg+dB for dE=0,dt*2 do local dF=di-dE local dG=di+dE local dH=dF>=du and dF<=
+dv local dI=dE>0 and dG>=du and dG<=dv if not dH and not dI then break end if dH then local dJ=k.new(dC,dF,dD)if dd:getBlockAt(dJ)~=nil then dq,dp=ScoreAnchorNeighbors(dd,de,dJ,df,di,dg,dh,dl,dm,dq,dp
+)end end if dI then local dJ=k.new(dC,dG,dD)if dd:getBlockAt(dJ)~=nil then dq,dp=ScoreAnchorNeighbors(dd,de,dJ,df,di,dg,dh,dl,dm,dq,dp)end end end end end if dq then return dq end end return nil end
+local function FindCell(dd,de,df,dg,dh,di,dl,dm,dn)local dp=a.round((di+1.5)/3)local dq=dp-1 local dr=dp-(dn.Feet<di-0.3 and 2 or 1)local ds=dn.RootPos local dt=dn.Vel local du=a.max(-dt.Y,0)local dv=
+a.clamp(dn.PingSec+0.08,0.08,0.25)local dw=du*dv+0.5*dn.Gravity*dv*dv local dx=a.max(a.floor(dn.MaxVert/3)-1,1)local dy=du>10 and a.clamp(a.ceil(dw/3),1,dx)or 1 local dz=dh-dy local dA=dl and(dh-1)or
+a.min(dr,dz)local dB=not dl and du<=25 and dn.Feet>=dq*3-0.5 local dC=dB and dq or(dh-1)local dD=du>15 and a.round((ds.X+dt.X*dv)/3)or df local dE=du>15 and a.round((ds.Z+dt.Z*dv)/3)or dg local dF=dD
+~=df or dE~=dg local dG=a.ceil(dn.MaxVert/3)if dB then local dH=k.new(df,dq,dg)if IsValidCell(dd,de,dH,dm,dn)then return dH end end for dH=0,dG do local dI=dA-dH if dF then local dJ=k.new(dD,dI,dE)if
+IsValidCell(dd,de,dJ,dm,dn)then return dJ end end local dJ=k.new(df,dI,dg)if IsValidCell(dd,de,dJ,dm,dn)then return dJ end local dK=dA+dH if dH>0 and dK<=dC then if dF then local dL=k.new(dD,dK,dE)if
+IsValidCell(dd,de,dL,dm,dn)then return dL end end local dL=k.new(df,dK,dg)if IsValidCell(dd,de,dL,dm,dn)then return dL end end end for dH=0,dG do local dI=dH==0 and 1 or 2 for dJ=1,dI do local dK=dA+(
+dJ==1 and-dH or dH)if dK>dC then continue end for dL,dM in cY do local dN=k.new(dD+dM.X,dK,dE+dM.Z)if dd:getBlockAt(dN+k.yAxis)==nil and IsValidCell(dd,de,dN,dm,dn)then return dN end end end end local
+dH=dB and dq or dA return FindAnchor(dd,de,dD,dE,dh,dH,dm,dn)end local function SelectBlock(dd)if not dd.tool or not dd.tool.Parent then return end local de=F()if a3.Owner and a3.Owner~='Clutch'and de
+<a3.Expires then return end a3.Owner,a3.Expires='Clutch',de+0.5 local df=aU.Storage.Inventory.hotbar local dg if df then for dh,di in df do if di.item and di.item.tool==dd.tool then dg=dh-1 break end
+end end if dg==nil then local dh=8 if df then for di=1,9 do local dl=df[di]if not dl or not dl.item then dh=di-1 break end end else dh=0 end aU.Controllers.Store:dispatch{type='InventoryAddToHotbar',
+item=dd,slot=dh}end if aU.Storage.Hand.Tool~=dd.tool then a3.Select(dd.tool)a3.Switch(dd.tool,0)end end local function HasFlyingPearl()for dd in c9 do if dd.Parent==cu and dd:GetAttribute
+'ProjectileShooter'==ct then return true end end return false end local function ReleaseClutchOwner()if a3.Owner=='Clutch'then a3.Owner=nil end end local function PlaceCell(dd,de,df,dg)local dh=aU.
+Controllers.BlockPlacementController local di=aU.Storage.BlockPlacer if not di or(dh~=nil and dh.disabled==true)or cs:GetAttribute'DenyBlockPlace'~=nil then return false end local dl=cs:GetAttribute
+'IsCasting'if dl~=nil and dl~=0 and dl~=''then return false end SelectBlock(df)di.blockType=dg d.spawn(di.placeBlock,di,de)return dd:getBlockAt(de)~=nil end local function RestoreSlot(dd,de,df)d.
+delay(cI.Value*0.05,function()if c8~=df or not cx.Enabled or not aw.Alive then ReleaseClutchOwner()return end if dd and dd.Parent then a3.Switch(dd)if not a3.Select(dd,true)and y(de)=='number'then aU.
+Controllers.Store:dispatch{type='InventorySelectHotbarSlot',slot=de}end elseif y(de)=='number'then aU.Controllers.Store:dispatch{type='InventorySelectHotbarSlot',slot=de}end ReleaseClutchOwner()end)
+end local function RestoreCamera(dd,de)d.delay(cF.Value*0.05,function()if c8~=de or not cx.Enabled or cC.Enabled or not cE.Enabled then return end local df=e.clock()repeat local dg=cv.PreRender:Wait()
+local dh=cu.CurrentCamera if c8~=de or not cx.Enabled or cC.Enabled or not dh then return end local di=dh.CFrame.Position local dl=l.lookAt(di,di+dd)local dm=a.clamp(dg*a.max(cD.Value,1)*1.5,0,1)dh.
+CFrame=dh.CFrame:Lerp(dl,dm)until dh.CFrame.LookVector:Dot(dd)>=0.999 or e.clock()-df>=0.6 end)end cx=cq.Categories.Utility:CreateModule{Name='Clutch',Function=function(dd)c8+=1 if not dd then aU.
+Storage.ClutchUntil=nil DestroyHud()ReleaseClutchOwner()b.clear(c9)return end b.clear(c9)for de,df in cu:GetChildren()do if df.Name=='telepearl'then c9[df]=true end end cx:Clean(cu.ChildAdded:Connect(
+function(de)if de.Name=='telepearl'then c9[de]=true end end))cx:Clean(cu.ChildRemoved:Connect(function(de)c9[de]=nil end))local de local df=-a.huge local dg=false local dh=0 local di=0 local dl=0
+local dm=0 local dn local dp local dq local dr=c8 cx:Clean(cv.PreSimulation:Connect(function(ds)if not aw.Alive then aU.Storage.ClutchUntil=nil de,df=nil,-a.huge dg,dh,dn,dp,dq,dm=false,0,nil,nil,nil,
+0 UpdateHud(0,false)return end local dt local du=0 local dv=false if cQ.Enabled then dt,du=GetBlock()dv=true UpdateHud(du,true)elseif c5 and c5.Visible then c5.Visible=false end local dw=e.clock()
+local dx=aw.RootPart local dy=aw.Humanoid local dz=dx.Position local dA=dx.AssemblyLinearVelocity local dB=dy.HipHeight+dx.Size.Y*0.5 local dC=dz.Y-dB local dD=dy.FloorMaterial~=q.Material.Air if de==
+nil then de,df=dC,dC end if dw<dl and dD then dx.AssemblyLinearVelocity=k.new(dA.X*0.25,dA.Y,dA.Z*0.25)dA=dx.AssemblyLinearVelocity end if dD then local dE=cw:IsKeyDown(q.KeyCode.Space)and not cw:
+GetFocusedTextBox()local dF=dg and cP.Enabled and dC<(de)-0.5 and dE if not dF then if dg then if cJ.Value>0 then dl=dw+cJ.Value*0.05 end local dG=dn~=aU.Storage.Hand.Tool or dp~=aU.Storage.Inventory.
+hotbarSlot if cG.Enabled and dG and(dn~=nil or dp~=nil)then c8+=1 dr=c8 RestoreSlot(dn,dp,dr)else ReleaseClutchOwner()end if not cC.Enabled and cE.Enabled and dq then RestoreCamera(dq,dr)end end aU.
+Storage.ClutchUntil=nil de,df=dC,dC dg,dh,di,dn,dp,dq,dm=false,0,0,nil,nil,nil,0 return end elseif dC>df then df=dC end if not dv then dt,du=GetBlock()end local dE=cq.Modules local dF=(dE.Fly~=nil and
+dE.Fly.Enabled)or(dE.InfiniteFly~=nil and dE.InfiniteFly.Enabled)or(dE.LongJump~=nil and dE.LongJump.Enabled)or aU.Storage.Desyncing or aU.Storage.CannonFlight~=nil or aU.Storage.Pearling==true or(a3.
+Owner=='AutoPearl'and F()<a3.Expires)or(aw.Character:GetAttribute'InflatedBalloons'or 0)>0 or HasFlyingPearl()if dF or not dt or(cR.Enabled and dh>=cS.Value)then aU.Storage.ClutchUntil=nil
+ReleaseClutchOwner()return end if dw<di then return end local dG=aU.Controllers.BlockController local dH=dG and dG.getStore and dG:getStore()or nil if not dG or not dH or not dH.getBlockAt then return
+end local dI=a.round(dz.X/3)local dJ=a.round(dz.Z/3)local dK=a.round((dC+1.5)/3)local dL for dM=1,20 do if dH:getBlockAt(k.new(dI,dK-dM,dJ))~=nil then dL=(dK-dM)*3+1.5 break end end local dM=aU.
+Storage.Map if dM and c3~=dM then c3=dM cV.FilterDescendantsInstances={c3}cW.FilterDescendantsInstances={c3}local dN=MapFloor.Floor(c3)-24 local dO=(cu.FallenPartsDestroyHeight or-500)+6 c4=a.max(dN,dO)end
+local dN=false if dL==nil then local dO=dM and cu:Raycast(dz,cZ,cV)or nil if dO then dL=dO.Position.Y else dN=true end end local dO=dA.Y local dP=cy.Enabled and dN and(dC<(de)-0.3 or dO<-2 or dg)local
+dQ=dL~=nil and(df-dL)-21.5 or 0 local dR=cz.Enabled and dL~=nil and dO<-5 and dQ>=dy.Health local dS=cA.Enabled and dO<-5 and(df-dC)/3>=cB.Value local dT=dg and cP.Enabled and dC<(de)-0.5 and dO>2 if
+not(dP or dR or dS or dT)then return end local dU=aU.Controllers.BlockPlacementController local dV=dU and dU.getPlacedItemType and dU:getPlacedItemType(dt.itemType)or dt.itemType local dW=aU.Instances
+.CPSConstants and aU.Instances.CPSConstants.BLOCK_PLACE_CPS or 12 local dX=1/dW local dY=a.clamp(PingNow(),0.02,0.25)local dZ=a.max(-dO,0)local d_,d0=GetRanges(dZ,dY)local d1=cR.Enabled and a.min(du,cS
+.Value-dh)or du dc.MaxHoriz=d_ dc.MaxHorizSq=d_*d_ dc.MaxVert=d0 dc.Budget=d1 dc.StepTime=dX dc.PingSec=dY dc.VoidFloor=c4 dc.LethalOnly=dR and not dP and not dS and not dT dc.PeakY=df dc.Feet=dC dc.
+Stand=dB dc.RootPos=dz dc.Vel=dA dc.Gravity=cu.Gravity dc.AirSteer=a.max(dy.WalkSpeed,16)dc.Health=dy.Health local d2=FindCell(dH,dG,dI,dJ,dK,de,dT,dV,dc)if not d2 then aU.Storage.ClutchUntil=nil
+ReleaseClutchOwner()di=dw+cK.Value/1000 return end if not dg and dn==nil and dp==nil then dn,dp=aU.Storage.Hand.Tool,aU.Storage.Inventory.hotbarSlot end if not cC.Enabled then local d3=cu.
+CurrentCamera if d3 then if not dq then dq=d3.CFrame.LookVector end if dm==0 then dm=dw end local d4=d2*3 local d5=l.lookAt(d3.CFrame.Position,d4)local d6=a.clamp(ds*cD.Value*1.5,0,1)d3.CFrame=d3.
+CFrame:Lerp(d5,d6)local d7=d3.CFrame.LookVector:Dot(d5.LookVector)if cD.Value<28 and d7<0.82 and dw-dm<0.08 then return end end end local d3=cu:GetServerTimeNow()local d4=aU.Controllers.
+BlockCpsController and aU.Controllers.BlockCpsController.lastPlaceTimestamp or 0 local d5=dX*0.5 if d3-d4<d5 then return end dm=0 if PlaceCell(dH,d2,dt,dV)then dg=true dh+=1 aU.Storage.ClutchUntil=dw+
+0.25 di=dw+a.max(d5,0.02)else aU.Storage.ClutchUntil=nil ReleaseClutchOwner()di=dw+cK.Value/1000 end end))end,Tooltip=[[Automatically places blocks to save you from the void or fatal falls.]]}cy=cx:
+CreateToggle{Name='On void',Default=true,Tooltip='Automatically clutches when you fall over the void'}cz=cx:CreateToggle{Name='On lethal fall',Default=true,Tooltip=
+'Clutches when a fall onto solid ground would kill you'}cA=cx:CreateToggle{Name='On more than x blocks',Function=SyncVisibility,Tooltip=
+[[Triggers once you have fallen more than the configured number of blocks]]}cB=cx:CreateSlider{Name='Blocks',Min=1,Max=20,Default=5,Darker=true,Visible=false,Suffix=BlockSuffix}cC=cx:CreateToggle{Name
+='Silent aim',Default=true,Function=SyncVisibility,Tooltip='Places blocks without moving your visible camera'}cD=cx:CreateSlider{Name='Speed',Min=1,Max=30,Default=15,Decimal=10,Darker=true,Visible=
+false,Tooltip=[[How fast your camera rotates toward blocks when Silent aim is off]]}cE=cx:CreateToggle{Name='Reset angle',Default=true,Darker=true,Visible=false,Function=SyncVisibility,Tooltip=
+[[Returns your camera back to its original angle after clutching]]}cF=cx:CreateSlider{Name='Reset angle delay',Min=0,Max=20,Default=3,Darker=true,Visible=false,Suffix=TickSuffix,Tooltip=
+'Delay in ticks before returning your camera angle'}cG=cx:CreateToggle{Name='Return to last slot',Default=true,Function=SyncVisibility,Tooltip=
+'Switches back to the item you were holding after clutching'}cI=cx:CreateSlider{Name='Return delay',Min=0,Max=20,Default=3,Darker=true,Visible=true,Suffix=TickSuffix,Tooltip=
+[[Delay in ticks before returning to your previous hotbar slot]]}cJ=cx:CreateSlider{Name='Clutch move delay',Min=0,Max=10,Default=0,Suffix=TickSuffix,Tooltip=
+[[Briefly dampens horizontal momentum after landing a clutch so you don't slide off]]}cK=cx:CreateSlider{Name='Fail delay',Min=0,Max=1000,Default=100,Suffix='ms',Tooltip=
+'Delay before retrying after a failed placement'}cP=cx:CreateToggle{Name='Allow staircase up',Default=true,Tooltip=[[Places blocks beneath you as you jump so you can climb back up onto the island]]}cQ
+=cx:CreateToggle{Name='Show block count',Function=function(dd)if not dd then DestroyHud()end end,Tooltip='Shows your remaining usable blocks below the crosshair'}cR=cx:CreateToggle{Name='Limit blocks'
+,Function=SyncVisibility,Tooltip='Caps how many blocks Clutch can place in a single save'}cS=cx:CreateSlider{Name='Max blocks',Min=1,Max=16,Default=4,Darker=true,Visible=false,Suffix=BlockSuffix}cT=cx
+:CreateTextList{Name='Blacklist',Tooltip='Block names Clutch is not allowed to place'}cU=cx:CreateToggle{Name='Held whitelist',Tooltip='Only clutches while you are already holding a usable block'}
+SyncVisibility()cq:Clean(function()c8+=1 aU.Storage.ClutchUntil=nil DestroyHud()ReleaseClutchOwner()b.clear(c9)end)
+end)(),
+['Utility/AutoDodge']=(function()
 local Cat=ar.Cat
 local Player=M.Players.LocalPlayer
 local Module,Names,Show,Radius,Distance,Speed,Delay,Chance,Cooldown,Directions,Depth,Range,Ground,Clearance
@@ -9595,7 +9714,34 @@ aY)if not aX[aY]and aY.Parent then for aZ in aX do if not aZ.Parent then aX[aZ]=
 aY]and not aZ:GetAttribute'BlockEngine_Select_IgnorePlaceMode'then b.insert(aX[aY],aZ)aZ:SetAttribute('BlockEngine_Select_IgnorePlaceMode',true)end end))end end local function Watch(aY)if aY~=aV then
 aW:Clean(aY.CharacterAdded:Connect(function(aZ)d.delay(1,function()if aW.Enabled then Added(aZ)end end)end))if aY.Character then Added(aY.Character)end end end aW=aT.Categories.World:CreateModule{Name
 ='PhasePlace',Function=function(aY)if aY then for aZ,a_ in aU.Players:GetPlayers()do Watch(a_)end aW:Clean(aU.Players.PlayerAdded:Connect(Watch))else for aZ,a_ in aX do for a0,a1 in a_ do a1:
-SetAttribute('BlockEngine_Select_IgnorePlaceMode',nil)end end b.clear(aX)end end,Tooltip='Allows you to place blocks through opponents'}end)(ar,{Services=M}),['World/Parkour']=(function()local Cat=ar.Cat local Player=M.Players.LocalPlayer local Module Module=Cat.Categories.World:CreateModule{Name='Parkour',Function=function(On)if On then local Last Module:Clean(M.RunService.RenderStepped:Connect(function()local Character=Player.Character local Humanoid=Character and Character:FindFirstChildOfClass'Humanoid'if not Humanoid or Humanoid.Health<=0 then Last=nil return end local Floor=Humanoid.FloorMaterial if Floor==q.Material.Air and Last~=nil and Last~=q.Material.Air then Humanoid.Jump=true end Last=Floor end))end end,Tooltip='Automatically jumps after reaching the edge'}end)(),['World/PromptExtender']=(function()local a7=ar.Cat local a8 local a9 local ba={}local function Attach(bb)if not bb:IsA'ProximityPrompt'or ba[bb]
+SetAttribute('BlockEngine_Select_IgnorePlaceMode',nil)end end b.clear(aX)end end,Tooltip='Allows you to place blocks through opponents'}end)(ar,{Services=M}),['World/CrosshairPlace']=(function()
+local cq=ar.Cat local cr=M local cs=cr.Players.LocalPlayer local ct local cu,cv,cw,cx local cy='rbxassetid://129776989005769'do local cz,cA=B(au,cr.
+ReplicatedStorage.TS.image['image-id'])local cB=cz and y(cA)=='table'and cA.BedwarsImageId or nil if y(cB)=='table'and y(cB.BUILD_MOBILE)=='string'then cy=cB.BUILD_MOBILE end end local cz=(1/12)*0.5
+local cA={ray=nil}local cB local cC local cD local cE local cF local cG local cI local function StopHold()if cI then cI:Disconnect()cI=nil end end local function GetCrosshairRay()local cJ=cr.Workspace
+.CurrentCamera if not cJ then return nil end local cK=cJ.ViewportSize return cJ:ViewportPointToRay(cK.X*0.5,cK.Y*0.5)end local function IsAutoBridgeButton(cJ)if not cJ:IsA'GuiButton'then return false
+end if cJ:IsA'ImageButton'and cJ.Image==cy then return true end for cK,cP in cJ:GetDescendants()do if(cP:IsA'ImageLabel'or cP:IsA'ImageButton')and cP.Image==cy then return true end end return false
+end local function PlaceAtCrosshair()if not ct.Enabled or aU.Storage.Hand.Type~='block'then return end if aU.Controllers.AppController and aU.Controllers.AppController:isLayerOpen(aU.Instances.Layers.
+MAIN)then return end local cJ=aU.Controllers.BlockPlacementController local cK=cJ and cJ.blockPlacer if not cK or cJ.disabled then return end local cP=cs:GetAttribute'IsCasting'if cP and cP~=0 and cP
+~=''then return end local cQ=aU.Controllers.BlockCpsController local cR=cQ and cQ.lastPlaceTimestamp or 0 local cS=cr.Workspace:GetServerTimeNow()if cS-cR<cz then return end local cT=aU.Controllers.
+KnockbackController local cU=cT and cT:getLastKnockbackTime()or 0 d.spawn(cK.autoBridge,cK,cS-cU>=0.2)end local function StartHold()StopHold()if not cu.Enabled then return end local cJ=0 local cK=1/a.
+max(cv:GetRandomValue(),1)cI=cr.RunService.Heartbeat:Connect(function(cP)if not ct.Enabled or not cu.Enabled then StopHold()return end cJ+=cP if cJ>=cK then cJ=0 cK=1/a.max(cv:GetRandomValue(),1)
+PlaceAtCrosshair()end end)end local function UnhookAll()StopHold()if cB and cD and cD.autoBridge==cC then cD.autoBridge=cB end if cE and cG and cG.getMouseInfo==cF then cG.getMouseInfo=cE end cB,cC,cD
+=nil,nil,nil cE,cF,cG=nil,nil,nil end ct=cq.Categories.World:CreateModule{Name='CrosshairPlace',Function=function(cJ)if not cJ then UnhookAll()return end local cK=aU.Controllers.BlockPlacer if y(cK)==
+'table'and y(cK.autoBridge)=='function'then local cP=cK.autoBridge cD,cB=cK,cP cC=function(cQ,...)if not ct.Enabled then return cP(cQ,...)end local cR=GetCrosshairRay()local cS=cQ and cQ.clientManager
+and cQ.clientManager:getBlockSelector()if cR and cS then cA.ray=cR local cT=cS:getMouseInfo(0,cA)cA.ray=nil if cT and cT.placementPosition==cT.placementPosition then return cQ:placeBlock(cT.
+placementPosition,cT)end end if cx.Enabled then return cP(cQ,...)end return nil end cK.autoBridge=cC end local cP=aU.Controllers.BlockSelector if y(cP)=='table'and y(cP.getMouseInfo)=='function'then
+local cQ=cP.getMouseInfo cG,cE=cP,cQ cF=function(cR,cS,cT,...)if ct.Enabled and cw.Enabled and cS==0 and(y(cT)~='table'or cT.ray==nil)then local cU=GetCrosshairRay()if cU then local cV=y(cT)=='table'
+and b.clone(cT)or{}cV.ray=cU cT=cV end end return cQ(cR,cS,cT,...)end cP.getMouseInfo=cF end local cQ={}local function HookButton(cR)if cQ[cR]or not IsAutoBridgeButton(cR)then return end cQ[cR]=true
+local cS=cR ct:Clean(cS.MouseButton1Down:Connect(StartHold))ct:Clean(cS.MouseButton1Up:Connect(StopHold))ct:Clean(cS.Destroying:Once(function()cQ[cR]=nil StopHold()end))end local function 
+WatchMobileUI(cR)if cR.Name~='MobileUI'then return end for cS,cT in cR:GetDescendants()do HookButton(cT)end ct:Clean(cR.DescendantAdded:Connect(HookButton))end local cR=cs:FindFirstChildOfClass
+'PlayerGui'if cR then for cS,cT in cR:GetChildren()do WatchMobileUI(cT)end ct:Clean(cR.ChildAdded:Connect(WatchMobileUI))end ct:Clean(UnhookAll)end,Tooltip=
+[[Mobile: makes the Auto Bridge button place blocks wherever your crosshair aims, just like PC]]}cu=ct:CreateToggle{Name='Hold to place',Default=true,Function=function(cJ)if cv and cv.Object then cv.
+Object.Visible=cJ end if not cJ then StopHold()end end,Tooltip=[[Keeps placing blocks at your crosshair while holding the Auto Bridge button]]}cv=ct:CreateTwoSlider{Name='Place CPS',Min=1,Max=20,
+DefaultMin=12,DefaultMax=12,Darker=true,Visible=cu.Enabled,Tooltip='Blocks per second while holding the Auto Bridge button'}cw=ct:CreateToggle{Name='Crosshair preview',Default=true,Tooltip=
+[[Moves the block placement outline to your crosshair on mobile]]}cx=ct:CreateToggle{Name='Auto bridge fallback',Default=false,Tooltip=
+[[Falls back to normal auto-bridging when your crosshair is not aiming at a block]]}cq:Clean(UnhookAll)
+end)(),
+['World/Parkour']=(function()local Cat=ar.Cat local Player=M.Players.LocalPlayer local Module Module=Cat.Categories.World:CreateModule{Name='Parkour',Function=function(On)if On then local Last Module:Clean(M.RunService.RenderStepped:Connect(function()local Character=Player.Character local Humanoid=Character and Character:FindFirstChildOfClass'Humanoid'if not Humanoid or Humanoid.Health<=0 then Last=nil return end local Floor=Humanoid.FloorMaterial if Floor==q.Material.Air and Last~=nil and Last~=q.Material.Air then Humanoid.Jump=true end Last=Floor end))end end,Tooltip='Automatically jumps after reaching the edge'}end)(),['World/PromptExtender']=(function()local a7=ar.Cat local a8 local a9 local ba={}local function Attach(bb)if not bb:IsA'ProximityPrompt'or ba[bb]
 ~=nil then return end ba[bb]=bb.MaxActivationDistance bb.MaxActivationDistance=ba[bb]+a9.Value a8:Clean(bb:GetPropertyChangedSignal'MaxActivationDistance':Connect(function()if ba[bb]==nil or a.abs(bb.
 MaxActivationDistance-(ba[bb]+a9.Value))<0.001 then return end ba[bb]=bb.MaxActivationDistance bb.MaxActivationDistance=ba[bb]+a9.Value end))end a8=a7.Categories.World:CreateModule{Name=
 'PromptExtender',Function=function(bb)if bb then a8:Clean(w.DescendantAdded:Connect(Attach))for bc,bd in w:QueryDescendants'ProximityPrompt'do Attach(bd)end else for bc,bd in ba do ba[bc]=nil bc.
