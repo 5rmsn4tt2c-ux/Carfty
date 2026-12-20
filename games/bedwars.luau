@@ -5734,7 +5734,182 @@ Object then bk.Object.Visible=bA end end,Tooltip=
 'Target mode',List=bA,Default='Angle'}bd=a9:CreateDropdown{Name='Target area',List={'Center','Closest'},Default='Center',Tooltip=
 [[Center aims at the middle of the body, Closest aims at the body part nearest your mouse]]}bs=a9:CreateToggle{Name='Show aim direction',Function=function(bB)if bt and bt.Object then bt.Object.Visible
 =bB end end,Tooltip=[[Draws an arrow around your cursor pointing where third person aiming is turning your character]]}bt=a9:CreateColorSlider{Name='Aim direction color',DefaultHue=0.44,DefaultSat=1,
-DefaultValue=1,DefaultOpacity=1,Darker=true,Visible=false}end)(),['Combat/ShopClicker']=(function()
+DefaultValue=1,DefaultOpacity=1,Darker=true,Visible=false}end)(),['Utility/ShopTierBypass']=(function()
+local Cat=ar.Cat
+local Module
+local Saved={}
+local Chains={}
+local OldGetShop,OldGetShopItem,OldClientGet
+local KnownTiers={
+	{'wood_pickaxe','stone_pickaxe','iron_pickaxe','diamond_pickaxe'},
+	{'wood_axe','stone_axe','iron_axe','diamond_axe'},
+	{'leather_chestplate','iron_chestplate','diamond_chestplate','emerald_chestplate','void_chestplate'},
+	{'wood_sword','stone_sword','iron_sword','diamond_sword','emerald_sword','void_sword'},
+	{'wood_gun_blade','stone_gun_blade','iron_gun_blade','diamond_gun_blade','emerald_gun_blade'},
+	{'wood_scythe','stone_scythe','iron_scythe','diamond_scythe','mythic_scythe'},
+	{'wood_great_hammer','stone_great_hammer','iron_great_hammer','diamond_great_hammer','mythic_great_hammer'},
+	{'wood_dagger','stone_dagger','iron_dagger','diamond_dagger','mythic_dagger'},
+	{'wood_gauntlets','stone_gauntlets','iron_gauntlets','diamond_gauntlets','mythic_gauntlets_plain'},
+	{'wood_dao','stone_dao','iron_dao','diamond_dao','emerald_dao'},
+}
+
+local function Owned(ItemType)
+	local Inventory=aU.Storage.Inventory and aU.Storage.Inventory.inventory
+	if y(Inventory)~='table' then return false end
+	for _,Item in (Inventory.items or {}) do
+		if y(Item)=='table' and Item.itemType==ItemType then return true end
+	end
+	if y(Inventory.armor)=='table' then
+		for _,Piece in Inventory.armor do
+			if y(Piece)=='table' and Piece.itemType==ItemType then return true end
+		end
+	end
+	return false
+end
+
+local function Downgrade(ItemType)
+	local Chain=Chains[ItemType]
+	if not Chain then return false end
+	for Step=Chain.Index[ItemType]+1,#Chain.Items do
+		if Owned(Chain.Items[Step]) then return true end
+	end
+	return false
+end
+
+local function Clear(Item)
+	if y(Item)=='table' then
+		Item.nextTier=nil
+		Item.tiered=nil
+		Item.prevTier=nil
+	end
+end
+
+local function Restore()
+	local Shop=aU.Controllers.BedwarsShop
+	if OldGetShop then
+		Shop.getShop=OldGetShop
+		OldGetShop=nil
+	end
+	if OldGetShopItem then
+		Shop.getShopItem=OldGetShopItem
+		OldGetShopItem=nil
+	end
+	if OldClientGet then
+		aU.Controllers.ClientScript.Get=OldClientGet
+		OldClientGet=nil
+	end
+	for Item,Flags in Saved do
+		Item.tiered=Flags.Tiered
+		Item.nextTier=Flags.Next
+		Item.prevTier=Flags.Prev
+	end
+	table.clear(Saved)
+	table.clear(Chains)
+end
+
+local function Setup()
+	local Shop=aU.Controllers.BedwarsShop
+	local ByType={}
+	for _,Item in Shop.ShopItems do
+		if y(Item)=='table' then
+			Saved[Item]={Tiered=Item.tiered,Next=Item.nextTier,Prev=Item.prevTier}
+			if Item.itemType then ByType[Item.itemType]=Item end
+		end
+	end
+
+	-- remember which tiers belong together so owned and lower tiers can still be refused
+	for _,Group in KnownTiers do
+		local Chain={Items={},Index={}}
+		for _,ItemType in Group do
+			if ByType[ItemType] then
+				b.insert(Chain.Items,ItemType)
+				Chain.Index[ItemType]=#Chain.Items
+			end
+		end
+		if #Chain.Items>1 then
+			for _,ItemType in Chain.Items do Chains[ItemType]=Chain end
+		end
+	end
+
+	for Item in Saved do Clear(Item) end
+
+	OldGetShop=Shop.getShop
+	Shop.getShop=function(...)
+		local Result={OldGetShop(...)}
+		if y(Result[1])=='table' then
+			for _,Item in Result[1] do Clear(Item) end
+		end
+		return unpack(Result)
+	end
+
+	OldGetShopItem=Shop.getShopItem
+	Shop.getShopItem=function(ItemType,...)
+		local Result=OldGetShopItem(ItemType,...)
+		Clear(Result)
+		return Result
+	end
+
+	local Client=aU.Controllers.ClientScript
+	OldClientGet=Client.Get
+	Client.Get=function(Self,Name,...)
+		local Remote=OldClientGet(Self,Name,...)
+		if Name~='BedwarsPurchaseItem' then return Remote end
+		return J({},{__index=function(_,Key)
+			local Value=Remote[Key]
+			if Key~='CallServerAsync' then
+				if y(Value)=='function' then
+					return function(_,...) return Value(Remote,...) end
+				end
+				return Value
+			end
+			return function(_,Data,...)
+				local Item=y(Data)=='table' and Data.shopItem or nil
+				if y(Item)=='table' and Item.itemType then
+					local ItemType=Item.itemType
+					if Chains[ItemType] then
+						local Lower=Downgrade(ItemType)
+						if Lower or Owned(ItemType) then
+							local Meta=aU.Instances.Items[ItemType]
+							local Label=y(Meta)=='table' and Meta.displayName or ItemType
+							Cat:CreateNotification('ShopTierBypass',(Lower and'Blocked downgrade: 'or'Already owned: ')..Label,3,'warning')
+							return {andThen=function() end}
+						end
+					end
+					Clear(Item)
+				end
+				return Remote:CallServerAsync(Data,...)
+			end
+		end})
+	end
+end
+
+Module=Cat.Categories.Utility:CreateModule{
+	Name='ShopTierBypass',
+	Function=function(Enabled)
+		if Enabled then
+			-- the shop items load with the shop, so give them a moment
+			local Deadline=F()+10
+			repeat
+				local Shop=aU.Controllers.BedwarsShop
+				if y(Shop.ShopItems)=='table' and E(Shop.ShopItems)~=nil then break end
+				d.wait(0.1)
+			until not Module.Enabled or F()>Deadline
+			if not Module.Enabled then return end
+			local Ok,Err=B(Setup)
+			if not Ok then
+				G('[carfty] ShopTierBypass failed: '..z(Err))
+				B(Restore)
+				Cat:CreateNotification('ShopTierBypass','Could not hook the shop',5,'warning')
+				Module:Toggle(false)
+			end
+		else
+			B(Restore)
+		end
+	end,
+	Tooltip='Click any tier in the shop to buy it directly, skipping the earlier tiers. Refuses items you own and downgrades.'
+}
+end)(),
+['Combat/ShopClicker']=(function()
 local Cat=ar.Cat
 local Player=M.Players.LocalPlayer
 local Module,HoldDelay,CPS,BlocksOnly
