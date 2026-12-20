@@ -5735,179 +5735,278 @@ Object then bk.Object.Visible=bA end end,Tooltip=
 [[Center aims at the middle of the body, Closest aims at the body part nearest your mouse]]}bs=a9:CreateToggle{Name='Show aim direction',Function=function(bB)if bt and bt.Object then bt.Object.Visible
 =bB end end,Tooltip=[[Draws an arrow around your cursor pointing where third person aiming is turning your character]]}bt=a9:CreateColorSlider{Name='Aim direction color',DefaultHue=0.44,DefaultSat=1,
 DefaultValue=1,DefaultOpacity=1,Darker=true,Visible=false}end)(),['Utility/ShopTierBypass']=(function()
-local Cat=ar.Cat
-local Module
-local Saved={}
-local Chains={}
-local OldGetShop,OldGetShopItem,OldClientGet
-local KnownTiers={
-	{'wood_pickaxe','stone_pickaxe','iron_pickaxe','diamond_pickaxe'},
-	{'wood_axe','stone_axe','iron_axe','diamond_axe'},
-	{'leather_chestplate','iron_chestplate','diamond_chestplate','emerald_chestplate','void_chestplate'},
-	{'wood_sword','stone_sword','iron_sword','diamond_sword','emerald_sword','void_sword'},
-	{'wood_gun_blade','stone_gun_blade','iron_gun_blade','diamond_gun_blade','emerald_gun_blade'},
-	{'wood_scythe','stone_scythe','iron_scythe','diamond_scythe','mythic_scythe'},
-	{'wood_great_hammer','stone_great_hammer','iron_great_hammer','diamond_great_hammer','mythic_great_hammer'},
-	{'wood_dagger','stone_dagger','iron_dagger','diamond_dagger','mythic_dagger'},
-	{'wood_gauntlets','stone_gauntlets','iron_gauntlets','diamond_gauntlets','mythic_gauntlets_plain'},
-	{'wood_dao','stone_dao','iron_dao','diamond_dao','emerald_dao'},
-}
-
-local function Owned(ItemType)
-	local Inventory=aU.Storage.Inventory and aU.Storage.Inventory.inventory
-	if y(Inventory)~='table' then return false end
-	for _,Item in (Inventory.items or {}) do
-		if y(Item)=='table' and Item.itemType==ItemType then return true end
+local vape=ar.Cat
+local inputService=M.UserInputService
+local function notif(...) return vape:CreateNotification(...) end
+local store=J({},{__index=function(_,Key)
+	if Key=='inventory' then return aU.Storage.Inventory end
+	if Key=='shopLoaded' then
+		local Items=aU.Controllers.BedwarsShop.ShopItems
+		return y(Items)=='table' and E(Items)~=nil
 	end
-	if y(Inventory.armor)=='table' then
-		for _,Piece in Inventory.armor do
-			if y(Piece)=='table' and Piece.itemType==ItemType then return true end
+end})
+local bedwars=J({},{__index=function(_,Key)
+	if Key=='Shop' then return aU.Controllers.BedwarsShop end
+	if Key=='Client' then return aU.Controllers.ClientScript end
+	if Key=='ItemMeta' then return aU.Instances.Items end
+end})
+local function getItem(itemName, inv, find)
+	for slot, item in (inv or store.inventory.inventory.items) do
+		if find and item.itemType:find(itemName) or item.itemType == itemName then
+			return item, slot
 		end
 	end
-	return false
+	return nil
 end
+    local ShopTierBypass
+    local savedTiered, savedNextTier, savedPrevTier = {}, {}, {}
+    local oldGetShop, oldGetShopItem, oldClientGet
+    local debugConn
+    local tierChains = {}
+    local knownTiers = {
+        {'wood_pickaxe', 'stone_pickaxe', 'iron_pickaxe', 'diamond_pickaxe'},
+        {'wood_axe', 'stone_axe', 'iron_axe', 'diamond_axe'},
+        {'leather_chestplate', 'iron_chestplate', 'diamond_chestplate', 'emerald_chestplate', 'void_chestplate'},
+        {'wood_sword', 'stone_sword', 'iron_sword', 'diamond_sword', 'emerald_sword', 'void_sword'},
+        {'wood_gun_blade', 'stone_gun_blade', 'iron_gun_blade', 'diamond_gun_blade', 'emerald_gun_blade'},
+        {'wood_scythe', 'stone_scythe', 'iron_scythe', 'diamond_scythe', 'mythic_scythe'},
+        {'wood_great_hammer', 'stone_great_hammer', 'iron_great_hammer', 'diamond_great_hammer', 'mythic_great_hammer'},
+        {'wood_dagger', 'stone_dagger', 'iron_dagger', 'diamond_dagger', 'mythic_dagger'},
+        {'wood_gauntlets', 'stone_gauntlets', 'iron_gauntlets', 'diamond_gauntlets', 'mythic_gauntlets_plain'},
+        {'wood_dao', 'stone_dao', 'iron_dao', 'diamond_dao', 'emerald_dao'},
+    }
 
-local function Downgrade(ItemType)
-	local Chain=Chains[ItemType]
-	if not Chain then return false end
-	for Step=Chain.Index[ItemType]+1,#Chain.Items do
-		if Owned(Chain.Items[Step]) then return true end
-	end
-	return false
-end
+    local function hasItemOwned(itemType)
+        if getItem(itemType) then return true end
+        local armor = store.inventory.inventory.armor
+        if armor then
+            for _, a in armor do
+                if type(a) == 'table' and a.itemType == itemType then
+                    return true
+                end
+            end
+        end
+        return false
+    end
 
-local function Clear(Item)
-	if y(Item)=='table' then
-		Item.nextTier=nil
-		Item.tiered=nil
-		Item.prevTier=nil
-	end
-end
+    local function isDowngrade(itemType)
+        local chain = tierChains[itemType]
+        if not chain then return false end
+        local myIndex = chain.index[itemType]
+        for i = myIndex + 1, #chain.items do
+            if hasItemOwned(chain.items[i]) then return true end
+        end
+        return false
+    end
 
-local function Restore()
-	local Shop=aU.Controllers.BedwarsShop
-	if OldGetShop then
-		Shop.getShop=OldGetShop
-		OldGetShop=nil
-	end
-	if OldGetShopItem then
-		Shop.getShopItem=OldGetShopItem
-		OldGetShopItem=nil
-	end
-	if OldClientGet then
-		aU.Controllers.ClientScript.Get=OldClientGet
-		OldClientGet=nil
-	end
-	for Item,Flags in Saved do
-		Item.tiered=Flags.Tiered
-		Item.nextTier=Flags.Next
-		Item.prevTier=Flags.Prev
-	end
-	table.clear(Saved)
-	table.clear(Chains)
-end
+    local function shouldBlock(itemType)
+        if not tierChains[itemType] then return false end
+        if hasItemOwned(itemType) then return true end
+        if isDowngrade(itemType) then return true end
+        return false
+    end
 
-local function Setup()
-	local Shop=aU.Controllers.BedwarsShop
-	local ByType={}
-	for _,Item in Shop.ShopItems do
-		if y(Item)=='table' then
-			Saved[Item]={Tiered=Item.tiered,Next=Item.nextTier,Prev=Item.prevTier}
-			if Item.itemType then ByType[Item.itemType]=Item end
-		end
-	end
+    ShopTierBypass = vape.Categories.Utility:CreateModule({
+        Name = 'ShopTierBypass',
+        Function = function(callback)
+            if callback then
+                repeat task.wait() until store.shopLoaded or not ShopTierBypass.Enabled
+                if ShopTierBypass.Enabled then
+                    local itemsByType = {}
+                    for _, v in bedwars.Shop.ShopItems do
+                        savedTiered[v] = v.tiered
+                        savedNextTier[v] = v.nextTier
+                        savedPrevTier[v] = v.prevTier
+                        if v.itemType then
+                            itemsByType[v.itemType] = v
+                        end
+                    end
 
-	-- remember which tiers belong together so owned and lower tiers can still be refused
-	for _,Group in KnownTiers do
-		local Chain={Items={},Index={}}
-		for _,ItemType in Group do
-			if ByType[ItemType] then
-				b.insert(Chain.Items,ItemType)
-				Chain.Index[ItemType]=#Chain.Items
-			end
-		end
-		if #Chain.Items>1 then
-			for _,ItemType in Chain.Items do Chains[ItemType]=Chain end
-		end
-	end
+                    for _, group in knownTiers do
+                        local hasAny = false
+                        for _, it in group do
+                            if itemsByType[it] then
+                                hasAny = true
+                                break
+                            end
+                        end
+                        if hasAny then
+                            local chain = {items = {}, index = {}}
+                            for _, it in group do
+                                if itemsByType[it] then
+                                    table.insert(chain.items, it)
+                                    chain.index[it] = #chain.items
+                                end
+                            end
+                            if #chain.items > 1 then
+                                for _, it in chain.items do
+                                    tierChains[it] = chain
+                                end
+                            end
+                        end
+                    end
 
-	for Item in Saved do Clear(Item) end
+                    for _, v in bedwars.Shop.ShopItems do
+                        v.nextTier = nil
+                        v.tiered = nil
+                        v.prevTier = nil
+                    end
 
-	OldGetShop=Shop.getShop
-	Shop.getShop=function(...)
-		local Result={OldGetShop(...)}
-		if y(Result[1])=='table' then
-			for _,Item in Result[1] do Clear(Item) end
-		end
-		return unpack(Result)
-	end
+                    oldGetShop = bedwars.Shop.getShop
+                    bedwars.Shop.getShop = function(...)
+                        local res = {oldGetShop(...)}
+                        for i, v in res[1] do
+                            v.nextTier = nil
+                            v.tiered = nil
+                            v.prevTier = nil
+                        end
+                        return unpack(res)
+                    end
 
-	OldGetShopItem=Shop.getShopItem
-	Shop.getShopItem=function(ItemType,...)
-		local Result=OldGetShopItem(ItemType,...)
-		Clear(Result)
-		return Result
-	end
+                    oldGetShopItem = bedwars.Shop.getShopItem
+                    bedwars.Shop.getShopItem = function(itemType, ...)
+                        local result = oldGetShopItem(itemType, ...)
+                        if result then
+                            result.nextTier = nil
+                            result.tiered = nil
+                            result.prevTier = nil
+                        end
+                        return result
+                    end
 
-	local Client=aU.Controllers.ClientScript
-	OldClientGet=Client.Get
-	Client.Get=function(Self,Name,...)
-		local Remote=OldClientGet(Self,Name,...)
-		if Name~='BedwarsPurchaseItem' then return Remote end
-		return J({},{__index=function(_,Key)
-			local Value=Remote[Key]
-			if Key~='CallServerAsync' then
-				if y(Value)=='function' then
-					return function(_,...) return Value(Remote,...) end
-				end
-				return Value
-			end
-			return function(_,Data,...)
-				local Item=y(Data)=='table' and Data.shopItem or nil
-				if y(Item)=='table' and Item.itemType then
-					local ItemType=Item.itemType
-					if Chains[ItemType] then
-						local Lower=Downgrade(ItemType)
-						if Lower or Owned(ItemType) then
-							local Meta=aU.Instances.Items[ItemType]
-							local Label=y(Meta)=='table' and Meta.displayName or ItemType
-							Cat:CreateNotification('ShopTierBypass',(Lower and'Blocked downgrade: 'or'Already owned: ')..Label,3,'warning')
-							return {andThen=function() end}
-						end
-					end
-					Clear(Item)
-				end
-				return Remote:CallServerAsync(Data,...)
-			end
-		end})
-	end
-end
+                    oldClientGet = bedwars.Client.Get
+                    bedwars.Client.Get = function(self, name, ...)
+                        local remote = oldClientGet(self, name, ...)
+                        if name == 'BedwarsPurchaseItem' then
+                            local wrapper = {}
+                            setmetatable(wrapper, {
+                                __index = function(_, key)
+                                    if key == 'CallServerAsync' then
+                                        return function(_, data, ...)
+                                            if data and data.shopItem and data.shopItem.itemType then
+                                                local itemType = data.shopItem.itemType
+                                                local inChain = tierChains[itemType] ~= nil
+                                                local owned = hasItemOwned(itemType)
+                                                local downgrade = isDowngrade(itemType)
+                                                print('[ShopTierBypass] attempt: '..itemType..' | inChain='..tostring(inChain)..' owned='..tostring(owned)..' downgrade='..tostring(downgrade))
+                                                if shouldBlock(itemType) then
+                                                    local displayName = bedwars.ItemMeta[itemType] and bedwars.ItemMeta[itemType].displayName or itemType
+                                                    if downgrade then
+                                                        notif('ShopTierBypass', 'Blocked downgrade: '..displayName, 3, 'alert')
+                                                    else
+                                                        notif('ShopTierBypass', 'Already owned: '..displayName, 3, 'alert')
+                                                    end
+                                                    return {andThen = function() end}
+                                                end
+                                            end
+                                            print('[ShopTierBypass] sending to server: '..(data and data.shopItem and data.shopItem.itemType or 'unknown'))
+                                            if data and data.shopItem then
+                                                data.shopItem.prevTier = nil
+                                                data.shopItem.tiered = nil
+                                                data.shopItem.nextTier = nil
+                                            end
+                                            return remote:CallServerAsync(data, ...)
+                                        end
+                                    end
+                                    return remote[key]
+                                end
+                            })
+                            return wrapper
+                        end
+                        return remote
+                    end
 
-Module=Cat.Categories.Utility:CreateModule{
-	Name='ShopTierBypass',
-	Function=function(Enabled)
-		if Enabled then
-			-- the shop items load with the shop, so give them a moment
-			local Deadline=F()+10
-			repeat
-				local Shop=aU.Controllers.BedwarsShop
-				if y(Shop.ShopItems)=='table' and E(Shop.ShopItems)~=nil then break end
-				d.wait(0.1)
-			until not Module.Enabled or F()>Deadline
-			if not Module.Enabled then return end
-			local Ok,Err=B(Setup)
-			if not Ok then
-				G('[carfty] ShopTierBypass failed: '..z(Err))
-				B(Restore)
-				Cat:CreateNotification('ShopTierBypass','Could not hook the shop',5,'warning')
-				Module:Toggle(false)
-			end
-		else
-			B(Restore)
-		end
-	end,
-	Tooltip='Click any tier in the shop to buy it directly, skipping the earlier tiers. Refuses items you own and downgrades.'
-}
+                    debugConn = inputService.InputBegan:Connect(function(input, gpe)
+                        if gpe then return end
+                        if input.KeyCode == Enum.KeyCode.F5 and ShopTierBypass.Enabled then
+                            local lines = {'[ShopTierBypass Debug]'}
+                            table.insert(lines, 'shopLoaded: '..tostring(store.shopLoaded))
+                            table.insert(lines, '')
+                            table.insert(lines, 'Tier chains built:')
+                            local seen = {}
+                            for itemType, chain in tierChains do
+                                local id = tostring(chain)
+                                if not seen[id] then
+                                    seen[id] = true
+                                    local parts = {}
+                                    for _, it in chain.items do
+                                        local ownedMark = hasItemOwned(it) and '[OWNED]' or ''
+                                        table.insert(parts, it..ownedMark)
+                                    end
+                                    table.insert(lines, '  '..table.concat(parts, ' -> '))
+                                end
+                            end
+                            if not next(tierChains) then
+                                table.insert(lines, '  (empty - shopLoaded may be false, or itemType names dont match knownTiers)')
+                            end
+                            table.insert(lines, '')
+                            table.insert(lines, 'Inventory items:')
+                            for slot, item in store.inventory.inventory.items do
+                                table.insert(lines, '  ['..tostring(slot)..'] '..tostring(item.itemType))
+                            end
+                            local armor = store.inventory.inventory.armor
+                            if armor then
+                                table.insert(lines, 'Armor slots:')
+                                for _, a in armor do
+                                    if type(a) == 'table' then
+                                        table.insert(lines, '  '..tostring(a.itemType))
+                                    end
+                                end
+                            end
+                            table.insert(lines, '')
+                            table.insert(lines, 'Shop items still tiered (should be empty if bypass active):')
+                            local anyTiered = false
+                            for _, v in bedwars.Shop.ShopItems do
+                                if v.tiered ~= nil or v.nextTier ~= nil or v.prevTier ~= nil then
+                                    table.insert(lines, '  '..tostring(v.itemType)..' | tiered='..tostring(v.tiered)..' nextTier='..tostring(v.nextTier)..' prevTier='..tostring(v.prevTier))
+                                    anyTiered = true
+                                end
+                            end
+                            if not anyTiered then
+                                table.insert(lines, '  (none - tiered/nextTier/prevTier flags all cleared)')
+                            end
+                            local text = table.concat(lines, '\n')
+                            if setclipboard then setclipboard(text) end
+                            print(text)
+                            notif('ShopTierBypass', 'Debug dumped (F5) - check console/clipboard', 3, 'info')
+                        end
+                    end)
+
+                end
+            else
+                if oldGetShop then
+                    bedwars.Shop.getShop = oldGetShop
+                    oldGetShop = nil
+                end
+                if oldGetShopItem then
+                    bedwars.Shop.getShopItem = oldGetShopItem
+                    oldGetShopItem = nil
+                end
+                if oldClientGet then
+                    bedwars.Client.Get = oldClientGet
+                    oldClientGet = nil
+                end
+                if debugConn then
+                    debugConn:Disconnect()
+                    debugConn = nil
+                end
+                for i, v in savedTiered do
+                    i.tiered = v
+                end
+                for i, v in savedNextTier do
+                    i.nextTier = v
+                end
+                for i, v in savedPrevTier do
+                    i.prevTier = v
+                end
+                table.clear(savedNextTier)
+                table.clear(savedTiered)
+                table.clear(savedPrevTier)
+                table.clear(tierChains)
+            end
+        end,
+        Tooltip = 'Click any tier to buy it directly, skipping prerequisites. Blocks already-owned and downgrades.'
+    })
 end)(),
 ['Combat/ShopClicker']=(function()
 local Cat=ar.Cat
