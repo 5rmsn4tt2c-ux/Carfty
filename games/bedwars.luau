@@ -7208,7 +7208,759 @@ bk,bm=bg:WorldToViewportPoint(bj+k.new(0,1,0))if bi.Visible~=bm then bi.Visible=
 Visible=false b.insert(be.Free,bi)end end end))else b.clear(bd)b.clear(be.Free)be.Folder:ClearAllChildren()end end,Tooltip='Renders crops that are ready to harvest'}ba=a9:CreateColorSlider{Name=
 'Text Color',Function=function(bf,bg,bh)for bi,bj in bd do bj.TextColor3=m.fromHSV(bf,bg,bh)end end}bb=a9:CreateSlider{Name='Transparency',Min=0,Max=1,Default=0.5,Decimal=100,Function=function(bf)for
 bg,bh in bd do bh.BackgroundTransparency=bf end end}bc=a9:CreateSlider{Name='Scale',Min=0.1,Max=1.5,Default=1,Decimal=10,Function=function(bf)for bg,bh in bd do bh.TextSize=14*bf local bi=a7.Ui:
-Measure(bh.ContentText,bh.TextSize,bh.FontFace)bh.Size=o.fromOffset(bi.X+8,bi.Y+7)end end}end)(),['Render/ESP']=(function()local a7=ar.Cat local a8=K.Drawing local a9=w.CurrentCamera local ba local bb
+Measure(bh.ContentText,bh.TextSize,bh.FontFace)bh.Size=o.fromOffset(bi.X+8,bi.Y+7)end end}end)(),['Render/NameTags']=(function()
+local Player=M.Players.LocalPlayer
+local runService=M.RunService
+local Drawing={new=function(Class)return K.Drawing.new(Class)end}
+local gameCamera={WorldToViewportPoint=function(_,...)return w.CurrentCamera:WorldToViewportPoint(...)end}
+local whitelist={tag=function()return''end}
+
+-- levi's gui holder, friends colour event and category list
+local ColorUpdate=p.new'BindableEvent'
+local Gui=p.new'ScreenGui'
+Gui.Name='NameTags'
+Gui.IgnoreGuiInset=true
+Gui.ResetOnSpawn=false
+do
+	local PlayerGui=Player:FindFirstChildOfClass'PlayerGui'
+	if PlayerGui then Gui.Parent=PlayerGui else d.spawn(function()Gui.Parent=Player:WaitForChild'PlayerGui'end)end
+end
+ar.Cat:Clean(function()
+	Gui:Destroy()
+	ColorUpdate:Destroy()
+end)
+
+-- levi's entity library on top of carfty's: a list of entities plus added, removed and updated events
+local entitylib={List={},Events={}}
+local Found={}
+local ById={}
+local NextId=0
+local SyncConnection
+local function Signal()
+	local Event=p.new'BindableEvent'
+	return {
+		Event=Event,
+		Connect=function(_,Callback)
+			return Event.Event:Connect(function(Id)
+				local Ent=ById[Id]
+				if Ent then Callback(Ent) end
+			end)
+		end,
+		Fire=function(_,Ent)Event:Fire(Ent.Id)end,
+	}
+end
+entitylib.Events.EntityAdded=Signal()
+entitylib.Events.EntityRemoved=Signal()
+entitylib.Events.EntityUpdated=Signal()
+setmetatable(entitylib,{__index=function(_,Key)
+	if Key=='isAlive' then return aw.Alive end
+	if Key=='character' then return {RootPart=aw.RootPart}end
+end})
+entitylib.getEntityColor=function(ent)
+	ent=ent.Player
+	return ent and tostring(ent.TeamColor)~='White' and ent.TeamColor.Color or nil
+end
+local function Targetable(Source)
+	local Ok,Result=B(Source.TargetCheck)
+	return Ok and Result==true
+end
+local function Wrap(Source)
+	NextId+=1
+	local Root=Source.RootPart
+	local Humanoid=Source.Humanoid
+	local Ent={
+		Id=NextId,
+		Source=Source,
+		Player=Source.Player,
+		NPC=Source.NPC,
+		Character=Source.Character,
+		Humanoid=Humanoid,
+		RootPart=Root,
+		Health=Source.Health,
+		MaxHealth=Source.MaxHealth,
+		HipHeight=Humanoid.HipHeight+(Root.Size.Y/2)+(Humanoid.RigType==q.HumanoidRigType.R6 and 2 or 0),
+		Targetable=Targetable(Source),
+		Friend=false,
+	}
+	ById[Ent.Id]=Ent
+	return Ent
+end
+local function Alive(Source)
+	if y(Source)~='table' or Source.Self or not Source.Alive then return false end
+	local Character=Source.Character
+	return Character~=nil and Character.Parent~=nil and Source.RootPart~=nil and Source.Humanoid~=nil and Source.Humanoid.Health>0
+end
+local function Remove(Source,Ent)
+	Found[Source]=nil
+	local Index=b.find(entitylib.List,Ent)
+	if Index then b.remove(entitylib.List,Index)end
+	entitylib.Events.EntityRemoved:Fire(Ent)
+	d.delay(2,function()ById[Ent.Id]=nil end)
+end
+local function Sync(Silent)
+	for Source,Ent in Found do
+		if not Alive(Source)or Source.Character~=Ent.Character then Remove(Source,Ent)end
+	end
+	for _,Source in aw.Entities do
+		if Alive(Source)then
+			local Ent=Found[Source]
+			if not Ent then
+				Ent=Wrap(Source)
+				Found[Source]=Ent
+				b.insert(entitylib.List,Ent)
+				if not Silent then entitylib.Events.EntityAdded:Fire(Ent)end
+			else
+				local Health,Check=Source.Health,Targetable(Source)
+				if Ent.Health~=Health or Ent.Targetable~=Check then
+					Ent.Health=Health
+					Ent.MaxHealth=Source.MaxHealth
+					Ent.Targetable=Check
+					if not Silent then entitylib.Events.EntityUpdated:Fire(Ent)end
+				end
+			end
+		end
+	end
+end
+local function StartEntities()
+	if SyncConnection then return end
+	Sync(true)
+	local Last=0
+	SyncConnection=runService.Heartbeat:Connect(function()
+		if F()-Last<0.1 then return end
+		Last=F()
+		Sync(false)
+	end)
+end
+local function StopEntities()
+	if SyncConnection then
+		SyncConnection:Disconnect()
+		SyncConnection=nil
+	end
+	for Source,Ent in Found do
+		Found[Source]=nil
+		d.delay(2,function()ById[Ent.Id]=nil end)
+	end
+	b.clear(entitylib.List)
+end
+
+-- the game data levi's name tags reads: ranks, enchants, kit and armor icons
+local RankCache={}
+local EnchantImages
+local store=J({},{__index=function(_,Key)
+	if Key=='rank' then
+		return J({},{__index=function(_,Target)
+			return {async=function()
+				local Cached=RankCache[Target]
+				if Cached==nil then
+					local Ok,Result=B(function()return aU.Controllers.ClientScript:Get'FetchRanks':CallServer{Target.UserId}end)
+					Cached=Ok and y(Result)=='table'and y(Result[1])=='table'and Result[1].rankDivision or false
+					RankCache[Target]=Cached
+				end
+				return Cached or nil
+			end}
+		end})
+	end
+	if Key=='enchants' then
+		return J({},{__index=function(_,Target)
+			return {async=function()
+				if not EnchantImages then
+					EnchantImages={}
+					for _,Meta in aU.Instances.EnchantMeta do
+						EnchantImages[`StatusEffect_{(c.gsub(Meta.statusEffect,'_%d+$',''))}`]=Meta.image
+					end
+				end
+				local Character=Target.Character
+				local Image
+				if Character then
+					for Attribute in Character:GetAttributes()do
+						Image=EnchantImages[(c.gsub(Attribute,'_%d+$',''))]or Image
+					end
+				end
+				return Image
+			end}
+		end})
+	end
+	if Key=='inventories' then
+		return J({},{__index=function(_,Target)
+			local Ok,Inventory=B(aU.Controllers.InventoryUtil.getInventory,Target)
+			if not Ok or y(Inventory)~='table'then return nil end
+			local Armor={}
+			for _,Piece in Inventory.armor or{}do
+				local Meta=y(Piece)=='table'and aU.Instances.Items[Piece.itemType]
+				if Meta and Meta.armor and Meta.armor.slot~=nil then Armor[Meta.armor.slot+4]=Piece end
+			end
+			return {hand=Inventory.hand,armor=Armor}
+		end})
+	end
+end})
+local bedwars=J({},{__index=function(_,Key)
+	if Key=='getIcon'then
+		return function(Item)
+			local Meta=y(Item)=='table'and aU.Instances.Items[Item.itemType]
+			return Meta and Meta.image or''
+		end
+	end
+	if Key=='RankMeta'then
+		return J({},{__index=function(_,Rank)return aU.Instances.RankMeta[Rank]or{image=''}end})
+	end
+	if Key=='BedwarsKitMeta'then
+		return J({},{__index=function(_,Kit)return aU.Instances.BedwarsKitMeta[Kit]or{renderImage=''}end})
+	end
+end})
+local function getfontsize(text,size,font,bounds)
+	local Params=p.new'GetTextBoundsParams'
+	Params.Text=text
+	Params.Size=size
+	Params.Font=font
+	Params.Width=bounds.X
+	local Ok,Result=B(M.TextService.GetTextBoundsAsync,M.TextService,Params)
+	return Ok and Result or j.new(#text*size*0.5,size)
+end
+local function removeTags(str)
+	str = str:gsub('<br%s*/>', '\n')
+	return (str:gsub('<[^<>]->', ''))
+end
+
+-- start the entity list only while the module is on
+local Render=J({CreateModule=function(_,Definition)
+	local Original=Definition.Function
+	Definition.Function=function(Enabled)
+		if Enabled then StartEntities()end
+		Original(Enabled)
+		if not Enabled then StopEntities()end
+	end
+	return ar.Cat.Categories.Render:CreateModule(Definition)
+end},{__index=ar.Cat.Categories.Render})
+local vape=J({gui=Gui,ThreadFix=false,Categories=J({Render=Render,Friends={ColorUpdate={Event=ColorUpdate.Event}}},{__index=ar.Cat.Categories})},{__index=ar.Cat})
+
+    local NameTags
+    local Targets
+    local Color
+    local Background
+    local DisplayName
+    local Health
+    local Distance
+    local Equipment
+    local Rank
+    local Enchant
+    local DrawingToggle
+    local Scale
+    local FontOption
+    local Teammates
+    local DistanceCheck
+    local DistanceLimit
+    local Strings, Sizes, Reference = {}, {}, {}
+    local Folder = Instance.new('Folder')
+    Folder.Parent = vape.gui
+    local methodused
+
+    local Added = {
+    	Normal = function(ent)
+    		if not Targets.Players.Enabled and ent.Player then
+    			return
+    		end
+    		if not Targets.NPCs.Enabled and ent.NPC then
+    			return
+    		end
+    		if Teammates.Enabled and not ent.Targetable and not ent.Friend then
+    			return
+    		end
+
+    		local nametag = Instance.new('TextLabel')
+    		Strings[ent] = ent.Player
+    				and whitelist:tag(ent.Player, true, true) .. (DisplayName.Enabled and ent.Player.DisplayName or ent.Player.Name)
+    			or ent.Character.Name
+
+    		if Health.Enabled then
+    			local healthColor = Color3.fromHSV(math.clamp(ent.Health / ent.MaxHealth, 0, 1) / 2.5, 0.89, 0.75)
+    			Strings[ent] = Strings[ent]
+    				.. ' <font color="rgb('
+    				.. tostring(math.floor(healthColor.R * 255))
+    				.. ','
+    				.. tostring(math.floor(healthColor.G * 255))
+    				.. ','
+    				.. tostring(math.floor(healthColor.B * 255))
+    				.. ')">'
+    				.. math.round(ent.Health)
+    				.. '</font>'
+    		end
+
+    		if Distance.Enabled then
+    			Strings[ent] = '<font color="rgb(85, 255, 85)">[</font><font color="rgb(255, 255, 255)">%s</font><font color="rgb(85, 255, 85)">]</font> '
+    				.. Strings[ent]
+    		end
+
+    		if Equipment.Enabled then
+    			for i, v in {'Hand', 'Helmet', 'Chestplate', 'Boots', 'Kit'} do
+    				local Icon = Instance.new('ImageLabel')
+    				Icon.Name = v
+    				Icon.Size = UDim2.fromOffset(30, 30)
+    				Icon.Position = UDim2.fromOffset(-60 + (i * 30), -30)
+    				Icon.BackgroundTransparency = 1
+    				Icon.Image = ''
+    				Icon.Parent = nametag
+    			end
+    		end
+
+    		nametag.TextSize = 14 * Scale.Value
+    		nametag.FontFace = FontOption.Value
+    		local size =
+    			getfontsize(removeTags(Strings[ent]), nametag.TextSize, nametag.FontFace, Vector2.new(100000, 100000))
+    		nametag.Name = ent.Player and ent.Player.Name or ent.Character.Name
+    		nametag.Size = UDim2.fromOffset(size.X + 8, size.Y + 7)
+    		nametag.AnchorPoint = Vector2.new(0.5, 1)
+    		nametag.BackgroundColor3 = Color3.new()
+    		nametag.BackgroundTransparency = Background.Value
+    		nametag.BorderSizePixel = 0
+    		nametag.Visible = false
+    		nametag.Text = Strings[ent]
+    		nametag.TextColor3 = entitylib.getEntityColor(ent) or Color3.fromHSV(Color.Hue, Color.Sat, Color.Value)
+    		nametag.RichText = true
+    		nametag.Parent = Folder
+    		task.spawn(function()
+    			if Rank.Enabled and ent.Player then
+    				local Icon = Instance.new('ImageLabel')
+    				Icon.Name = 'RankIcon'
+    				Icon.Size = UDim2.fromOffset(30, 30)
+    				Icon.Position = UDim2.fromOffset(size.X + 10, -4)
+    				Icon.BackgroundTransparency = 1
+    				Icon.Image = store.rank[ent.Player]:async() and bedwars.RankMeta[store.rank[ent.Player]:async()].image
+    					or ''
+    				Icon.Parent = nametag
+    			end
+    		end)
+    		task.spawn(function()
+    			if Enchant.Enabled and ent.Player then
+    				local Icon = Instance.new('ImageLabel')
+    				Icon.Name = 'EnchantIcon'
+    				Icon.Size = UDim2.fromOffset(30, 30)
+    				Icon.Position = UDim2.fromOffset(-30, -4)
+    				Icon.BackgroundTransparency = 1
+    				Icon.Image = store.enchants[ent.Player]:async() or ''
+    				Icon.Parent = nametag
+    			end
+    		end)
+    		Reference[ent] = nametag
+    	end,
+    	Drawing = function(ent)
+    		if not Targets.Players.Enabled and ent.Player then
+    			return
+    		end
+    		if not Targets.NPCs.Enabled and ent.NPC then
+    			return
+    		end
+    		if Teammates.Enabled and not ent.Targetable and not ent.Friend then
+    			return
+    		end
+
+    		local nametag = {}
+    		nametag.BG = Drawing.new('Square')
+    		nametag.BG.Filled = true
+    		nametag.BG.Transparency = 1 - Background.Value
+    		nametag.BG.Color = Color3.new()
+    		nametag.BG.ZIndex = 1
+    		nametag.Text = Drawing.new('Text')
+    		nametag.Text.Size = 15 * Scale.Value
+    		nametag.Text.Font = 0
+    		nametag.Text.ZIndex = 2
+    		Strings[ent] = ent.Player
+    				and whitelist:tag(ent.Player, true) .. (DisplayName.Enabled and ent.Player.DisplayName or ent.Player.Name)
+    			or ent.Character.Name
+
+    		if Health.Enabled then
+    			Strings[ent] = Strings[ent] .. ' ' .. math.round(ent.Health)
+    		end
+
+    		if Distance.Enabled then
+    			Strings[ent] = '[%s] ' .. Strings[ent]
+    		end
+
+    		nametag.Text.Text = Strings[ent]
+    		nametag.Text.Color = entitylib.getEntityColor(ent) or Color3.fromHSV(Color.Hue, Color.Sat, Color.Value)
+    		nametag.BG.Size = Vector2.new(nametag.Text.TextBounds.X + 8, nametag.Text.TextBounds.Y + 7)
+    		Reference[ent] = nametag
+    	end,
+    }
+
+    local Removed = {
+    	Normal = function(ent)
+    		local v = Reference[ent]
+    		if v then
+    			Reference[ent] = nil
+    			Strings[ent] = nil
+    			Sizes[ent] = nil
+    			v:Destroy()
+    		end
+    	end,
+    	Drawing = function(ent)
+    		local v = Reference[ent]
+    		if v then
+    			Reference[ent] = nil
+    			Strings[ent] = nil
+    			Sizes[ent] = nil
+    			for _, obj in v do
+    				pcall(function()
+    					obj.Visible = false
+    					obj:Remove()
+    				end)
+    			end
+    		end
+    	end,
+    }
+
+    local Updated = {
+    	Normal = function(ent)
+    		local nametag = Reference[ent]
+    		if nametag then
+    			Sizes[ent] = nil
+    			Strings[ent] = ent.Player
+    					and whitelist:tag(ent.Player, true, true) .. (DisplayName.Enabled and ent.Player.DisplayName or ent.Player.Name)
+    				or ent.Character.Name
+
+    			if Health.Enabled then
+    				local healthColor = Color3.fromHSV(math.clamp(ent.Health / ent.MaxHealth, 0, 1) / 2.5, 0.89, 0.75)
+    				Strings[ent] = Strings[ent]
+    					.. ' <font color="rgb('
+    					.. tostring(math.floor(healthColor.R * 255))
+    					.. ','
+    					.. tostring(math.floor(healthColor.G * 255))
+    					.. ','
+    					.. tostring(math.floor(healthColor.B * 255))
+    					.. ')">'
+    					.. math.round(ent.Health)
+    					.. '</font>'
+    			end
+
+    			if Distance.Enabled then
+    				Strings[ent] = '<font color="rgb(85, 255, 85)">[</font><font color="rgb(255, 255, 255)">%s</font><font color="rgb(85, 255, 85)">]</font> '
+    					.. Strings[ent]
+    			end
+
+    			if Equipment.Enabled and store.inventories[ent.Player] then
+    				local kit = ent.Player:GetAttribute('PlayingAsKits')
+    				local inventory = store.inventories[ent.Player]
+    				nametag.Hand.Image = bedwars.getIcon(inventory.hand or {itemType = ''}, true)
+    				nametag.Helmet.Image = bedwars.getIcon(inventory.armor[4] or {itemType = ''}, true)
+    				nametag.Chestplate.Image = bedwars.getIcon(inventory.armor[5] or {itemType = ''}, true)
+    				nametag.Boots.Image = bedwars.getIcon(inventory.armor[6] or {itemType = ''}, true)
+    				nametag.Kit.Image = kit and bedwars.BedwarsKitMeta[kit].renderImage or ''
+    			end
+
+    			if Enchant.Enabled and nametag:FindFirstChild('EnchantIcon') then
+    				nametag.EnchantIcon.Image = store.enchants[ent.Player]:async() or ''
+    			end
+
+    			local size = getfontsize(removeTags(Strings[ent]), nametag.TextSize, nametag.FontFace, Vector2.new(100000, 100000))
+    			nametag.Size = UDim2.fromOffset(size.X + 8, size.Y + 7)
+    			nametag.Text = Strings[ent]
+    		end
+    	end,
+    	Drawing = function(ent)
+    		local nametag = Reference[ent]
+    		if nametag then
+    			if vape.ThreadFix then
+    				setthreadidentity(8)
+    			end
+    			Sizes[ent] = nil
+    			Strings[ent] = ent.Player
+    					and whitelist:tag(ent.Player, true) .. (DisplayName.Enabled and ent.Player.DisplayName or ent.Player.Name)
+    				or ent.Character.Name
+
+    			if Health.Enabled then
+    				Strings[ent] = Strings[ent] .. ' ' .. math.round(ent.Health)
+    			end
+
+    			if Distance.Enabled then
+    				Strings[ent] = '[%s] ' .. Strings[ent]
+    				nametag.Text.Text = entitylib.isAlive and string.format(Strings[ent], math.floor((entitylib.character.RootPart.Position - ent.RootPart.Position).Magnitude)) or Strings[ent]
+    			else
+    				nametag.Text.Text = Strings[ent]
+    			end
+
+    			nametag.BG.Size = Vector2.new(nametag.Text.TextBounds.X + 8, nametag.Text.TextBounds.Y + 7)
+    			nametag.Text.Color = entitylib.getEntityColor(ent) or Color3.fromHSV(Color.Hue, Color.Sat, Color.Value)
+    		end
+    	end,
+    }
+
+    local ColorFunc = {
+    	Normal = function(hue, sat, val)
+    		local color = Color3.fromHSV(hue, sat, val)
+    		for i, v in Reference do
+    			v.TextColor3 = entitylib.getEntityColor(i) or color
+    		end
+    	end,
+    	Drawing = function(hue, sat, val)
+    		local color = Color3.fromHSV(hue, sat, val)
+    		for i, v in Reference do
+    			v.Text.Color = entitylib.getEntityColor(i) or color
+    		end
+    	end,
+    }
+
+    local Loop = {
+    	Normal = function()
+    		local alive = entitylib.isAlive
+    		local localPosition = alive and entitylib.character.RootPart.Position
+    		for ent, nametag in Reference do
+    			local headPos, headVis
+    			local distance
+    			if alive and (DistanceCheck.Enabled or Distance.Enabled) then
+    				distance = (localPosition - ent.RootPart.Position).Magnitude
+    			end
+
+    			if DistanceCheck.Enabled then
+    				distance = distance or math.huge
+    				if distance < DistanceLimit.ValueMin or distance > DistanceLimit.ValueMax then
+    					nametag.Visible = false
+    					continue
+    				end
+    			end
+
+    			headPos, headVis = gameCamera:WorldToViewportPoint(ent.RootPart.Position + Vector3.new(0, ent.HipHeight + 1, 0))
+    			nametag.Visible = headVis
+    			if not headVis then
+    				continue
+    			end
+
+    			if Distance.Enabled then
+    				local mag = alive and math.floor(distance) or 0
+    				if Sizes[ent] ~= mag then
+    					nametag.Text = string.format(Strings[ent], mag)
+    					local ize = getfontsize(
+    						removeTags(nametag.Text),
+    						nametag.TextSize,
+    						nametag.FontFace,
+    						Vector2.new(100000, 100000)
+    					)
+    					nametag.Size = UDim2.fromOffset(ize.X + 8, ize.Y + 7)
+    					Sizes[ent] = mag
+    				end
+    			end
+    			nametag.Position = UDim2.fromOffset(headPos.X, headPos.Y)
+    		end
+    	end,
+    	Drawing = function()
+    		local alive = entitylib.isAlive
+    		local localPosition = alive and entitylib.character.RootPart.Position
+    		for ent, nametag in Reference do
+    			local headPos, headVis
+    			local distance
+    			if alive and (DistanceCheck.Enabled or Distance.Enabled) then
+    				distance = (localPosition - ent.RootPart.Position).Magnitude
+    			end
+
+    			if DistanceCheck.Enabled then
+    				distance = distance or math.huge
+    				if distance < DistanceLimit.ValueMin or distance > DistanceLimit.ValueMax then
+    					nametag.Text.Visible = false
+    					nametag.BG.Visible = false
+    					continue
+    				end
+    			end
+
+    			headPos, headVis = gameCamera:WorldToViewportPoint(ent.RootPart.Position + Vector3.new(0, ent.HipHeight + 1, 0))
+    			nametag.Text.Visible = headVis
+    			nametag.BG.Visible = headVis
+    			if not headVis then
+    				continue
+    			end
+
+    			if Distance.Enabled then
+    				local mag = alive and math.floor(distance) or 0
+    				if Sizes[ent] ~= mag then
+    					nametag.Text.Text = string.format(Strings[ent], mag)
+    					nametag.BG.Size = Vector2.new(nametag.Text.TextBounds.X + 8, nametag.Text.TextBounds.Y + 7)
+    					Sizes[ent] = mag
+    				end
+    			end
+    			nametag.BG.Position = Vector2.new(headPos.X - (nametag.BG.Size.X / 2), headPos.Y - nametag.BG.Size.Y)
+    			nametag.Text.Position = nametag.BG.Position + Vector2.new(4, 3)
+    		end
+    	end,
+    }
+
+    NameTags = vape.Categories.Render:CreateModule({
+    	Name = 'NameTags',
+    	Function = function(callback)
+    		if callback then
+    			methodused = DrawingToggle.Enabled and 'Drawing' or 'Normal'
+    			if Removed[methodused] then
+    				NameTags:Clean(entitylib.Events.EntityRemoved:Connect(Removed[methodused]))
+    			end
+    			if Added[methodused] then
+    				for _, v in entitylib.List do
+    					if Reference[v] then
+    						Removed[methodused](v)
+    					end
+    					Added[methodused](v)
+    				end
+    				NameTags:Clean(entitylib.Events.EntityAdded:Connect(function(ent)
+    					if Reference[ent] then
+    						Removed[methodused](ent)
+    					end
+    					Added[methodused](ent)
+    				end))
+    			end
+    			if Updated[methodused] then
+    				NameTags:Clean(entitylib.Events.EntityUpdated:Connect(Updated[methodused]))
+    				for _, v in entitylib.List do
+    					Updated[methodused](v)
+    				end
+    			end
+    			if ColorFunc[methodused] then
+    				NameTags:Clean(vape.Categories.Friends.ColorUpdate.Event:Connect(function()
+    					ColorFunc[methodused](Color.Hue, Color.Sat, Color.Value)
+    				end))
+    			end
+    			if Loop[methodused] then
+    				NameTags:Clean(runService.RenderStepped:Connect(Loop[methodused]))
+    			end
+    		else
+    			if Removed[methodused] then
+    				for i in Reference do
+    					Removed[methodused](i)
+    				end
+    			end
+    		end
+    	end,
+    	Tooltip = 'Renders nametags on entities through walls.'
+    })
+    Targets = NameTags:CreateTargets({
+    	Players = true,
+    	Function = function()
+    		if NameTags.Enabled then
+    			NameTags:Toggle()
+    			NameTags:Toggle()
+    		end
+    	end,
+    })
+    FontOption = NameTags:CreateFont({
+    	Name = 'Font',
+    	Blacklist = 'Arial',
+    	Function = function()
+    		if NameTags.Enabled then
+    			NameTags:Toggle()
+    			NameTags:Toggle()
+    		end
+    	end,
+    })
+    Color = NameTags:CreateColorSlider({
+    	Name = 'Player Color',
+    	Function = function(hue, sat, val)
+    		if NameTags.Enabled and ColorFunc[methodused] then
+    			ColorFunc[methodused](hue, sat, val)
+    		end
+    	end,
+    })
+    Scale = NameTags:CreateSlider({
+    	Name = 'Scale',
+    	Function = function()
+    		if NameTags.Enabled then
+    			NameTags:Toggle()
+    			NameTags:Toggle()
+    		end
+    	end,
+    	Default = 1,
+    	Min = 0.1,
+    	Max = 1.5,
+    	Decimal = 10,
+    })
+    Background = NameTags:CreateSlider({
+    	Name = 'Transparency',
+    	Function = function()
+    		if NameTags.Enabled then
+    			NameTags:Toggle()
+    			NameTags:Toggle()
+    		end
+    	end,
+    	Default = 0.5,
+    	Min = 0,
+    	Max = 1,
+    	Decimal = 10,
+    })
+    Health = NameTags:CreateToggle({
+    	Name = 'Health',
+    	Function = function()
+    		if NameTags.Enabled then
+    			NameTags:Toggle()
+    			NameTags:Toggle()
+    		end
+    	end,
+    })
+    Distance = NameTags:CreateToggle({
+    	Name = 'Distance',
+    	Function = function()
+    		if NameTags.Enabled then
+    			NameTags:Toggle()
+    			NameTags:Toggle()
+    		end
+    	end,
+    })
+    Rank = NameTags:CreateToggle({
+    	Name = 'Rank',
+    	Tooltip = "Displays player's rank",
+    })
+    Enchant = NameTags:CreateToggle({
+    	Name = 'Enchant',
+    	Tooltip = "Displays player's enchant",
+    	Default = true,
+    })
+    Equipment = NameTags:CreateToggle({
+    	Name = 'Equipment',
+    	Function = function()
+    		if NameTags.Enabled then
+    			NameTags:Toggle()
+    			NameTags:Toggle()
+    		end
+    	end,
+    })
+    DisplayName = NameTags:CreateToggle({
+    	Name = 'Use Displayname',
+    	Function = function()
+    		if NameTags.Enabled then
+    			NameTags:Toggle()
+    			NameTags:Toggle()
+    		end
+    	end,
+    	Default = true,
+    })
+    Teammates = NameTags:CreateToggle({
+    	Name = 'Priority Only',
+    	Function = function()
+    		if NameTags.Enabled then
+    			NameTags:Toggle()
+    			NameTags:Toggle()
+    		end
+    	end,
+    	Default = true,
+    })
+    DrawingToggle = NameTags:CreateToggle({
+    	Name = 'Drawing',
+    	Function = function()
+    		if NameTags.Enabled then
+    			NameTags:Toggle()
+    			NameTags:Toggle()
+    		end
+    	end,
+    })
+    DistanceCheck = NameTags:CreateToggle({
+    	Name = 'Distance Check',
+    	Function = function(callback)
+    		DistanceLimit.Object.Visible = callback
+    	end,
+    })
+    DistanceLimit = NameTags:CreateTwoSlider({
+    	Name = 'Player Distance',
+    	Min = 0,
+    	Max = 256,
+    	DefaultMin = 0,
+    	DefaultMax = 64,
+    	Darker = true,
+    	Visible = false,
+    })
+end)(),
+['Render/ESP']=(function()local a7=ar.Cat local a8=K.Drawing local a9=w.CurrentCamera local ba local bb
 ,bc,bd,be,bf,bg,bh,bi,bj,bk,bm,bn,bo,bp,bq,br,bs,bt,bu,bv,bw,bx,by,bz,bA,bB,bC,bD,bG local bH,bI,bJ,bK,bL,bM,bN,bO,bP,bQ,bR local bS={}local bT={}local bU={}local bV={}local bW={}local bX={}local bY={
 }local bZ={}local b_={}local b0=0 local b1=0 local b2=0 local b3=''local b4={}local b5={}local b6={}for b7=1,12 do b6[b7]=`Line{b7}`end local b7={}local b8={}for b9,ca in aU.Instances.EnchantMeta do
 b7[`StatusEffect_{(c.gsub(ca.statusEffect,'_%d+$',''))}`]=ca.image end local b9={}local ca local cb={Main={Class='Square',Filled=false,Thickness=1,Transparency=1,ZIndex=2},Border={Class='Square',Color
