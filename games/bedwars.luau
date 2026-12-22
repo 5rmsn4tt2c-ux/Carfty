@@ -2101,7 +2101,104 @@ cleardrawcache aM().isrenderobj=aK.Old.isrenderobj b.clear(aW)end aK.Mobile=((aO
 or false if aK.Mobile or not B(function()Drawing.new'Square':Remove()end)then aK.install()end return aK end)()BundlePause()K.Drawing=(function()local aK=K.Render local aL=if aK.Installed then((
 getgenv())).Drawing else Drawing local aM={}local aN=(function(aN)local aO=(aL.new)(aN)aM[aO]=true return aO end)local aO=cleardrawcache or function()for aO in aM do B(aO.Remove,aO)end b.clear(aM)end
 local aP=getrenderproperty or function(aP,aQ)return aP[aQ]end local aQ=isrenderobj or function(aQ)return aM[aQ]==true end local aR=setrenderproperty or function(aR,aS,aT)aR[aS]=aT end return{new=aN,
-Fonts=aL.Fonts,cleardrawcache=aO,getrenderproperty=aP,isrenderobj=aQ,setrenderproperty=aR}end)()BundlePause()local aK=(function()local aK=w.CurrentCamera return function(aL)local aM=M.UserInputService
+Fonts=aL.Fonts,cleardrawcache=aO,getrenderproperty=aP,isrenderobj=aQ,setrenderproperty=aR}end)()BundlePause()K.PearlPath=(function()local by={telepearl={Gravity=70},boba_pearl={Gravity=90},teleport_hat={
+Gravity=30,Lifetime=3}}local bz={}function bz.Spec(bA,bB,bC)local bD=by[bA]if not bD then return end local bE=bD.Gravity local bF=bD.Lifetime if bB and bB>=0 and bB<a.huge then bE=bB end if bC and bC>
+0 and bC<a.huge then bF=bC end return bE,bF end function bz.Resolve(bA,bB,bC,bD,bE,bF,bG,bH,bI)if not(a.abs(bB)<=50000 and a.abs(bC)<=50000 and a.abs(bD)<=50000)then return false end if not(a.abs(bE)
+<=10000 and a.abs(bF)<=10000 and a.abs(bG)<=10000 and a.abs(bI)<a.huge)then return false end if bE*bE+bF*bF+bG*bG>=1 then bA.X,bA.Y,bA.Z,bA.Time=bB,bC,bD,bI bA.VX,bA.VY,bA.VZ=bE,bF,bG bA.HasPrev,bA.
+HasVel=true,true return true end local bJ=bI-bA.Time if bA.HasPrev and bJ>=0.004 and bJ<=0.25 then local bK,bL,bM=bB-bA.X,bC-bA.Y,bD-bA.Z if bK*bK+bL*bL+bM*bM>=0.01 then local bN,bO,bP=bK/bJ,bL/bJ-0.5
+*bH*bJ,bM/bJ if a.abs(bO)<=10000 and a.abs(bN)<=10000 and a.abs(bP)<=10000 and bN*bN+bO*bO+bP*bP>=1 then bA.X,bA.Y,bA.Z,bA.Time=bB,bC,bD,bI bA.VX,bA.VY,bA.VZ=bN,bO,bP bA.HasVel=true return true end
+end end bA.X,bA.Y,bA.Z,bA.Time=bB,bC,bD,bI bA.HasPrev=true return bA.HasVel end function bz.Simulate(bA,bB,bC,bD,bE,bF,bG,bH,bI,bJ,bK,bL)bA.Count,bA.Landed,bA.Time=0,false,0 bA.NormalX,bA.NormalY,bA.
+NormalZ=0,1,0 if not(a.abs(bC)<=50000 and a.abs(bD)<=50000 and a.abs(bE)<=50000 and bI>=0 and bI<a.huge)then return end if not(a.abs(bF)<=10000 and a.abs(bG)<=10000 and a.abs(bH)<=10000)then return
+end local bM=a.clamp(bK,0.005,0.1)local bN=if bJ and bJ>0 then bJ else 5 local bO=if bL and bL>-a.huge then bL else bD-300 local bP=0.5*bI local bQ=bA.Points bQ[1],bQ[2],bQ[3]=bC,bD,bE bA.Count=1
+local bR,bS,bT=bC,bD,bE local bU=0 repeat local bV=a.min(bU+bM,bN)local bW=bC+bF*bV local bX=bD+bG*bV-bP*bV*bV local bY=bE+bH*bV local bZ,b_,b0=bW-bR,bX-bS,bY-bT local b1=bA.Count*3 local b2,b3,b4,b5=
+bB(bR,bS,bT,bZ,b_,b0)if b2 then b2=a.clamp(b2,0,1)bA.Landed=true bA.LandX,bA.LandY,bA.LandZ=bR+bZ*b2,bS+b_*b2,bT+b0*b2 bA.Time=bU+(bV-bU)*b2 bQ[b1+1],bQ[b1+2],bQ[b1+3]=bA.LandX,bA.LandY,bA.LandZ bA.
+Count+=1 local b6=a.sqrt(b3*b3+b4*b4+b5*b5)if b6>1e-4 then bA.NormalX,bA.NormalY,bA.NormalZ=b3/b6,b4/b6,b5/b6 end return end if bX<bO then if bS>bO and bS-bX>1e-5 then local b6=(bO-bS)/(bX-bS)bQ[b1+1]
+,bQ[b1+2],bQ[b1+3]=bR+bZ*b6,bO,bT+b0*b6 bA.Count+=1 end return end bQ[b1+1],bQ[b1+2],bQ[b1+3]=bW,bX,bY bA.Count+=1 bR,bS,bT=bW,bX,bY bU=bV until bU>=bN-1e-5 if bJ and bJ>0 then local bV=bA.Count*3 bA.
+Landed=true bA.LandX,bA.LandY,bA.LandZ=bQ[bV-2],bQ[bV-1],bQ[bV]bA.Time=bN end end function bz.Basis(bA,bB,bC)local bD=a.sqrt(bA*bA+bB*bB+bC*bC)if bD>1e-4 then bA,bB,bC=bA/bD,bB/bD,bC/bD else bA,bB,bC=
+0,1,0 end local bE,bF,bG=0,1,0 if a.abs(bB)>=0.9 then bE,bF,bG=1,0,0 end local bH,bI,bJ=bF*bC-bG*bB,bG*bA-bE*bC,bE*bB-bF*bA local bK=a.sqrt(bH*bH+bI*bI+bJ*bJ)if bK>1e-4 then bH,bI,bJ=bH/bK,bI/bK,bJ/bK
+else bH,bI,bJ=1,0,0 end return bH,bI,bJ,bB*bJ-bC*bI,bC*bH-bA*bJ,bA*bI-bB*bH end return bz end)()
+BundlePause()
+K.Boxes2=(function()local bx=K.Drawing local by=ar local bz={k.new(1,1,1),k.new(-1,1,1),k.new(1,-1,1),k.new(-1,-1,1),k.new(1,1,-1),k.new(-1,1,-1),k.new(1,-1,-1),k.new(-1,-1
+,-1)}local bA=m.fromRGB(0,0,0)local bB=m.fromRGB(255,255,255)local bC=m.fromRGB(168,167,170)local bD=j.new(1,0.5)local bE=j.new(0,1)local bF=o.new(0,-3,0.5,0)local bG=o.fromOffset(0,0)local bH=o.
+fromOffset(1,1)local bI=o.fromScale(1,1)local bJ=n.new(0,5)local bK=n.new(0,3)local bL by.Cat:Clean(function()if bL then bL:Destroy()bL=nil end end)local function EnsureHolder()if not bL or not bL.
+Parent then local bM=p.new'ScreenGui'bM.Name='Esp'bM.ResetOnSpawn=false bM.IgnoreGuiInset=true bM.Parent=M.Players.LocalPlayer:WaitForChild'PlayerGui'bL=bM end return bL end local function CreateShadow(bM)local bN=p.new'TextLabel'bN.
+BackgroundTransparency=1 bN.FontFace=bM.FontFace bN.Position=bH bN.RichText=bM.RichText bN.Size=bI bN.Text=bM.Text bN.TextColor3=bA bN.TextSize=bM.TextSize bN.ZIndex=0 bN.Parent=bM return bN end local 
+function SafeRemoveDrawing(bM)bM.Visible=false bM:Remove()end local function Label(bM,bN,bO)local bP local bQ local bR local bS local bT local bU local bV=false local bW=''local bX=false local bY=bM
+local bZ=1 local b_=0.6 local b0=false local b1=false local b2=''local b3=0 local b4=5 local b5,b6=a.huge,a.huge local b7=j.zero local b8 local function SyncIcon()if not bP then return end if b2~=''
+and b3>0 then if not bS then local b9=p.new'ImageLabel'b9.AnchorPoint=bD b9.BackgroundTransparency=1 b9.Position=bF b9.ScaleType=q.ScaleType.Fit b9.Parent=bP bS=b9 end local b9=bS if b9.Image~=b2 then
+b9.Image=b2 end b9.Size=o.fromOffset(b3,b3)if not b9.Visible then b9.Visible=true end local ca=8+b3 if bR and b4~=ca then b4=ca bR.PaddingLeft=n.new(0,ca)end else if bS and bS.Visible then bS.Visible=
+false end if bR and b4~=5 then b4=5 bR.PaddingLeft=bJ end end end local function Ensure()if bP then return bP end local b9=p.new'TextLabel'b9.AnchorPoint=j.new(0.5,bN)b9.AutomaticSize=q.AutomaticSize.
+XY b9.BackgroundColor3=bA b9.BackgroundTransparency=b_ b9.BorderSizePixel=0 b9.FontFace=by.Font b9.RichText=b0 b9.Size=bG b9.TextSize=14 b9.Text=bW b9.TextColor3=bY b9.TextStrokeTransparency=1 b9.
+Visible=bX if b5~=a.huge then b9.Position=o.fromOffset(b5,b6)end if bU then for ca,cb in bU do(b9)[ca]=cb end bU=nil end local ca=p.new'UIPadding'ca.PaddingLeft=bJ ca.PaddingRight=bJ ca.PaddingTop=bK
+ca.PaddingBottom=bK ca.Parent=b9 local cb=p.new'UIScale'cb.Scale=bZ cb.Parent=b9 b9.Parent=EnsureHolder()bP=b9 bQ=cb bR=ca if b2~=''and b3>0 then SyncIcon()end b7=b9.AbsoluteSize b8=b9:
+GetPropertyChangedSignal'AbsoluteSize':Connect(function()b7=b9.AbsoluteSize end)if b1 then bT=CreateShadow(b9)end return b9 end local function Apply(b9,ca,cb,cc)if bV then return end if b9 then bO()
+end if b9~=bX then bX=b9 if b9 then Ensure().Visible=true elseif bP then bP.Visible=false end end if not b9 then return end if cc~=nil and cc~=bY then bY=cc if bP then bP.TextColor3=cc end end if ca~=
+nil and cb~=nil then local cd,ce=a.floor(ca),a.floor(cb)if cd~=b5 or ce~=b6 then b5,b6=cd,ce if bP then bP.Position=o.fromOffset(cd,ce)end end end end local function GetSize()if b7.Y==0 and bP then b7
+=bP.AbsoluteSize end return b7 end local function SetIcon(b9,ca)if bV or(b9==b2 and ca==b3)then return end b2=b9 b3=ca SyncIcon()end local function Remove()bV=true bX=false bU=nil if b8 then b8:
+Disconnect()b8=nil end if bP then bP:Destroy()bP=nil bQ=nil bR=nil bS=nil bT=nil end end return J({Apply=Apply,SetIcon=SetIcon,GetSize=GetSize,Remove=Remove},{__newindex=function(b9,ca,cb)if bV then
+return end if ca=='Position'then local cc,cd=a.floor(cb.X),a.floor(cb.Y)if cc~=b5 or cd~=b6 then b5,b6=cc,cd if bP then bP.Position=o.fromOffset(cc,cd)end end elseif ca=='Visible'then if cb then bO()
+end if cb~=bX then bX=cb if cb then Ensure().Visible=true elseif bP then bP.Visible=false end end elseif ca=='Color'then if cb~=bY then bY=cb if bP then bP.TextColor3=cb end end elseif ca=='Text'then
+if cb~=bW then bW=cb if bP then bP.Text=cb if bT then bT.Text=cb end end end elseif ca=='Scale'then if cb~=bZ then bZ=cb if bQ then bQ.Scale=cb end end elseif ca=='BackgroundTransparency'then if cb~=
+b_ then b_=cb if bP then bP.BackgroundTransparency=cb end end elseif ca=='RichText'then if cb~=b0 then b0=cb if bP then bP.RichText=cb if bT then bT.RichText=cb end end end elseif ca=='Shadow'then
+local cc=cb==true if cc==b1 then return end b1=cc if bP then if cc and not bT then bT=CreateShadow(bP)elseif bT then bT.Visible=cc end end elseif bP then(bP)[ca]=cb if bT and(ca=='FontFace'or ca==
+'TextSize')then(bT)[ca]=cb end else if not bU then bU={}end(bU)[ca]=cb end end,__index=function(b9,ca)if ca=='Size'then return GetSize()elseif ca=='Text'then return bW elseif ca=='Visible'then return
+bX elseif ca=='Color'then return bY elseif ca=='Scale'then return bZ elseif ca=='BackgroundTransparency'then return b_ elseif ca=='RichText'then return b0 elseif ca=='Shadow'then return b1 end return
+nil end})end local function MakeIcon(bM)local bN=24*bM local bO=p.new'ImageLabel'bO.AnchorPoint=bE bO.BackgroundTransparency=1 bO.Size=o.fromOffset(bN,bN)bO.Visible=false bO.Parent=EnsureHolder()
+return bO end local function EnsureIcons(bM,bN)if bM.Dead then return bM.Icons end bM.Hidden=false local bO=bM.Icons for bP=1,6 do if not D(bO,bP)then rawset(bO,bP,MakeIcon(bN))end end return bM.Icons
+end local bM={__index=function(bM,bN)if bM.Dead then return nil end if bN=='Back'then local bO=bx.new'Square'bO.Filled=true bO.Color=bA bO.ZIndex=1 bO.Visible=false rawset(bM,'Back',bO)bM.Hidden=false
+return bO elseif bN=='Fill'then local bO=bx.new'Square'bO.Filled=true bO.ZIndex=2 bO.Visible=false rawset(bM,'Fill',bO)bM.Hidden=false return bO end return nil end}local function EnsureLines(bN,bO)
+local bP=bN.Lines local bQ=#bP if bQ>=bO or bN.Dead then return end local bR=bN.Outlines local bS=bN.Thickness local bT=bS+2 if not bN.LineCoords then bN.LineCoords=b.create(32,a.huge)end for bU=bQ+1,
+bO do local bV=bx.new'Line'bV.Thickness=bT bV.Color=bA bV.ZIndex=1 bV.Visible=false local bW=bx.new'Line'bW.Thickness=bS bW.ZIndex=2 bW.Visible=false bR[bU]=bV bP[bU]=bW end end local function Make()
+local bN={}local bO={}local bP local function Show()bP.Hidden=false end local bQ=(J({},{__index=function(bQ,bR)if bP.Dead then return nil end if y(bR)=='number'and bR>=1 and bR<=6 then local bS=
+MakeIcon(1)rawset(bQ,bR,bS)bP.Hidden=false return bS end return nil end}))bP=(J({Lines=bN,Outlines=bO,Name=Label(bB,1,Show),Distance=Label(bC,0,Show),Vitals=Label(bB,0,Show),Icons=bQ,Ring=nil,Dot=nil,
+DotOn=false,DotX=a.huge,DotY=a.huge,DotSize=0,DotColor=nil,Used=0,Hidden=true,Dead=false,Thickness=1,Style=nil,Color=nil,X0=a.huge,Y0=a.huge,X1=a.huge,Y1=a.huge,BarOn=false,BarX=a.huge,BarY0=a.huge,
+BarY1=a.huge,BarH=-1,BarW=-1,BarFillH=-1,BarRatio=-1,LineCoords=nil},bM))return bP end local function Hide(bN)if bN.Dead or bN.Hidden then return end local bO=bN.Lines local bP=bN.Outlines for bQ=1,#
+bO do local bR=bO[bQ]if bR.Visible then bR.Visible=false end local bS=bP[bQ]if bS.Visible then bS.Visible=false end end local bQ=D(bN,'Back')local bR=D(bN,'Fill')if bN.BarOn or(bQ and bQ.Visible)or(bR
+and bR.Visible)then if bQ and bQ.Visible then bQ.Visible=false end if bR and bR.Visible then bR.Visible=false end bN.BarOn=false end if bN.DotOn then local bS=bN.Ring local bT=bN.Dot if bS then bS.
+Visible=false end if bT then bT.Visible=false end bN.DotOn=false end bN.Name.Apply(false)bN.Distance.Apply(false)bN.Vitals.Apply(false)for bS,bT in bN.Icons do if bT.Visible then bT.Visible=false end
+end bN.Used=0 bN.Style=nil bN.Color=nil bN.X0=a.huge bN.BarX=a.huge bN.BarY0=a.huge bN.BarY1=a.huge bN.BarH=-1 bN.BarW=-1 bN.BarFillH=-1 bN.BarRatio=-1 bN.Hidden=true end local function Destroy(bN)if
+bN.Dead then return end bN.Dead=true bN.Hidden=true for bO,bP in bN.Lines do B(SafeRemoveDrawing,bP)end for bO,bP in bN.Outlines do B(SafeRemoveDrawing,bP)end b.clear(bN.Lines)b.clear(bN.Outlines)
+local bO=D(bN,'Back')if bO then B(SafeRemoveDrawing,bO)end local bP=D(bN,'Fill')if bP then B(SafeRemoveDrawing,bP)end local bQ=D(bN,'Ring')if bQ then B(SafeRemoveDrawing,bQ)end local bR=D(bN,'Dot')if
+bR then B(SafeRemoveDrawing,bR)end bN.Name:Remove()bN.Distance:Remove()bN.Vitals:Remove()for bS,bT in bN.Icons do bT:Destroy()end b.clear(bN.Icons)end local function Thickness(bN,bO)if bN.Dead or bN.
+Thickness==bO then return end bN.Thickness=bO local bP=bO+2 local bQ=bN.Lines local bR=bN.Outlines for bS=1,#bQ do bQ[bS].Thickness=bO bR[bS].Thickness=bP end end local function Dot(bN,bO,bP,bQ,bR,bS)
+if bN.Dead then return end local bT=D(bN,'Dot')if not bO and not bT then return end local bU if not bT then bU=bx.new'Circle'bU.Filled=true bU.Color=bA bU.NumSides=20 bU.ZIndex=1 bU.Visible=false
+local bV=bx.new'Circle'bV.Filled=true bV.NumSides=20 bV.ZIndex=2 bV.Visible=false bN.Ring,bN.Dot=bU,bV bT=bV else bU=bN.Ring end local bV=bT if bN.DotOn~=bO then bN.DotOn=bO bU.Visible=bO bV.Visible=
+bO end if not bO then return end if bN.DotX~=bP or bN.DotY~=bQ then bN.DotX,bN.DotY=bP,bQ local bW=j.new(bP,bQ)bU.Position=bW bV.Position=bW end if bN.DotSize~=bR then bN.DotSize=bR bU.Radius=bR+1 bV.
+Radius=bR end if bN.DotColor~=bS then bN.DotColor=bS bV.Color=bS end bN.Hidden=false end local function Place(bN,bO,bP,bQ,bR,bS)local bT=bN.LineCoords local bU=(bO-1)*4 if bT and bT[bU+1]==bP and bT[
+bU+2]==bQ and bT[bU+3]==bR and bT[bU+4]==bS then return end if bT then bT[bU+1],bT[bU+2],bT[bU+3],bT[bU+4]=bP,bQ,bR,bS end local bV,bW if bQ==bS then bV,bW=a.clamp(bR-bP,-1,1),0 elseif bP==bR then bV,
+bW=0,a.clamp(bS-bQ,-1,1)else local bX,bY=bR-bP,bS-bQ local bZ=a.max(a.sqrt(bX*bX+bY*bY),1)bV,bW=bX/bZ,bY/bZ end local bX=bN.Lines[bO]local bY=bN.Outlines[bO]bX.From=j.new(bP,bQ)bX.To=j.new(bR,bS)bY.
+From=j.new(bP-bV,bQ-bW)bY.To=j.new(bR+bV,bS+bW)end local function Shape(bN,bO,bP,bQ,bR,bS)if bN.Dead then return 0 end local bT=if bO=='Full'then 4 else 8 EnsureLines(bN,bT)bN.Hidden=false if bN.Style
+==bO and bN.X0==bP and bN.Y0==bQ and bN.X1==bR and bN.Y1==bS then return bT end bN.Style,bN.X0,bN.Y0,bN.X1,bN.Y1=bO,bP,bQ,bR,bS if bO=='Full'then Place(bN,1,bP,bQ,bR,bQ)Place(bN,2,bP,bS,bR,bS)Place(bN
+,3,bP,bQ,bP,bS)Place(bN,4,bR,bQ,bR,bS)return 4 end if bO=='Rounded'then local bU=a.max(1,a.min(5,(bR-bP)*0.25,(bS-bQ)*0.25))Place(bN,1,bP+bU,bQ,bR-bU,bQ)Place(bN,2,bP+bU,bS,bR-bU,bS)Place(bN,3,bP,bQ+
+bU,bP,bS-bU)Place(bN,4,bR,bQ+bU,bR,bS-bU)Place(bN,5,bP,bQ+bU,bP+bU,bQ)Place(bN,6,bR-bU,bQ,bR,bQ+bU)Place(bN,7,bP,bS-bU,bP+bU,bS)Place(bN,8,bR-bU,bS,bR,bS-bU)return 8 end local bU=a.max(3,a.min(bR-bP,
+bS-bQ)*0.25)Place(bN,1,bP,bQ,bP+bU,bQ)Place(bN,2,bP,bQ,bP,bQ+bU)Place(bN,3,bR,bQ,bR-bU,bQ)Place(bN,4,bR,bQ,bR,bQ+bU)Place(bN,5,bP,bS,bP+bU,bS)Place(bN,6,bP,bS,bP,bS-bU)Place(bN,7,bR,bS,bR-bU,bS)Place(
+bN,8,bR,bS,bR,bS-bU)return 8 end local bN=b.create(8,0)local bO=b.create(8,0)local bP=b.create(8,0)local bQ={1,3,5,7,1,2,5,6,1,2,3,4}local bR={2,4,6,8,3,4,7,8,5,6,7,8}local function Camera()local bS
+local bT local bU local bV=-1 local bW,bX,bY=0,0,0 local bZ,b_,b0=1,0,0 local b1,b2,b3=0,1,0 local b4,b5,b6=0,0,-1 local b7,b8=0,0 local b9,ca=0,0 local cb=1 local cc={Changed=true,Position=k.zero,
+UpVector=k.yAxis,ViewSize=j.zero,VX=0,VY=0}function cc.Update(cd)local ce=cd.CFrame local cf=cd.ViewportSize local cg=cd.FieldOfView if cd==bS and ce==bT and cf==bU and cg==bV then cc.Changed=false
+return false end bS,bT,bU,bV=cd,ce,cf,cg cc.Changed=true cc.ViewSize=cf b7,b8=cf.X,cf.Y cc.VX,cc.VY=b7,b8 b9,ca=b7*0.5,b8*0.5 cb=ca/a.tan(a.rad(cg)*0.5)local ch,ci,cj,ck,cl,cm,cn,co,cp bW,bX,bY,ch,ci,
+cj,ck,cl,cm,cn,co,cp=ce:GetComponents()bZ,b_,b0=ch,ck,cn b1,b2,b3=ci,cl,co b4,b5,b6=-cj,-cm,-cp cc.Position=ce.Position cc.UpVector=ce.UpVector return true end function cc.Point(cd,ce,cf)local cg,ch,
+ci=cd-bW,ce-bX,cf-bY local cj=cg*b4+ch*b5+ci*b6 if cj<=0.1 then return 0,0,cj end local ck=cb/cj return b9+(cg*bZ+ch*b_+ci*b0)*ck,ca-(cg*b1+ch*b2+ci*b3)*ck,cj end function cc.BoxBounds(cd,ce,cf)local
+cg,ch,ci,cj,ck,cl,cm,cn,co,cp,cq,cr=cd:GetComponents()local cs,N,O=cg-bW,ch-bX,ci-bY local P,Q,R=ce.X*0.5,ce.Y*0.5,ce.Z*0.5 local S=cs*b4+N*b5+O*b6 if S+P+Q+R<=0.1 then return nil,nil,nil,nil end
+local T=(cj*b4+cm*b5+cp*b6)*P local U=(ck*b4+cn*b5+cq*b6)*Q local V=(cl*b4+co*b5+cr*b6)*R local W=a.abs(T)+a.abs(U)+a.abs(V)if S+W<=0.1 then return nil,nil,nil,nil end local X=(cj*bZ+cm*b_+cp*b0)*P
+local Y=(cj*b1+cm*b2+cp*b3)*P local _=(ck*bZ+cn*b_+cq*b0)*Q local ct=(ck*b1+cn*b2+cq*b3)*Q local cu=(cl*bZ+co*b_+cr*b0)*R local cv=(cl*b1+co*b2+cr*b3)*R local cw=cs*bZ+N*b_+O*b0 local cx=cs*b1+N*b2+O*
+b3 local cy,cz=a.huge,-a.huge local cA,cB=a.huge,-a.huge if S-W>0.1 then for cC=-1,1,2 do local cD=cw+cC*X local cE=cx+cC*Y local cF=S+cC*T for cG=-1,1,2 do local cH=cD+cG*_ local cI=cE+cG*ct local cJ
+=cF+cG*U local cK=cb/(cJ-V)local cL=(cH-cu)*cK local cM=(cI-cv)*cK if cL<cy then cy=cL end if cL>cz then cz=cL end if cM<cA then cA=cM end if cM>cB then cB=cM end local cN=cb/(cJ+V)local cO=(cH+cu)*cN
+local cP=(cI+cv)*cN if cO<cy then cy=cO end if cO>cz then cz=cO end if cP<cA then cA=cP end if cP>cB then cB=cP end end end else local cC=0 for cD=-1,1,2 do local cE=cw+cD*X local cF=cx+cD*Y local cG=
+S+cD*T for cH=-1,1,2 do local cI=cE+cH*_ local cJ=cF+cH*ct local cK=cG+cH*U cC+=1 local cL=cK-V local cM=cI-cu local cN=cJ-cv bN[cC],bO[cC],bP[cC]=cM,cN,cL if cL>0.1 then local cO=cb/cL local cP,cQ=cM
+*cO,cN*cO if cP<cy then cy=cP end if cP>cz then cz=cP end if cQ<cA then cA=cQ end if cQ>cB then cB=cQ end end cC+=1 local cO=cK+V local cP=cI+cu local cQ=cJ+cv bN[cC],bO[cC],bP[cC]=cP,cQ,cO if cO>0.1
+then local cR=cb/cO local cS,cT=cP*cR,cQ*cR if cS<cy then cy=cS end if cS>cz then cz=cS end if cT<cA then cA=cT end if cT>cB then cB=cT end end end end local cD=cb*10 for cE=1,12 do local cF,cG=bQ[cE]
+,bR[cE]local cH,cI=bP[cF],bP[cG]if(cH>0.1)~=(cI>0.1)then local cJ=(0.1-cH)/(cI-cH)local cK=(bN[cF]+(bN[cG]-bN[cF])*cJ)*cD local cL=(bO[cF]+(bO[cG]-bO[cF])*cJ)*cD if cK<cy then cy=cK end if cK>cz then
+cz=cK end if cL<cA then cA=cL end if cL>cB then cB=cL end end end if cy==a.huge then return nil,nil,nil,nil end end local cC=b9+cy local cD=b9+cz local cE=ca-cB local cF=ca-cA if cD<0 or cC>b7 or cF<0
+or cE>b8 then return nil,nil,nil,nil end local cG=cf or 0 return a.floor(cC)-cG,a.floor(cE)-cG,a.ceil(cD)+cG,a.ceil(cF)+cG end function cc.CornersBounds(cd,ce,cf)local cg,ch,ci=ce.X-bW,ce.Y-bX,ce.Z-bY
+if cg*b4+ch*b5+ci*b6+cf<=0.1 then return nil,nil,nil,nil end local cj=#cd local ck=true local cl=false for cm,cn in cd do local co,cp,cq=cn.X-bW,cn.Y-bX,cn.Z-bY local cr=co*b4+cp*b5+cq*b6 local cs=co*
+bZ+cp*b_+cq*b0 local ct=co*b1+cp*b2+cq*b3 bN[cm],bO[cm],bP[cm]=cs,ct,cr if cr>0.1 then cl=true else ck=false end end if not cl then return nil,nil,nil,nil end local cm,cn=a.huge,-a.huge local co,cp=a.
+huge,-a.huge for cq=1,cj do local cr=bP[cq]if cr>0.1 then local cs=cb/cr local ct=bN[cq]*cs local cu=bO[cq]*cs if ct<cm then cm=ct end if ct>cn then cn=ct end if cu<co then co=cu end if cu>cp then cp=
+cu end end end if not ck then local cq=cb*10 for cr=1,cj do local cs=bP[cr]if cs>0.1 then local ct,cu=bN[cr],bO[cr]for cv=1,cj do local cw=bP[cv]if cw<=0.1 then local cx=(0.1-cs)/(cw-cs)local cy=(ct+(
+bN[cv]-ct)*cx)*cq local cz=(cu+(bO[cv]-cu)*cx)*cq if cy<cm then cm=cy end if cy>cn then cn=cy end if cz<co then co=cz end if cz>cp then cp=cz end end end end end end local cq=b9+cm local cr=b9+cn
+local cs=ca-cp local ct=ca-co if cr<0 or cq>b7 or ct<0 or cs>b8 then return nil,nil,nil,nil end return a.floor(cq),a.floor(cs),a.ceil(cr),a.ceil(ct)end return cc end return{Edges=bz,Make=Make,Camera=
+Camera,EnsureIcons=EnsureIcons,Hide=Hide,Destroy=Destroy,Thickness=Thickness,Dot=Dot,Shape=Shape}end)()
+BundlePause()
+local aK=(function()local aK=w.CurrentCamera return function(aL)local aM=M.UserInputService
 .TouchEnabled and aK.ViewportSize/2 or M.UserInputService:GetMouseLocation()local aN,aO=a.huge for aP,aQ in aL:GetChildren()do if aQ:IsA'BasePart'then local aR,aS=aK:WorldToViewportPoint(aQ.Position)
 if aS then local aT,aU=aR.X-aM.X,aR.Y-aM.Y local aV=aT*aT+aU*aU if aV<aN then aO,aN=aQ,aV end end end end return aO end end)()BundlePause()local aL=(function()local aL=ar.Cat local aM=M.Players.
 LocalPlayer local aN=w.CurrentCamera local aO={}aO.__index=aO aO.new=function()local aP=p.new'ImageLabel'aP.Size=o.fromOffset(24,24)aP.AnchorPoint=j.new(0.5,0.5)aP.BackgroundTransparency=1 aP.
@@ -8013,6 +8110,111 @@ local vape=J({gui=Gui,ThreadFix=false,Categories=J({Render=Render,Friends={Color
     	Visible = false,
     })
 end)(),
+['Render/GeneratorESP']=(function()local cs=ar.Cat local ct=M local cu=K.Boxes2 local cv local cw,
+cx,cy,cz,cA,cB,cC local cD,cE,cF,cG,cH,cI,cJ local cK=m.new(1,1,1)local cL=k.new(3,3,3)local cN=j.new(0.5,0.5)local cO=j.new(1,0.5)local cP=j.new(0,0.5)local cQ={iron='Iron',diamond='Diamond',emerald=
+'Emerald'}local cR={}local cS={}local cT local cY={}local cZ={iron=m.fromRGB(220,224,232),diamond=m.fromRGB(95,210,255),emerald=m.fromRGB(80,235,130)}local c_=cu.Camera()local c0=0 local c1=true local
+c2=0 local c3,c4,c5=-1,-1,-1 local c6=cK local c7=m.fromHSV(0,0,0.85)local c8=1 local c9=1 local da=true local function Sync()if not cI then return end local db=cA.Enabled local dc=cF.Enabled cB.
+Object.Visible=db cC.Object.Visible=db cG.Object.Visible=dc cH.Object.Visible=dc cI.Object.Visible=dc end local function RefreshStyleCache()if not(cE and cC and cB and cD)then return end local db=cE.
+Value c7=m.fromHSV(cC.Hue,cC.Sat,cC.Value)c9=db c8=db*cB.Value da=cD.Enabled end local function Style(db)local dc=db.Slot local dd=dc.Name local de=dc.Distance local df=dc.Vitals dd.
+BackgroundTransparency=1 dd.AnchorPoint=cN dd.Shadow=da dd.Scale=c9 dd.Color=cK de.BackgroundTransparency=1 de.AnchorPoint=cO de.Shadow=da de.Scale=c8 de.Color=c7 df.BackgroundTransparency=1 df.
+AnchorPoint=cP df.Shadow=da df.Scale=c9 df.Color=cK end local function Restyle()c0+=1 RefreshStyleCache()for db,dc in cR do Style(dc)end end local function DestroyTag(db,dc)if dc.AncestryConn then dc.
+AncestryConn:Disconnect()dc.AncestryConn=nil end cu.Destroy(dc.Slot)cR[db]=nil end local function DestroyCompact()if cT then cT:Destroy()cT=nil end b.clear(cY)end local function EnsureCompact()if cT
+and cT.Parent then return end local db=p.new'ScreenGui'db.Name='GeneratorViewer'db.ResetOnSpawn=false db.IgnoreGuiInset=true local dc=p.new'Frame'dc.Name='Panel'dc.AnchorPoint=j.new(0,1)dc.
+AutomaticSize=q.AutomaticSize.XY dc.Position=o.new(0,14,1,-18)dc.BackgroundColor3=m.fromRGB(16,17,22)dc.BackgroundTransparency=0.25 dc.BorderSizePixel=0 dc.Parent=db local dd=p.new'UICorner'dd.
+CornerRadius=n.new(0,6)dd.Parent=dc local de=p.new'UIPadding'de.PaddingLeft=n.new(0,8)de.PaddingRight=n.new(0,8)de.PaddingTop=n.new(0,6)de.PaddingBottom=n.new(0,6)de.Parent=dc local df=p.new
+'UIListLayout'df.SortOrder=q.SortOrder.LayoutOrder df.Padding=n.new(0,2)df.Parent=dc for dg,dh in{'emerald','diamond','iron'}do local di=p.new'TextLabel'di.Name=dh di.LayoutOrder=dg di.AutomaticSize=q
+.AutomaticSize.XY di.BackgroundTransparency=1 di.Font=q.Font.GothamMedium di.TextSize=12 di.TextXAlignment=q.TextXAlignment.Left di.TextColor3=cZ[dh]or cK di.Text=`{cQ[dh]}: 0`di.Parent=dc cY[dh]=di
+end db.Parent=M.Players.LocalPlayer:WaitForChild'PlayerGui'cT=db end local function UpdateCompact(db)if not(cJ and cJ.Enabled)then DestroyCompact()return end EnsureCompact()local dc={iron=cw.Enabled,diamond=cx.Enabled,emerald=cy.Enabled}
+local dd={iron=0,diamond=0,emerald=0}local de={iron=0,diamond=0,emerald=0}local df={iron=a.huge,diamond=a.huge,emerald=a.huge}for dg,dh in cR do local di=dh.Kind if dc[di]and dh.InWorld then dd[di]=(
+dd[di]or 0)+1 de[di]=(de[di]or 0)+dh.CachedAmount if db then local dj=(db-dh.Pos).Magnitude if dj<df[di]then df[di]=dj end end end end for dg,dh in{'emerald','diamond','iron'}do local di=cY[dh]if di
+then local dj=dc[dh]==true di.Visible=dj if dj then local dk=if df[dh]<a.huge then` \194\183 {a.floor(df[dh])}m`else''di.Text=`{cQ[dh]} ({dd[dh]}): x{de[dh]}{dk}`end end end end local function 
+ClearAll()DestroyCompact()for db,dc in cR do DestroyTag(db,dc)end for db,dc in cS do if dc.Conn then dc.Conn:Disconnect()dc.Conn=nil end cS[db]=nil end end local function ReadBounds(db)if db:IsA
+'Model'then local dc=db.PrimaryPart if dc then local dd=dc.Size return true,dc.CFrame,dd,dc.Position,dd.Y*0.5 end local dd,de=db:GetBoundingBox()if de==k.zero then return false,l.identity,cL,k.zero,0
+end return true,dd,de,dd.Position,de.Y*0.5 end if db:IsA'BasePart'then local dc=db.Size return true,db.CFrame,dc,db.Position,dc.Y*0.5 end if db:IsA'CFrameValue'then local dc=db:GetAttribute'position'
+local dd=if x(dc)=='Vector3'then l.new(dc)else db.Value return true,dd,cL,dd.Position,1.5 end return false,l.identity,cL,k.zero,0 end local function AddGenerator(db,dc)if cR[db]then return end local
+dd,de,df,dg,dh=ReadBounds(db)if not dd then return end local di=db:IsA'Model'or db:IsA'BasePart'for dj,dk in cR do if dk.Kind==dc then local dl=dk.Pos.X-dg.X local dm=dk.Pos.Y-dg.Y local dn=dk.Pos.Z-
+dg.Z if dl*dl+dn*dn<=36 and a.abs(dm)<=10 then if di and not dk.IsReal then DestroyTag(dj,dk)break end return end end end local dj=aU.Instances.Items[dc]local dk=ct.Workspace local dl={Slot=cu.Make(),
+Image=dj and dj.image,Name=cQ[dc]or dc,Kind=dc,IsReal=di,HalfY=dh,Size=df,CF=de,Pos=dg,Amount=-1,CachedAmount=0,CountDirty=true,InWorld=db:IsDescendantOf(dk),NameShown=false,DistShown=false,AmtShown=
+false,Ver=-1}dl.AncestryConn=db.AncestryChanged:Connect(function()local dm=db:IsDescendantOf(dk)if dl.InWorld~=dm then dl.InWorld=dm dl.CountDirty=true end end)Style(dl)cR[db]=dl c1=true end local 
+function ClassifyGenerator(db)local dc=db:GetAttribute'Id'or db:GetAttribute'id'or db.Name local dd=c.lower(z(dc))if c.find(dd,'emerald',1,true)then AddGenerator(db,'emerald')elseif c.find(dd,
+'diamond',1,true)then AddGenerator(db,'diamond')elseif c.find(dd,'iron',1,true)or c.find(dd,'team',1,true)then AddGenerator(db,'iron')end end local function AddDrop(db)if cS[db]or not db:IsA'BasePart'
+then return end local dc=db.Name if not cQ[dc]then return end local dd={Kind=dc,Amount=A(db:GetAttribute'Amount')or 1,Conn=nil}dd.Conn=db:GetAttributeChangedSignal'Amount':Connect(function()dd.Amount=
+A(db:GetAttribute'Amount')or 1 c1=true end)cS[db]=dd c1=true end local function RemoveDrop(db)local dc=cS[db]if not dc then return end if dc.Conn then dc.Conn:Disconnect()dc.Conn=nil end cS[db]=nil c1
+=true end local function RefreshCounts()local db=ct.Workspace for dc,dd in cR do local de=0 local df=dd.Pos local dg=dd.Kind for dh,di in cS do if not dh.Parent then if di.Conn then di.Conn:
+Disconnect()di.Conn=nil end cS[dh]=nil elseif di.Kind==dg and dh:IsDescendantOf(db)then local dj=(dh).Position local dk=dj.X-df.X local dl=dj.Y-df.Y local dm=dj.Z-df.Z if dk*dk+dm*dm<=64 and a.abs(dl)
+<=12 then de+=di.Amount end end end if dd.CachedAmount~=de then dd.CachedAmount=de dd.CountDirty=true end end end local function Draw(db,dc,dd,de)cu.Thickness(db,de)local df=db.Used if dd~=df then for
+dg=1,a.max(dd,df)do local dh=dg<=dd if dh~=(dg<=df)then db.Lines[dg].Visible=dh db.Outlines[dg].Visible=dh end if dh then db.Lines[dg].Color=dc end end db.Used=dd db.Color=dc elseif dd>0 and dc~=db.
+Color then for dg=1,dd do db.Lines[dg].Color=dc end db.Color=dc end end local function HideTag(db,dc)db.IconVisible=false db.NameShown=false db.DistShown=false db.AmtShown=false if not dc.Hidden then
+cu.Hide(dc)end end local function WatchTag(db,dc)local dd=ct.CollectionService local function Handle(de)if dc then AddGenerator(de,dc)else ClassifyGenerator(de)end end for de,df in dd:GetTagged(db)do
+Handle(df)end cv:Clean(dd:GetInstanceAddedSignal(db):Connect(Handle))cv:Clean(dd:GetInstanceRemovedSignal(db):Connect(function(de)local df=cR[de]if df then DestroyTag(de,df)end end))end cv=cs.
+Categories.Render:CreateModule{Name='GeneratorESP',Function=function(db)if not db then ClearAll()return end RefreshStyleCache()c1=true c2=0 WatchTag('diamond_OreGenerator','diamond')WatchTag(
+'emerald_OreGenerator','emerald')WatchTag('iron_OreGenerator','iron')WatchTag('TeamOreGeneratorVisualizer','iron')WatchTag('Generator',nil)local dc={}local dd=aU.Controllers.Store and aU.Controllers.
+Store:getState()local de=dd and dd.Game and dd.Game.teams if y(de)=='table'then for df,dg in de do local dh=y(dg)=='table'and dg.id~=nil and z(dg.id)or nil if dh and not dc[dh]then dc[dh]=true
+WatchTag(`{dh}_TeamOreGenerator`,'iron')end end end for df=1,8 do local dg=z(df)if not dc[dg]then dc[dg]=true WatchTag(`{dg}_TeamOreGenerator`,'iron')end end for df,dg in ct.CollectionService:
+GetTagged'ItemDrop'do AddDrop(dg)end cv:Clean(ct.CollectionService:GetInstanceAddedSignal'ItemDrop':Connect(AddDrop))cv:Clean(ct.CollectionService:GetInstanceRemovedSignal'ItemDrop':Connect(RemoveDrop
+))local df=-1 local dg=''local dh=-1 local di=-1 cv:Clean(ct.RunService.PreRender:Connect(function()if E(cR)==nil or not cI then return end local dj=ct.Workspace.CurrentCamera if not dj then local dk=
+false for dl,dm in cR do if not dm.Slot.Hidden then dk=true end HideTag(dm,dm.Slot)end if dk then c0+=1 end return end local dk=e.clock()local dl=aw.Alive and aw.RootPart or nil if c1 or dk-c2>=0.35
+then c1=false c2=dk RefreshCounts()UpdateCompact(dl and dl.Position or nil)end local dm=c_.Update(dj)local dn=cA.Enabled local dp=if dn and dl then dl.Position else nil local dq,dr,ds=0,0,0 if dp then
+dq,dr,ds=dp.X,dp.Y,dp.Z end local dt=cF.Enabled local du=cK if dt then local dv,dw,dx=cH.Hue,cH.Sat,cH.Value if dv~=c3 or dw~=c4 or dx~=c5 then c3,c4,c5=dv,dw,dx c6=m.fromHSV(dv,dw,dx)c0+=1 end du=c6
+end local dv=dt and a.floor(cI.Value)or 1 local dw=cG.Value local dx=cE.Value local dy=dx*cB.Value local dz=28*dx*cz.Value local dA=dz*0.5 local dB=cw.Enabled local dC=cx.Enabled local dD=cy.Enabled
+local dE=(dt and 1 or 0)+(dn and 2 or 0)+(dB and 4 or 0)+(dC and 8 or 0)+(dD and 16 or 0)if dE~=df or dw~=dg or dv~=dh or dz~=di then df,dg,dh,di=dE,dw,dv,dz c0+=1 end local dF,dG=c_.VX,c_.VY local dH
+=c0 for dI,dJ in cR do if not dI.Parent then DestroyTag(dI,dJ)continue end local dK=dJ.Slot local dL=dJ.Kind local dM=(dL=='iron'and dB)or(dL=='diamond'and dC)or(dL=='emerald'and dD)if not dM or not
+dJ.InWorld then HideTag(dJ,dK)continue end local dN=dJ.Pos local dO if dn then if dp then local dP=dq-dN.X local dQ=dr-dN.Y local dR=ds-dN.Z dO=a.floor(a.sqrt(dP*dP+dQ*dQ+dR*dR))else dO=0 end end if
+not dm and not dJ.CountDirty and dJ.Ver==dH and dJ.Distance==dO then continue end dJ.Ver=dH local dP,dQ,dR,dS if dN.Y>-200 then if dt then dP,dQ,dR,dS=c_.BoxBounds(dJ.CF,dJ.Size,3)else local dT=dN.Y+
+dJ.HalfY local dU,dV,dW=c_.Point(dN.X,dT,dN.Z)if dW>0.1 and dU>=-64 and dU<=dF+64 and dV>=-64 and dV<=dG+64 then local dX,dY=a.floor(dU),a.floor(dV)dP,dQ,dR,dS=dX,dY-3,dX,dY+3 end end end if not dP
+then dJ.CountDirty=false dJ.Distance=dO HideTag(dJ,dK)continue end dK.Hidden=false local dT=dJ.CachedAmount dJ.CountDirty=false if not dJ.TextReady then dJ.TextReady=true dK.Name.Text=dJ.Name end if
+dJ.Amount~=dT then dJ.Amount=dT dK.Vitals.Text=dT>0 and`x{dT}`or''end dJ.Distance=dO if dJ.ShownDistance~=dO then dJ.ShownDistance=dO dK.Distance.Text=dO and`{dO}m`or''end local dU=dJ.Image~=nil and
+dJ.Image~=''local dV=not dU local dW=dT>0 local dX=dO~=nil local dY=((dP)+(dR))*0.5 local dZ local d_,d0 local d1 if dV then local d2=dK.Name.GetSize()local d3=d2.Y>0 and d2.Y or 20*dx local d4=dX and
+20*dy or 0 dZ=a.max(d3,d4)d_,d0=dY,(dQ)-dZ*0.5-2 local d5=d2.X>0 and d2.X or(#dJ.Name*7.5+10)*dx d1=a.max(d5*0.5-5*dx,2)else dZ=a.max(dz,20*dx)d_,d0=dY,(dQ)-dZ*0.5-2 d1=dA+2 end if dV then dJ.
+NameShown=true dK.Name.Apply(true,d_,d0,nil)elseif dJ.NameShown then dJ.NameShown=false dK.Name.Apply(false,nil,nil,nil)end if dX then dJ.DistShown=true dK.Distance.Apply(true,d_-d1,d0,nil)elseif dJ.
+DistShown then dJ.DistShown=false dK.Distance.Apply(false,nil,nil,nil)end if dW then dJ.AmtShown=true dK.Vitals.Apply(true,d_+d1,d0,nil)elseif dJ.AmtShown then dJ.AmtShown=false dK.Vitals.Apply(false,
+nil,nil,nil)end if dU then local d2=dK.Icons[1]if not dJ.IconReady then dJ.IconReady=true d2.Image=dJ.Image end if not dJ.IconVisible then dJ.IconVisible=true d2.Visible=true end if dJ.IconPx~=dz then
+dJ.IconPx=dz d2.Size=o.fromOffset(dz,dz)end local d3=a.floor(d_-dA)local d4=a.floor(d0+dA)if dJ.IconX~=d3 or dJ.IconY~=d4 then dJ.IconX,dJ.IconY=d3,d4 d2.Position=o.fromOffset(d3,d4)end elseif dJ.
+IconVisible then dJ.IconVisible=false local d2=D(dK.Icons,1)if d2 then d2.Visible=false end end if dt or dK.Used>0 then local d2=dt and cu.Shape(dK,dw,dP,dQ,dR,dS)or 0 Draw(dK,du,d2,dv)end end end))
+end,Tooltip='Shows resource generators through walls'}cw=cv:CreateToggle{Name='Iron',Default=true}cx=cv:CreateToggle{Name='Diamond',Default=true}cy=cv:CreateToggle{Name='Emerald',Default=true}cz=cv:
+CreateSlider{Name='Icon scale',Min=0.2,Max=2,Default=1,Decimal=10}cA=cv:CreateToggle{Name='Distance',Default=true,Function=Sync,Tooltip='Shows the distance to the generator'}cB=cv:CreateSlider{Name=
+'Distance scale',Min=0.1,Max=2,Default=1,Decimal=10,Darker=true,Visible=cA.Enabled,Function=Restyle}cC=cv:CreateColorSlider{Name='Distance color',DefaultSat=0,DefaultValue=0.85,Darker=true,Visible=cA.
+Enabled,Function=Restyle}cD=cv:CreateToggle{Name='Text shadow',Default=true,Function=Restyle,Tooltip=[[Draws a dark copy of the text behind it so it reads on bright floors]]}cE=cv:CreateSlider{Name=
+'Scale',Min=0.1,Max=1.5,Default=1,Decimal=10,Function=Restyle}cF=cv:CreateToggle{Name='Boxes',Function=Sync,Tooltip='Draws a box around each generator'}cG=cv:CreateDropdown{Name='Box style',List={
+'Corners','Full','Rounded'},Default='Corners',Darker=true,Visible=cF.Enabled}cH=cv:CreateColorSlider{Name='Box color',DefaultSat=0,Darker=true,Visible=cF.Enabled}cI=cv:CreateSlider{Name=
+'Box thickness',Min=1,Max=4,Default=1,Darker=true,Visible=cF.Enabled,Suffix='px'}cJ=cv:CreateToggle{Name='Compact viewer',Default=false,Function=function(db)if not db then DestroyCompact()else c1=true
+end end,Tooltip='Shows a compact generator counter in the bottom-left corner'}Sync()RefreshStyleCache()cs:Clean(ClearAll)end)(),
+['Render/PearlTrajectory']=(function()local PearlFloor=function(a2)local a3=a.huge for a4,a5 in a2:GetDescendants()do if a5:IsA'BasePart'and a5.CanCollide then local a6=a5.CFrame local a7=a5.Size local a8=a6.UpVector local a9=a6.Y-(a7.Y+a.abs(a8.X)*a7.X+a.abs(a8.Z)*a7.Z)*0.5 if a9<a3 then a3=a9 end end end return if a3==a.huge then-a.huge else a3-6 end return(function()local cs=ar.Cat local ct=M local cu=K.Boxes2 local cv=K.PearlPath local cw local cx,cy,cz,cA,cB,cC local cD=ct.LocalPlayer.UserId local cE=K.LabelPool()local cF=cu.Camera()local cG=s.new()cG
+.FilterType=q.RaycastFilterType.Include cG.RespectCanCollide=true local cH={Points={},Count=0,Landed=false,LandX=0,LandY=0,LandZ=0,NormalX=0,NormalY=1,NormalZ=0,Time=0}local cI={}local cJ=0 local cK={
+}local cL=0 local cN=0 local cO local cP local cQ=-a.huge local cR={telepearl=true,boba_pearl=true,teleport_hat=true}local function Cast(cS,cT,cY,cZ,c_,c0)local c1=a.sqrt(cZ*cZ+c_*c_+c0*c0)if c1<1e-6
+then return end local c2=w:Raycast(k.new(cS,cT,cY),k.new(cZ,c_,c0),cG)if not c2 then return end local c3=c2.Normal return c2.Distance/c1,c3.X,c3.Y,c3.Z end local function Primary(cS)if cS:IsA'Model'
+then local cT=cS.PrimaryPart if cT then return cT end local cY=cS:FindFirstChild'Handle'if cY and cY:IsA'BasePart'then return cY end return nil end return if cS:IsA'BasePart'then cS else nil end local 
+function HideParts(cS)for cT=cS+1,cL do cK[cT].Parent=nil end cL=a.min(cL,cS)end local function HideLabels()for cS,cT in cI do for cY,cZ in cT.Labels do if cZ.Visible then cZ.Visible=false end end end
+end local function Release(cS,cT)for cY,cZ in cT.Labels do cZ.Visible=false cE.Free[#cE.Free+1]=cZ cT.Labels[cY]=nil end cI[cS]=nil cJ-=1 if cJ==0 then HideParts(0)end end local function Added(cS)if
+cJ>=32 or cI[cS]or not cR[cS.Name]then return end local cT=aU.Instances.ProjectileMeta[cS.Name]local cY=cT and cT.gravitationalAcceleration local cZ=cT and cT.lifetimeSec local c_,c0=cv.Spec(cS.Name,
+cY,cZ)if not c_ then return end cI[cS]={Part=nil,Gravity=c_,Lifetime=c0,Shooter=nil,Skip=false,Sample={X=0,Y=0,Z=0,Time=0,HasPrev=false,HasVel=false,VX=0,VY=0,VZ=0},Labels={}}cJ+=1 end local function 
+Removed(cS)local cT=cI[cS]if cT then Release(cS,cT)end end local function Segment(cS,cT,cY,cZ,c_,c0,c1,c2,c3)local c4,c5,c6=c_-cT,c0-cY,c1-cZ local c7=a.sqrt(c4*c4+c5*c5+c6*c6)if c7<0.05 then return
+end cN+=1 local c8=cK[cN]if not c8 then c8=p.new'Part'c8.Anchored=true c8.CanCollide=false c8.CanQuery=false c8.CanTouch=false c8.CastShadow=false c8.Material=q.Material.Neon aU.Controllers.
+GameQueryUtil:setQueryIgnored(c8,true)cK[cN]=c8 end local c9=c8 if cN>cL then c9.Parent=cS cL=cN end if c9.Color~=c2 then c9.Color=c2 end if c9.Transparency~=c3 then c9.Transparency=c3 end c9.Size=k.
+new(0.14,0.14,c7)local da=k.new((cT+c_)*0.5,(cY+c0)*0.5,(cZ+c1)*0.5)local db=if a.abs(c5)>c7*0.999 then k.xAxis else k.yAxis c9.CFrame=l.lookAt(da,k.new(c_,c0,c1),db)end local function Ring(cS,cT,cY)
+local cZ,c_,c0=cH.NormalX,cH.NormalY,cH.NormalZ local c1,c2,c3,c4,c5,c6=cv.Basis(cZ,c_,c0)local c7,c8,c9=cH.LandX+cZ*0.05,cH.LandY+c_*0.05,cH.LandZ+c0*0.05 local da,db,dc=c7+c1*1.35,c8+c2*1.35,c9+c3*
+1.35 for dd=1,24 do local de=dd/24*a.pi*2 local df,dg=a.cos(de)*1.35,a.sin(de)*1.35 local dh=c7+c1*df+c4*dg local di=c8+c2*df+c5*dg local dj=c9+c3*df+c6*dg Segment(cS,da,db,dc,dh,di,dj,cT,cY)da,db,dc=
+dh,di,dj end end local function Place(cS,cT,cY,cZ,c_,c0,c1,c2)local c3=cS.Labels[cT]if not cY then if c3 and c3.Visible then c3.Visible=false end return end if not c3 then c3=cE.Acquire()c3.
+AnchorPoint=if cT==1 then j.new(0.5,1)else j.new(0.5,0.5)c3.AutomaticSize=q.AutomaticSize.XY c3.BackgroundTransparency=1 c3.TextSize=14 c3.TextStrokeTransparency=0.5 cS.Labels[cT]=c3 end local c4=c3
+if c4.Text~=c0 then c4.Text=c0 end if c4.TextColor3~=c1 then c4.TextColor3=c1 end if c4.TextTransparency~=c2 then c4.TextTransparency=c2 end c4.Position=o.fromOffset(a.floor(cZ),a.floor(c_))if not c4.
+Visible then c4.Visible=true end end local function Frame()if cJ==0 then return end local cS=cx.Enabled local cT=cz.Enabled local cY=cB.Enabled local cZ=w.CurrentCamera if not cZ or not(cS or cT or cY
+)then HideParts(0)HideLabels()return end local c_=aU.Storage.Map if c_~=cP then cP=c_ cG.FilterDescendantsInstances=if c_ then{c_}else{}cQ=if c_ then PearlFloor(c_)else-a.huge end if cO~=cZ then cO=cZ
+for c0=1,cL do cK[c0].Parent=cZ end end local c0=m.fromHSV(cy.Hue,cy.Sat,cy.Value)local c1=m.fromHSV(cA.Hue,cA.Sat,cA.Value)local c2=m.fromHSV(cC.Hue,cC.Sat,cC.Value)local c3=1-cy.Opacity local c4=1-
+cA.Opacity local c5=1-cC.Opacity local c6=e.clock()local c7=cH.Points cF.Update(cZ)local c8,c9=cF.VX,cF.VY cN=0 for da,db in cI do if da.Parent~=w then Release(da,db)continue end if not db.Shooter
+then local dc=da:GetAttribute'ProjectileShooter'if y(dc)~='number'or dc<1 then continue end db.Shooter,db.Skip=dc,dc==cD end if db.Skip then continue end local dc=db.Part if not dc or not dc.Parent
+then dc=Primary(da)db.Part=dc end if not dc then continue end local dd,de=dc.Position,dc.AssemblyLinearVelocity local df=db.Sample if not cv.Resolve(df,dd.X,dd.Y,dd.Z,de.X,de.Y,de.Z,db.Gravity,c6)then
+continue end cv.Simulate(cH,Cast,df.X,df.Y,df.Z,df.VX,df.VY,df.VZ,db.Gravity,db.Lifetime,0.025,cQ)if cS and cH.Count>=2 then local dg=cH.Count local dh=1 repeat local di=a.min(dh+2,dg)local dj,dk=dh*3
+-2,di*3-2 local dl,dm,dn=c7[dj],c7[dj+1],c7[dj+2]Segment(cZ,dl,dm,dn,c7[dk],c7[dk+1],c7[dk+2],c0,c3)dh=di until dh>=dg end local dg,dh=0,0 local di=false if cH.Landed then local dj dg,dh,dj=cF.Point(
+cH.LandX,cH.LandY,cH.LandZ)di=dj>0.1 and dg>=0 and dg<=c8 and dh>=0 and dh<=c9 if cY then Ring(cZ,c2,c5)end end Place(db,1,cY and di,dg,dh-4,'Land',c2,c5)local dj=cT and cH.Landed local dk,dl=dg,dh+(
+cY and 12 or-6)if dj and not di then local dm,dn,dp=cF.Point(df.X,df.Y,df.Z)dj=dp>0.1 and dm>=0 and dm<=c8 and dn>=0 and dn<=c9 dk,dl=dm,dn-16 end local dm=c.format('%.2fs',a.max(cH.Time,0))Place(db,2
+,dj,dk,dl,dm,c1,c4)end HideParts(cN)end local function ClearAll()for cS,cT in cI do Release(cS,cT)end for cS,cT in cK do cT:Destroy()end b.clear(cK)b.clear(cE.Free)cE.Folder:ClearAllChildren()cL,cN,cO
+,cP=0,0,nil,nil end local function Sync()if not cC then return end cy.Object.Visible=cx.Enabled cA.Object.Visible=cz.Enabled cC.Object.Visible=cB.Enabled end cw=cs.Categories.Render:CreateModule{Name=
+'PearlTrajectory',Function=function(cS)if not cS then ClearAll()return end for cT,cY in w:GetChildren()do Added(cY)end cw:Clean(w.ChildAdded:Connect(Added))cw:Clean(w.ChildRemoved:Connect(Removed))cw:
+Clean(ct.RunService.PreRender:Connect(Frame))end,Tooltip=[[Displays airborne pearl trajectories, landing timer, and landing location]]}cx=cw:CreateToggle{Name='Trajectory',Default=true,Function=Sync,
+Tooltip="Displays pearl's trajectories"}cy=cw:CreateColorSlider{Name='Trajectory color',DefaultHue=0.572,DefaultSat=0.65,DefaultValue=1,DefaultOpacity=0.9,Darker=true,Visible=cx.Enabled}cz=cw:
+CreateToggle{Name='Land timer',Default=true,Function=Sync,Tooltip='Shows the time of when the pearl is going to land'}cA=cw:CreateColorSlider{Name='Timer color',DefaultSat=0,DefaultValue=1,
+DefaultOpacity=1,Darker=true,Visible=cz.Enabled}cB=cw:CreateToggle{Name='Show land',Default=true,Function=Sync,Tooltip='Shows where the pearl is going to land'}cC=cw:CreateColorSlider{Name=
+'Land color',DefaultSat=0,DefaultValue=1,DefaultOpacity=1,Darker=true,Visible=cB.Enabled}cs:Clean(ClearAll)end)()end)(),
 ['Render/ESP']=(function()local a7=ar.Cat local a8=K.Drawing local a9=w.CurrentCamera local ba local bb
 ,bc,bd,be,bf,bg,bh,bi,bj,bk,bm,bn,bo,bp,bq,br,bs,bt,bu,bv,bw,bx,by,bz,bA,bB,bC,bD,bG local bH,bI,bJ,bK,bL,bM,bN,bO,bP,bQ,bR local bS={}local bT={}local bU={}local bV={}local bW={}local bX={}local bY={
 }local bZ={}local b_={}local b0=0 local b1=0 local b2=0 local b3=''local b4={}local b5={}local b6={}for b7=1,12 do b6[b7]=`Line{b7}`end local b7={}local b8={}for b9,ca in aU.Instances.EnchantMeta do
