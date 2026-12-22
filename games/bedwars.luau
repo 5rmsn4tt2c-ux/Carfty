@@ -4629,12 +4629,25 @@ end d.wait(0.1)until not a8.Enabled end a9=a8:CreateToggle{Name='Legit range',To
 end K.Mushroom=function(a7)local a8=a7'Mushroom'local a9,ba local bb={Mushrooms='alchemist_add_mushrooms',Flowers='alchemist_add_flower',Thorns='alchemist_add_thorns'}a8.Kits.alchemist=function()local
 bc=0 repeat local bd=bb[a9.Value]if aw.Alive and F()>=bc and aU.Controllers.AbilityController:canUseAbility(bd,{disableBlockedAbilityAlert=true})then bc=F()+ba.Value aU.Controllers.AbilityController:
 useAbility(bd)end d.wait(0.1)until not a8.Enabled end a9=a8:CreateDropdown{Name='Ingredient',List={'Mushrooms','Flowers','Thorns'},Tooltip='What to top the flask up with'}ba=a8:CreateSlider{Name=
-'Delay',Min=0.1,Max=5,Default=0.5,Decimal=10,Suffix=function(bc)return bc<=1 and'sec'or'secs'end}a8.Settings.alchemist={a9,ba}end K.Nahila=function(a7)local a8=a7'Nahila'local a9,ba,bb a8.Kits.oasis=
-function()repeat if aw.Alive and aU.Controllers.AbilityController:canUseAbility('oasis_heal_veil',{disableBlockedAbilityAlert=true})then local bc=aw.Humanoid.Health/aw.Humanoid.MaxHealth<=a9.Value/100
-if not bc and ba.Enabled then for bd,be in aw.Entities do if be.Player and not be.Self and not be.TargetCheck()and(be.RootPart.Position-aw.RootPart.Position).Magnitude<=bb.Value and be.Health/be.
-MaxHealth<=a9.Value/100 then bc=true break end end end if bc then aU.Controllers.AbilityController:useAbility'oasis_heal_veil'end end d.wait(0.1)until not a8.Enabled end a9=a8:CreateSlider{Name=
-'Health',Min=1,Max=100,Default=60,Suffix=function()return'%'end,Tooltip='Heals at or below this much health'}ba=a8:CreateToggle{Name='Heal teammates',Default=true}bb=a8:CreateSlider{Name='Ally range',
-Min=1,Max=60,Default=25,Suffix=function(bc)return bc==1 and'stud'or'studs'end,Darker=true}a8.Settings.oasis={a9,ba,bb}end K.Nazar=function(a7)local a8=a7'Nazar'local a9,ba,bb,bc,bd a8.Kits.nazar=
+'Delay',Min=0.1,Max=5,Default=0.5,Decimal=10,Suffix=function(bc)return bc<=1 and'sec'or'secs'end}a8.Settings.alchemist={a9,ba}end K.Nahila=(function()local cu=M local cv={disableBlockedAbilityAlert=true}
+local cw={'oasis_vessel_3','oasis_vessel_2','oasis_vessel'}local cx={oasis_vessel=true,oasis_vessel_2=true,oasis_vessel_3=true}local function GetVessel()for cy,cz in cw do local cA=aY.Item(cz)if cA
+and cA.tool then return cA end end return nil end local function GetBuffStacks(cy)local cz=aU.Controllers.StatusEffectUtil if cz and y(cz.getStacks)=='function'then local cA,cB=B(cz.getStacks,cz,cy,
+'oasis_buff_charge')if cA and y(cB)=='number'then return cB end end local cA=cy:GetAttribute'StatusEffect_oasis_buff_charge_stacks'return y(cA)=='number'and cA or 0 end return function(cy)local cz=cy
+'Nahila'local cA,cB,cC,cD,cE,cF,cG cz.Kits.oasis=function()local cH=0 local cI repeat if aw.Alive then local cJ=aU.Controllers.AbilityController local cK=aw.RootPart.Position local cL=cB.Value*0.01 if
+cA.Enabled and cJ and cJ:canUseAbility('oasis_heal_veil',cv)then local cN=aw.Humanoid.Health/a.max(aw.Humanoid.MaxHealth,1)<=cL if not cN and cC.Enabled then local cO=cD.Value*cD.Value for cP,cQ in aw
+.Entities do if cQ.Player and not cQ.Self and cQ.Alive and cQ.RootPart and cQ.MaxHealth>0 and cQ.Health/cQ.MaxHealth<=cL and not cQ.TargetCheck()then local cR=cQ.RootPart.Position-cK if cR:Dot(cR)<=cO
+then cN=true break end end end end if cN then B(cJ.useAbility,cJ,'oasis_heal_veil')end end local cN=e.clock()local cO=aU.Storage.Hand.Tool if(cE.Enabled or cF.Enabled)and cN-cH>=0.52 and cO~=nil and
+cx[cO.Name]then local cP local cQ=1 local cR local cS=20 local cT=cG.Value*cG.Value for cY,cZ in aw.Entities do if cZ.Player and not cZ.Self and cZ.Alive and cZ.Character and cZ.RootPart and not cZ.
+TargetCheck()then local c_=cZ.RootPart.Position-cK if c_:Dot(c_)>cT then continue end if cE.Enabled and cZ.MaxHealth>0 then local c0=cZ.Health/cZ.MaxHealth if c0<cQ then cQ=c0 cP=cZ end end if cF.
+Enabled then local c0=GetBuffStacks(cZ.Character)if c0<cS then cS=c0 cR=cZ end end end end local cY local cZ if cP and cQ<=cL then cY,cZ=cP,0 elseif cR and cS<20 then cY,cZ=cR,1 elseif cP and cQ<1
+then cY,cZ=cP,0 end if cY and cZ~=nil and GetVessel()~=nil then cI=cI or(aU.Controllers.ClientScript and aU.Controllers.ClientScript:Get'AttemptFireOasisProjectiles')if cI and y(cI.CallServerAsync)==
+'function'then cH=cN B(cI.CallServerAsync,cI,cY.Character,cZ)end end end end d.wait(0.1)until not cz.Enabled end cA=cz:CreateToggle{Name='Heal veil',Default=true,Tooltip=
+[[Uses Nahla's water veil ability when you or a nearby teammate is low]]}cB=cz:CreateSlider{Name='Health',Min=1,Max=100,Default=60,Suffix=function()return'%'end,Tooltip=
+'Heals at or below this much health'}cC=cz:CreateToggle{Name='Heal teammates',Default=true}cD=cz:CreateSlider{Name='Veil range',Min=1,Max=39,Default=25,Suffix=function(cH)return cH==1 and'stud'or
+'studs'end,Darker=true}cE=cz:CreateToggle{Name='Heal orbs',Default=true,Tooltip=[[Fires heal orbs at injured teammates while holding the Oasis vessel]]}cF=cz:CreateToggle{Name='Buff orbs',Default=true
+,Tooltip=[[Fires buff orbs at teammates below 20 stacks while holding the Oasis vessel]]}cG=cz:CreateSlider{Name='Orb range',Min=1,Max=42,Default=42,Suffix=function(cH)return cH==1 and'stud'or'studs'
+end,Darker=true}cz.Settings.oasis={cA,cB,cC,cD,cE,cF,cG}end end)()
+K.Nazar=function(a7)local a8=a7'Nazar'local a9,ba,bb,bc,bd a8.Kits.nazar=
 function()repeat if aw.Alive then local be=M.LocalPlayer:GetAttribute'LifeForce'or 0 if bc.Enabled and be>=ba.Value and aw.Humanoid.Health/aw.Humanoid.MaxHealth<=a9.Value/100 and aU.Controllers.
 AbilityController:canUseAbility('consume_life_foce',{disableBlockedAbilityAlert=true})then aU.Controllers.AbilityController:useAbility'consume_life_foce'end if bd.Enabled then local bf=aw.Targets{
 Origin=aw.RootPart.Position,Range=bb.Value,Players=true}[1]~=nil local bg=bf and'enable_life_force_attack'or'disable_life_force_attack'if aU.Controllers.AbilityController:canUseAbility(bg,{
