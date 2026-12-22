@@ -4186,121 +4186,146 @@ true end end end return nil,bX:GetAttribute'Spectator'==true end function bR:Add
 bY~=nil local b1=self.Tracked[bX]if not b1 or b1.Role~=b_ or b1.Spectator~=bZ or b1.Staff~=b0 then self.Tracked[bX]={Role=b_,Spectator=bZ,Staff=b0}self.Viewer:Update(self.Tracked)end if bY and not
 self.Alerted[bX]then self.Alerted[bX]=true local b2=bU[self.Action]if b2 then b2(bX,bY,bZ,self.Profile)end end end function bR:Remove(bX)if not self.Tracked[bX]then return end self.Tracked[bX]=nil
 self.Alerted[bX]=nil self.Viewer:Update(self.Tracked)end function bR:SetAction(bX,bY)self.Action=bX if bY then self.Profile=bY end end function bR:SetVisible(bX)self.Viewer:SetVisible(bX)end function bR:SetCompact(bX)self.Viewer:SetCompact(bX)end function bR:SetScale(bX)self.Viewer:SetScale(bX)end function bR:Clear()local bX=E(self.Tracked)~=nil b.clear(self.Tracked)b.clear(self.Alerted)if bX then self.Viewer:Update(self.Tracked)end end function bR
-:Destroy()self:Clear()self.Viewer:Destroy()end return bR.new()end)() end)if not StOk then G('[carfty] staff viewer failed to load: '..z(StErr))end end K.Davey=(function()local cq=ar.Cat local cr=M local cs=y(i.getupvalue)~='function'local ct=k.new(1,0,1)local cu=k.new(0,3,0)
-local cv=k.new(0,6,0)local cw=k.new(0,1.5,0)local cx=k.new(0,0.9,0)local cy=k.new(0,2,0)local cz=k.new(3,3,3)local cA=m.fromRGB(110,220,255)local cB=m.fromRGB(255,255,255)local cC=m.new()local cD=900
-local cE=1600 local cF={'entity','cannon'}local cG={1.5,4,8,13,19,27,37,50,68}local cI={0,1,-1,2,-2,3,-3,4}local function CompareScore(cJ,cK)return cJ.Score<cK.Score end return function(cJ)local cK=cJ
-'Davey'local cP local cQ,cR,cS,cT local cU,cV,cW,cX,cY,cZ,c_,c0,c1,c2 local c3=false local c4 local c5={}local c6={}local c7 local c8 local c9=s.new()c9.RespectCanCollide=true local da=s.new()da.
-RespectCanCollide=true local function CanBreak()if not cT.Enabled then return true end local db=aU.Storage.Hand.Tool if not db then return false end local dc=aU.Instances.Items[db.Name]return dc~=nil
-and dc.breakBlock~=nil end local function BreakCannon(db,dc)local dd=(c5[db]or 0)+1 c5[db]=dd local de=F()+0.6+aF.Get()local df=c6[db]or{Baseline=a6.Hits(db,db.Position),Sent=0}c6[db]=df repeat if not
-cK.Enabled or not aw.Alive or not CanBreak()or c5[db]~=dd then return end local dg=db.Position local dh=dg-aw.RootPart.Position if dh:Dot(dh)>cD then return end local di=a6.Hits(db,dg)if dc and di-a.
-max(df.Sent-a.max(df.Baseline-di,0),0)<=1.001 then return end local dj,dk,dl,dm=a6.Block(db,true,true,nil,cS.Enabled)if dm then df.Sent+=1 if dc and di-a.max(df.Sent-a.max(df.Baseline-di,0),0)<=1.001
-then return end d.wait(0.1)else d.wait(0.03)end until not db.Parent or F()>de end local function Arc(db,dc,dd)local de=1/dc return k.new(db.X*de,db.Y*de+0.5*dd*dc,db.Z*de)end local function SolveRoots
-(db,dc,dd)local de=0.25*dd*dd local df=dd*db.Y-dc*dc local dg=db.X*db.X+db.Z*db.Z+db.Y*db.Y local dh=df*df-4*de*dg if dh<0 then return nil,nil end local di=a.sqrt(dh)local dl=0.5/de local dm=(-df-di)*
-dl local dn=(-df+di)*dl local dp=if dm>1e-6 then a.sqrt(dm)else nil local dq=if dn>1e-6 then a.sqrt(dn)else nil return dp,dq end local function RefineRoot(db,dc,dd,de,df,dg)local dh=dd*dd local di,dl,
-dm=db.X,db.Y,db.Z local dn,dp,dq=dc.X,dc.Y,dc.Z local dr=0.5*de for ds=1,24 do local dt=(df+dg)*0.5 local du=1/dt local dv=di*du-dn local dw=dl*du+dr*dt-dp local dx=dm*du-dq if dv*dv+dw*dw+dx*dx>dh
-then df=dt else dg=dt end end return(df+dg)*0.5 end local function PlacedAt(db,dc,dd)return dc:getBlockAt(db:getBlockPosition(dd))end local function IsSafeCell(db,dc,dd)return PlacedAt(db,dc,dd)~=nil
-and not PlacedAt(db,dc,dd+cu)and not PlacedAt(db,dc,dd+cv)end local function ClimbToTop(db,dc,dd,de)local df=dd local dg=PlacedAt(db,dc,df)~=nil local dh=PlacedAt(db,dc,df+cu)~=nil local di=PlacedAt(
-db,dc,df+cv)~=nil for dl=0,de do if dg and not dh and not di then return df end if not dh and not di then return nil end if dl==de then break end df+=cu dg=dh dh=di di=PlacedAt(db,dc,df+cv)~=nil end
-return nil end local function BuildIgnore(db,dc)local dd=aw.Character local de={dd,dc}if db then de[#de+1]=db end for df,dg in cr.Players:GetPlayers()do local dh=dg.Character if dh and dh~=dd then de[
-#de+1]=dh end end local df=cr.CollectionService for dg,dh in cF do for di,dl in df:GetTagged(dh)do if dl~=db then de[#de+1]=dl end end end return de end local function CastBlock(db,dc,dd)local de=cr.
-CollectionService local df=b.clone(dd)local dg local dh for di=1,8 do c9.FilterDescendantsInstances=df local dl=w:Raycast(db,dc,c9)if not dl then break end dg=dg or dl if de:HasTag(dl.Instance,'block'
-)then dh=dl break end df[#df+1]=dl.Instance end c9.FilterDescendantsInstances=dd return dh or dg end local function SnapRayToBlock(db,dc,dd,de)local df local dg=81 local dh=dd.Direction.Unit local di=
-dd.Origin for dl=12,de,6 do local dm=di+dh*dl local dn=db:getBlockPosition(dm)*3 for dp=-1,1 do local dq=dp*3 for dr=-1,1 do local ds=dr*3 for dt=-1,1 do local du=dn+k.new(dq,dt*3,ds)if PlacedAt(db,dc
-,du)then local dv=ClimbToTop(db,dc,du,8)if dv then local dw=(dv+cw)-di local dx=dw:Dot(dh)if dx>4 then local dy=dw:Dot(dw)-dx*dx if dy<dg then dg=dy df=dv end end end end end end end if df then return
-df end end return nil end local function Place()local db=aY.Item'cannon'if not db then cq:CreateNotification('Davey aim','No cannon in your inventory.',5)return nil end local dc=aU.Controllers.
-BlockController local dd=dc:getStore()local de=aw.RootPart.Position local df=dc:getBlockPosition(de-k.new(0,aw.Humanoid.HipHeight+1.5,0))*3 for dg=0,3 do local dh=k.new(0,3*dg,0)if PlacedAt(dc,dd,df-
-dh)then df-=dh break end end local dg=df+cu local dh=cW.Value*cW.Value local di local dl=a.huge for dm=-3,3 do local dn=dm*3 for dp=-3,3 do local dq=dp*3 for dr=0,1 do local ds=df+k.new(dn,dr*3,dq)
-local dt=de-ds local du=dt:Dot(dt)if du<=dh and du<dl and ds~=df and ds~=dg and not PlacedAt(dc,dd,ds)and not PlacedAt(dc,dd,ds+cu)and PlacedAt(dc,dd,ds-cu)then di,dl=ds,du end end end end if not di
-then cq:CreateNotification('Davey aim','Nowhere to put a cannon.',5)return nil end if cY.Enabled then a3.Switch(db.tool)a3.Select(db.tool)end a4.Place(di,'cannon')local dm=cr.CollectionService local
-dn=F()+1+aF.Get()repeat d.wait(0.05)for dp,dq in dm:GetTagged'cannon'do local dr=dq.Position-di if dr:Dot(dr)<2.25 then return dq end end until F()>dn return nil end local function FindSpeed(db,dc)if
-y(db)~='function'then return nil end local dd,de=B(i.getconstants,db)if dd and y(de)=='table'then local df local dg=false for dh,di in de do if di=='LaunchSelfFromCannon'then dg=true elseif y(di)==
-'number'and di>0 then df=df or di end end if dg and df then return df end end local df=dc or 0 if df<3 then local dg,dh=B(i.getupvalues,db)if dg and y(dh)=='table'then for di,dl in dh do if y(dl)==
-'function'then local dm=FindSpeed(dl,df+1)if dm then return dm end end end end end return nil end local function ResolveLaunchSpeed()if c4 then return c4 end local db=aU.Controllers.
-CannonHandController if db then local dc=getmetatable(db)local dd=y(dc)=='table'and D(dc,'__index')or nil local de=y(dd)=='table'and D(dd,'launchSelf')or nil local df=FindSpeed(de)or FindSpeed(db.
-launchSelf)if df then return df end end return 200 end local function ClearArc(db,dc,dd,de,df,dg,dh)c9.FilterDescendantsInstances=dh local di=a.clamp(a.ceil(a.max(df*45,(dc-db).Magnitude/5)),10,120)
-local dl=1/di local dm=a.min(0.035,df*0.12)local dn=df-dm local dp=0.5*dg local dq,dr,ds=db.X,db.Y,db.Z local dt,du,dv=de.X,de.Y,de.Z local dw,dx=dc.X,dc.Z local dy=dr-1.5 local dz=dd+0.7 local dA=k.
-new(dq+dt*dm,dr+du*dm-dp*dm*dm,ds+dv*dm)for dB=1,di do local dC=dB*dl local dD=dm+dn*dC local dE=k.new(dq+dt*dD,dr+du*dD-dp*dD*dD,ds+dv*dD)local dF=dE-dA if dF:Dot(dF)>1e-6 then local dG=w:Spherecast(
-dA,0.85,dF,c9)or w:Spherecast(dA+cx,0.75,dF,c9)if dG then local dH=dG.Position local dI=dD<0.08 and dH.Y<=dy local dJ=false if dC>=0.82 and dG.Normal.Y>0.65 and dH.Y<=dz then local dK=dH.X-dw local dL
-=dH.Z-dx dJ=dK*dK+dL*dL<=12.25 end if not dI and not dJ then return false end end end dA=dE end return true end local function FallDamage(db,dc,dd)local de=a.max(dd*dc-db,0)local df=a.max(de-99,0)*
-0.884 return df,de end local function SolveArc(db,dc,dd,de,df,dg,dh,di)local dl=w.Gravity local dm=dc-db local dn,dp=SolveRoots(dm,df,dl)if not dn and not dp then return nil,nil,0 end local dq={}local
-dr={}local ds=aw.Humanoid.FloorMaterial~=q.Material.Air local dt=(df+1)*(df+1)local du=df*0.06 local function Push(dv)if dv<=0.04 or dv>12 then return end local dw=a.round(dv*200)if dr[dw]then return
-end dr[dw]=true local dx=Arc(dm,dv,dl)if ds and dx.Y<=2 then return end if dg then if dx:Dot(dx)>dt then return end else local dy=(dx-de).Magnitude if a.abs(dy-df)>du then return end end local dy=
-FallDamage(dx.Y,dv,dl)if dh and dy>=dh then return end local dz=dx.Y-dl*dv local dA=dv*12+dy*0.8 if dz>15 then dA+=(dz-15)*1.5 end if dg and dv<0.25 and dm.Y>=-2 then dA+=(0.25-dv)*80 end dq[#dq+1]={
-Time=dv,Launch=dx,Score=dA,Damage=dy}end if dg then local dv=a.max(db.Y,dc.Y)local dw=2/dl for dx,dy in cG do local dz=dv+dy local dA=a.sqrt(a.max(dz-db.Y,0.1)*dw)local dB=a.sqrt(a.max(dz-dc.Y,0.1)*dw
-)local dC=dA+dB if(not dn or dC>=dn)and(not dp or dC<=dp)then Push(dC)end end if dn then Push(dn)end if dp then Push(dp)end elseif de:Dot(de)>1 and dn and dp then local dv=(dn+dp)*0.5 Push(RefineRoot(
-dm,de,df,dl,a.max(dn*0.5,0.04),dv))Push(RefineRoot(dm,de,df,dl,dp*1.5,dv))else if dn then Push(dn)end if dp then Push(dp)end end b.sort(dq,CompareScore)for dv,dw in dq do if ClearArc(db,dc,dd,dw.
-Launch,dw.Time,dl,di)then return dw.Time,dw.Launch,dw.Damage end end return nil,nil,0 end local function FindLanding(db,dc,dd,de,df,dg,dh)local di=aU.Controllers.BlockController local dl=di:getStore()
-local dm=aw.Humanoid.HipHeight+aw.RootPart.Size.Y*0.5 local dn=k.new(0,dm,0)local dp=CastBlock(dc.Origin,dc.Direction*10000,dh)local dq local dr=false local ds if dp then ds=dp.Position if cr.
-CollectionService:HasTag(dp.Instance,'block')then dq=di:getBlockPosition(dp.Position-dp.Normal*1.5)*3 dr=dp.Normal.Y<-0.5 else local dt=dp.Position local du=dt+dn local dv,dw=SolveArc(db,du,dt.Y,dd,de
-,df,dg,dh)if dv and dw then return dt,du,dv,dw,false end return nil,nil,nil,nil,false end elseif c_.Enabled then dq=SnapRayToBlock(di,dl,dc,de*de/w.Gravity+60)if not dq then return nil,nil,nil,nil,
-false end ds=dq+cw else return nil,nil,nil,nil,false end local dt=ClimbToTop(di,dl,dq,20)if dt then local du=dt+cw local dv=du+dn local dw,dx=SolveArc(db,dv,du.Y,dd,de,df,dg,dh)if dw and dx then
-return dt,dv,dw,dx,false end end if not c_.Enabled then return nil,nil,nil,nil,false end local du=dt or(dq)local dv=dr and 7 or 5 local dw=(dv+0.25)*(dv+0.25)local dx=(db-du)*ct local dy=dx:Dot(dx)>
-0.0001 and dx.Unit or k.zero local dz={}local dA={}if dt then dz[dt]=true end for dB=-dv,dv do local dC=dB*dB local dD=dB*3 for dE=-dv,dv do if dC+dE*dE<=dw then local dF=dE*3 for dG,dH in cI do local
-dI=du+k.new(dD,dH*3,dF)if not dz[dI]then dz[dI]=true if IsSafeCell(di,dl,dI)then local dJ=dI+cw local dK=(dJ-ds).Magnitude local dL=dr and-((dJ-du):Dot(dy)*0.25)or 0 dA[#dA+1]={Cell=dI,Score=dK+a.abs(
-dH)*1.5+dL}end end end end end end b.sort(dA,CompareScore)local dB=a.min(#dA,45)for dC=1,dB do local dD=dA[dC].Cell local dE=dD+cw local dF=dE+dn local dG,dH=SolveArc(db,dF,dE.Y,dd,de,df,dg,dh)if dG
-and dH then return dD,dF,dG,dH,true end end return nil,nil,nil,nil,false end local function Mark(db,dc,dd)local de=dd and cA or cB local df=p.new'Part'df.Size=cz df.CFrame=l.new(db)df.Anchored=true df
-.CanCollide=false df.CanQuery=false df.CanTouch=false df.CastShadow=false df.Transparency=1 local dg=p.new'SelectionBox'dg.Adornee=df dg.LineThickness=0.04 dg.Color3=de dg.SurfaceColor3=de dg.
-SurfaceTransparency=0.72 dg.Parent=df local dh=p.new'BillboardGui'dh.Name='Tag'dh.Size=o.fromOffset(136,22)dh.StudsOffsetWorldSpace=(dc-db)+cy dh.AlwaysOnTop=true dh.Parent=df local di=p.new
-'TextLabel'di.Size=o.fromScale(1,1)di.BackgroundColor3=cC di.BackgroundTransparency=0.5 di.BorderSizePixel=0 di.TextSize=14 di.TextColor3=de di.Parent=dh aU.Controllers.GameQueryUtil:setQueryIgnored(
-df,true)df.Parent=w.CurrentCamera return df end local function Track(db,dc,dd,de,df,dg,dh,di)local dl=aU.Controllers.CannonHandController if(cs and di)or not dl or y(dl.launchSelf)~='function'then
-return end local dm=aw.RootPart local dn=aw.Humanoid local dp={Root=dm}local dq=w.Gravity local dr=0.5*dq local ds=dn.AutoRotate local dt=dl.launchSelf local du=dm.AssemblyLinearVelocity local dv=dm.
-Position local dw=Arc(df-dv,de,dq)local dx=F()+(di and 30 or 2)+aF.Get()local dy=0 local dz=false local dA=false local dB local dC=c7 local dD=dC and dC.Tag.TextLabel or nil local dE=dh and'Safe Spot'
-or'Landing'local function Release()if dl.launchSelf==dB then dl.launchSelf=dt end end dB=function(dF,dG,...)if dG~=db or dA then return dt(dF,dG,...)end dz=true du=dm.AssemblyLinearVelocity dv=dm.
-Position dw=Arc(df-dv,de,dq)aU.Storage.CannonFlight=dp dx=F()+2+aF.Get()local dH=dt(dF,dG,...)dy=F()Release()return dH end dl.launchSelf=dB d.spawn(function()local dF=false local dG=false local dH=
-false local dI=0 local dJ=0 local dK=-1 local dL=dd*dd local dM=a.max(dL,dw:Dot(dw))local dN=dd*0.4 local dO=dd*0.7 local dP=dd*1.3 local dQ=de*0.85 local dR=de-0.12 local dS=k.new(0,-(dn.HipHeight+dm
-.Size.Y*0.5+0.15),0)local dT=cr.RunService.PreSimulation da.FilterDescendantsInstances=BuildIgnore(db,w.CurrentCamera)repeat local dU=dT:Wait()if dA or not aw.Alive or aw.RootPart~=dm or(dz and aU.
-Storage.CannonFlight~=dp)then break end local dV=dm.Position local dW=dm.AssemblyLinearVelocity if dz and not dF then local dX=(dW-du):Dot(dc)if dX>dN then if dX>dO and dX<dP then c4=dX end dF=true dv
-=dV dw=Arc(df-dv,de,dq)dM=a.max(dL,dw:Dot(dw))dx=dy+de+2.5 dn.AutoRotate=false dn:ChangeState(q.HumanoidStateType.Freefall)dm.AssemblyAngularVelocity=k.zero if dg then dm.AssemblyLinearVelocity=dw dW=
-dw end end end if dF then local dX=dn.FloorMaterial~=q.Material.Air or(dW.Y<=0 and w:Raycast(dV,dS,da)~=nil)if not dX then dG=true elseif dG or F()-dy>0.2 then break end dJ+=dU if dg then local dY=df.
-X-dV.X local dZ=df.Z-dV.Z local d_=dY*dY+dZ*dZ local d0=dJ>=dQ and d_<=3.24 and dV.Y>=df.Y-1.5 and dV.Y<=df.Y+4 and dW.Y<=5 if not dH and(dJ>=de or d0)then dH=true dI=F()end if dH then local d1=a.min(
-dW.Y,-12)if d_<=9 then dm.AssemblyLinearVelocity=k.new(dY*4,d1,dZ*4)else dm.AssemblyLinearVelocity=k.new(0,d1,0)end if F()-dI>=0.35 then break end else local d1=k.new(dv.X+dw.X*dJ,dv.Y+dw.Y*dJ-dr*dJ*
-dJ,dv.Z+dw.Z*dJ)local d2=k.new(dw.X,dw.Y-dq*dJ,dw.Z)local d3=d2+(d1-dV)*8 local d4=a.sqrt(dM+2*dq*a.max(dv.Y-dV.Y,0))+4 local d5=d3:Dot(d3)local d6=if d5>d4*d4 then d3*(d4/a.sqrt(d5))else d3 if dJ<dR
-and w:Spherecast(dV,0.75,d6*dU,da)then break end dm.AssemblyLinearVelocity=d6 end elseif dJ>=de+1.5 then break end end if dD then local dX=a.floor((df-dV).Magnitude)if dX~=dK then dK=dX dD.Text=`{dE} ({
-dX} studs)`end end until F()>dx Release()da.FilterDescendantsInstances={}if aU.Storage.CannonFlight==dp then aU.Storage.CannonFlight=nil end if dF and dn.Parent and not dn.AutoRotate then dn.
-AutoRotate=ds end if dg and dF and aw.Alive and aw.RootPart==dm then dm.AssemblyLinearVelocity=k.new(0,a.min(dm.AssemblyLinearVelocity.Y,0),0)end if dC then dC:Destroy()end end)c8=function()dA=true
-Release()end end local function Aim()c7=nil local db local dc=aw.RootPart.Position local dd=cW.Value*cW.Value for de,df in cr.CollectionService:GetTagged'cannon'do local dg=dc-df.Position local dh=dg:
-Dot(dg)if dh<=dd then dd=dh db=df end end if not db then if cX.Enabled then db=Place()else cq:CreateNotification('Davey aim','No cannon in range.',5)end end if not db then return false end local de=w.
-CurrentCamera local df=cr.UserInputService:GetMouseLocation()local dg=(cV.Value=='Camera'or cr.UserInputService.TouchEnabled)and r.new(de.CFrame.Position,de.CFrame.LookVector)or de:ViewportPointToRay(
-df.X,df.Y)local dh=BuildIgnore(db,de)local di=ResolveLaunchSpeed()local dl=c0.Enabled local dm=dl and k.zero or aw.RootPart.AssemblyLinearVelocity local dn=cq.Modules.NoFall~=nil and cq.Modules.NoFall
-.Enabled local dp=if dn then nil else a.max(aw.Humanoid.Health-4,1)local dq,dr,ds,dt,du=FindLanding(dc,dg,dm,di,dl,dp,dh)if not dq or not dr or not ds or not dt then cq:CreateNotification('Davey aim',
-'No safe reachable landing spot near your cursor.',5)return false end local dv=dt-dm local dw=dv:Dot(dv)>1e-6 and dv.Unit or k.yAxis if c1.Enabled then c7=Mark(dq,dr,du)local dx=du and'Safe Spot'or
-'Landing'c7.Tag.TextLabel.Text=`{dx} ({a.floor((dr-dc).Magnitude)} studs)`end if cU.Value=='Legit'then local dx=de.CFrame.LookVector local dy=a.clamp(a.deg(a.acos(a.clamp(dx:Dot(dw),-1,1)))/300,0.15,
-0.8)local dz=0 local dA=0 local dB=cr.RunService.PostSimulation repeat dz+=dB:Wait()dA=a.clamp(dz/dy,0,1)local dC=dA<0.5 and 2*dA*dA or 1-((-2*dA+2)^2)/2 local dD=dx:Lerp(dw,dC)if dD:Dot(dD)>1e-6 then
-local dE=de.CFrame.Position de.CFrame=l.lookAt(dE,dE+dD)end until dA>=1 or not aw.Alive if not aw.Alive or not db.Parent then return false end local dC=aU.Controllers.CannonController local dD=(db:
-FindFirstChild'AimPrompt')local dE=(db:FindFirstChild'StopAimingPrompt')if not dC or y(dC.startAiming)~='function'or not dD or not dE then cq:CreateNotification('Davey aim',
-'Cannon aiming controller is unavailable.',5,'warning')return false end dC:startAiming(db)d.wait(dD.HoldDuration)local dF=F()+1 repeat dB:Wait()until dE.Enabled or F()>dF or not db.Parent if y(dC.
-stopAiming)=='function'then dC:stopAiming()end d.wait(dE.HoldDuration+0.15+aF.Get())local dG,dH=B(dC.isAiming,dC)if dG and dH then B(dC.stopAiming,dC)end end local dx=aU.Controllers.ClientScript:Get
-'AimCannon'local dy={cannonBlockPos=aU.Controllers.BlockController:getBlockPosition(db.Position),lookVector=dw}local dz=false local dA=F()+1.2 repeat dx:SendToServer(dy)d.wait(0.1)local dB=db:
-GetAttribute'LookVector'if x(dB)=='Vector3'then local dC=dB-dw dz=dC:Dot(dC)<2.5e-5 else dz=false end until dz or F()>dA or not db.Parent if not dz then cq:CreateNotification('Davey aim',
-'Cannon refused the aim.',5)return false end if not aw.Alive or not db.Parent then return false end if cZ.Enabled then local dB=aU.Controllers.CannonHandController if cs or not dB or y(dB.launchSelf)
-~='function'then cq:CreateNotification('Davey aim','Your executor cannot auto-launch cannons',8,'warning')return false end Track(db,dw,di,ds,dr,dl,du,false)dB:launchSelf(db)return true end local dB=(
-db:FindFirstChild'LaunchSelfPrompt')if not dB then return false end local dC=false local dD=true local dE=dB.Triggered:Connect(function(dE)if dE==cr.LocalPlayer and aw.Alive then dC=true end end)
-Track(db,dw,di,ds,dr,dl,du,true)local dF=c8 local dG=F()+30 local dH=cr.RunService.PostSimulation repeat dH:Wait()local dI=db.Parent and db:GetAttribute'LookVector'if x(dI)=='Vector3'then local dJ=dI-
-dw dD=dJ:Dot(dJ)<2.5e-5 else dD=true end until dC or not dD or F()>dG or not aw.Alive or not db.Parent dE:Disconnect()if not dC and dF then dF()if not dD then cq:CreateNotification('Davey aim',
-'Cannon was re-aimed before you launched.',5)end end return dC end cK.Kits.davey=function()if cs then cq:CreateNotification('AutoDavey','Your executor cannot run this module',8,'warning')d.defer(
-function()if cK.Enabled then cK:Toggle(false)end end)return end local db=aU.Controllers.CannonController local dc=aU.Controllers.CannonHandController if not db or y(db.startAiming)~='function'or not
-dc or y(dc.launchSelf)~='function'then return end local dd=db.startAiming local de=dc.launchSelf local df local dg local dh=true cK:Clean(function()dh=false if aU.Controllers.CannonController and aU.
-Controllers.CannonController.startAiming==df then aU.Controllers.CannonController.startAiming=dd end if aU.Controllers.CannonHandController and aU.Controllers.CannonHandController.launchSelf==dg then
-aU.Controllers.CannonHandController.launchSelf=de end b.clear(c5)b.clear(c6)end)df=function(di,dl,...)if not dh then return dd(di,dl,...)end local dm=dd(di,dl,...)if cR.Enabled and dl and dl.Parent
-and aw.Alive and CanBreak()and a6.Hits(dl,dl.Position)>1 then d.spawn(BreakCannon,dl,true)end return dm end db.startAiming=df dg=function(di,dl,...)if not dh then return de(di,dl,...)end local dm=
-false if cR.Enabled and dl and dl.Parent and aw.Alive and CanBreak()then local dn=dl.Position-aw.RootPart.Position dm=dn:Dot(dn)<=cD end if dm then B(BreakCannon,dl,true)elseif dl then c5[dl]=(c5[dl]
-or 0)+1 end local dn=aw.Alive and aw.RootPart.AssemblyLinearVelocity or k.zero local dp=F()local dq=aU.Storage.CannonFlight local dr,ds=B(de,di,dl,...)if cQ.Enabled and aw.Alive and not dq then aw.
-Humanoid:ChangeState(q.HumanoidStateType.Jumping)end if dm and dl.Parent then d.spawn(function()if dr and y(ds)=='table'and y(ds.await)=='function'then B(ds.await,ds)elseif F()-dp<0.02 then local dt=
-F()+0.05 local du=cr.RunService.Heartbeat repeat du:Wait()if not dl.Parent or not aw.Alive then break end local dv=aw.RootPart.AssemblyLinearVelocity-dn until dv:Dot(dv)>cE or F()>=dt end if dl.Parent
-then BreakCannon(dl)end c6[dl]=nil c5[dl]=nil end)elseif dl then c6[dl]=nil c5[dl]=nil end return dr and ds or nil end dc.launchSelf=dg end cQ=cK:CreateToggle{Name='Jump on impact',Tooltip=
-'Jumps right after the cannon launches you'}cR=cK:CreateToggle{Name='Break on impact',Default=true,Tooltip='Breaks the cannon when it launches you'}cS=cK:CreateToggle{Name='Legit switch',Tooltip=
-'Switches to the right tool like a normal player'}cT=cK:CreateToggle{Name='Limit to items',Tooltip='Only breaks when you hold a tool'}cK.Settings.davey={cQ,cR,cS,cT}cq:Clean(function()if c8 then c8()
-end if c7 then c7:Destroy()end c9.FilterDescendantsInstances={}da.FilterDescendantsInstances={}c8,c7=nil,nil aU.Storage.CannonFlight=nil end)cP=cq.Categories.Kits:CreateModule{Name='DaveyAim',Function
-=function(db)if not db then return end cP:Toggle()if not c3 and aw.Alive and not aU.Storage.CannonFlight and(not c2.Enabled or b.find(aU.Storage.EquippedKits,'davey'))then c3=true local dc,dd=B(Aim)c3
-=false if not(dc and dd)and c7 then c7:Destroy()c7=nil end if not dc then error(dd,0)end end end,Tooltip=[[Aims a nearby cannon at your cursor and launches you onto a safe spot]]}cP.Kits={davey=true}
-cU=cP:CreateDropdown{Name='Aim Mode',List={'Blatant','Legit'},Default='Blatant',Tooltip=[[Blatant snaps the cannon immediately, legit turns your camera first]]}cV=cP:CreateDropdown{Name=
-'Position Mode',List={'Mouse','Camera'},Default='Mouse',Tooltip='Where to aim from'}cW=cP:CreateSlider{Name='Search Range',Min=1,Max=18,Default=10,Suffix=function(db)return db<=1 and'stud'or'studs'end
-}cX=cP:CreateToggle{Name='Place Cannon',Default=true,Function=function(db)if cY and cY.Object then cY.Object.Visible=db end end,Tooltip=
-[[Puts a cannon down on the nearest free block when there is none in range]]}cY=cP:CreateToggle{Name='Auto Switch',Default=true,Darker=true,Visible=cX.Enabled,Tooltip=
-'Holds the cannon before placing it'}cZ=cP:CreateToggle{Name='Launch Cannon',Default=true,Tooltip=[[Launches you automatically, turn this off to aim and launch yourself]]}c_=cP:CreateToggle{Name=
-'Safe Landing',Default=true,Tooltip=[[Finds the nearest safe clear block near your cursor and lets you click under a block to cannon up onto it]]}c0=cP:CreateToggle{Name='Flight Assist',Default=true,
-Tooltip=[[Keeps your arc locked onto the target and stops horizontal slide on landing; turn off for pure cannon physics]]}c1=cP:CreateToggle{Name='Show Target',Default=true,Tooltip=
-'Highlights the block you are landing on until you land'}c2=cP:CreateToggle{Name='Kit check',Default=true,Tooltip='Only aims while you are using the Davey kit'}end  end)()K.DragonSword=function(a7)local a8=a7'DragonSword'local a9,ba a8.Kits.dragon_sword=function()repeat if aw.Alive and aU.Controllers.AbilityController:canUseAbility('dragon_sword_ult',{
+:Destroy()self:Clear()self.Viewer:Destroy()end return bR.new()end)() end)if not StOk then G('[carfty] staff viewer failed to load: '..z(StErr))end end K.Davey=(function()local cu=ar.Cat local cv=K.
+Services local cw=a6 local cx=y(i.getupvalue)~='function'local cy=k.new(1,0,1)local cz=k.new(0,3,0)local cA=k.new(0,6,0)local cB=k.new(0,1.5,0)local cC=k.new(0,0.9,0)local cD=k.new(0,2,0)local
+cE=k.new(3,3,3)local cF=m.fromRGB(110,220,255)local cG=m.fromRGB(255,255,255)local cH=m.new()local cI=900 local cJ=1600 local cK={'entity','cannon'}local cL={1.5,4,8,13,19,27,37,50,68}local cN={0,1,-1
+,2,-2,3,-3,4}local function CompareScore(cO,cP)return cO.Score<cP.Score end return function(cO)local cP=cO'Davey'local cQ local cR,cS,cT,cY local cZ,c_,c0,c1,c2,c3,c4,c5,c6,c7,c8 local c9=false local
+da=false local db local dc local dd local de local df local dg={}local dh={}local di local dj local dk={}local dl local dm local dn local dp local dq local dr local ds=s.new()ds.RespectCanCollide=true
+local dt=s.new()dt.RespectCanCollide=true local du=s.new()du.RespectCanCollide=true local function CanBreak()if not cY.Enabled then return true end local dv=aU.Storage.Hand.Tool if not dv then return
+false end local dw=aU.Instances.Items[dv.Name]return dw~=nil and dw.breakBlock~=nil end local function BreakCannon(dv,dw)local dx=(dg[dv]or 0)+1 dg[dv]=dx local dy=F()+0.6+aF.Get()local dz=dh[dv]or{
+Baseline=cw.Hits(dv,dv.Position),Sent=0}dh[dv]=dz repeat if not cP.Enabled or not aw.Alive or not CanBreak()or dg[dv]~=dx then return end local dA=dv.Position local dB=dA-aw.RootPart.Position if dB:
+Dot(dB)>cI then return end local dC=cw.Hits(dv,dA)if dw and dC-a.max(dz.Sent-a.max(dz.Baseline-dC,0),0)<=1.001 then return end local dD,dE,dF,dG=cw.Block(dv,true,true,nil,cT.Enabled)if dG then dz.Sent
++=1 if dw and dC-a.max(dz.Sent-a.max(dz.Baseline-dC,0),0)<=1.001 then return end d.wait(0.1)else d.wait(0.03)end until not dv.Parent or F()>dy end local function Arc(dv,dw,dx)local dy=1/dw return k.
+new(dv.X*dy,dv.Y*dy+0.5*dx*dw,dv.Z*dy)end local function SolveRoots(dv,dw,dx)local dy=0.25*dx*dx local dz=dx*dv.Y-dw*dw local dA=dv.X*dv.X+dv.Z*dv.Z+dv.Y*dv.Y local dB=dz*dz-4*dy*dA if dB<0 then
+return nil,nil end local dC=a.sqrt(dB)local dF=0.5/dy local dG=(-dz-dC)*dF local dH=(-dz+dC)*dF local dI=if dG>1e-6 then a.sqrt(dG)else nil local dJ=if dH>1e-6 then a.sqrt(dH)else nil return dI,dJ end
+local function RefineRoot(dv,dw,dx,dy,dz,dA)local dB=dx*dx local dC,dF,dG=dv.X,dv.Y,dv.Z local dH,dI,dJ=dw.X,dw.Y,dw.Z local dK=0.5*dy for dL=1,24 do local dM=(dz+dA)*0.5 local dN=1/dM local dO=dC*dN-
+dH local dP=dF*dN+dK*dM-dI local dQ=dG*dN-dJ if dO*dO+dP*dP+dQ*dQ>dB then dz=dM else dA=dM end end return(dz+dA)*0.5 end local function PlacedAt(dv,dw,dx)return dw:getBlockAt(dv:getBlockPosition(dx))
+end local function IsSafeCell(dv,dw,dx)return PlacedAt(dv,dw,dx)~=nil and not PlacedAt(dv,dw,dx+cz)and not PlacedAt(dv,dw,dx+cA)end local function ClimbToTop(dv,dw,dx,dy)local dz=dx local dA=PlacedAt(
+dv,dw,dz)~=nil local dB=PlacedAt(dv,dw,dz+cz)~=nil local dC=PlacedAt(dv,dw,dz+cA)~=nil for dF=0,dy do if dA and not dB and not dC then return dz end if not dB and not dC then return nil end if dF==dy
+then break end dz+=cz dA=dB dB=dC dC=PlacedAt(dv,dw,dz+cA)~=nil end return nil end local function BuildIgnore(dv,dw)local dx=aw.Character local dy={}if dx then dy[#dy+1]=dx end if dw then dy[#dy+1]=dw
+end if dv then dy[#dy+1]=dv end for dz,dA in cv.Players:GetPlayers()do local dB=dA.Character if dB and dB~=dx then dy[#dy+1]=dB end end local dz=cv.CollectionService for dA,dB in cK do for dC,dF in dz
+:GetTagged(dB)do if dF~=dv then dy[#dy+1]=dF end end end return dy end local function CastBlock(dv,dw,dx)local dy=cv.CollectionService local dz=b.clone(dx)local dA local dB for dC=1,8 do ds.
+FilterDescendantsInstances=dz local dF=w:Raycast(dv,dw,ds)if not dF then break end dA=dA or dF if dy:HasTag(dF.Instance,'block')then dB=dF break end dz[#dz+1]=dF.Instance end ds.
+FilterDescendantsInstances=dx return dB or dA end local function SnapRayToBlock(dv,dw,dx,dy)local dz local dA=81 local dB=dx.Direction.Unit local dC=dx.Origin for dF=12,dy,6 do local dG=dC+dB*dF local
+dH=dv:getBlockPosition(dG)*3 for dI=-1,1 do local dJ=dI*3 for dK=-1,1 do local dL=dK*3 for dM=-1,1 do local dN=dH+k.new(dJ,dM*3,dL)if PlacedAt(dv,dw,dN)then local dO=ClimbToTop(dv,dw,dN,8)if dO then
+local dP=(dO+cB)-dC local dQ=dP:Dot(dB)if dQ>4 then local dR=dP:Dot(dP)-dQ*dQ if dR<dA then dA=dR dz=dO end end end end end end end if dz then return dz end end return nil end local function Place()
+local dv=aY.Item'cannon'if not dv then cu:CreateNotification('Davey aim','No cannon in your inventory.',5)return nil end local dw=aU.Controllers.BlockController local dx=dw:getStore()local dy=aw.
+RootPart.Position local dz=dw:getBlockPosition(dy-k.new(0,aw.Humanoid.HipHeight+1.5,0))*3 for dA=0,3 do local dB=k.new(0,3*dA,0)if PlacedAt(dw,dx,dz-dB)then dz-=dB break end end local dA=dz+cz local
+dB=c0.Value*c0.Value local dC local dF=a.huge for dG=-3,3 do local dH=dG*3 for dI=-3,3 do local dJ=dI*3 for dK=0,1 do local dL=dz+k.new(dH,dK*3,dJ)local dM=dy-dL local dN=dM:Dot(dM)if dN<=dB and dN<dF
+and dL~=dz and dL~=dA and not PlacedAt(dw,dx,dL)and not PlacedAt(dw,dx,dL+cz)and PlacedAt(dw,dx,dL-cz)then dC,dF=dL,dN end end end end if not dC then cu:CreateNotification('Davey aim',
+'Nowhere to put a cannon.',5)return nil end if c2.Enabled then a3.Switch(dv.tool)a3.Select(dv.tool)end a4.Place(dC,'cannon')local dG=cv.CollectionService local dH=F()+1+aF.Get()repeat d.wait(0.05)if
+da or not aw.Alive then return nil end for dI,dJ in dG:GetTagged'cannon'do local dK=dJ.Position-dC if dK:Dot(dK)<2.25 then return dJ end end until F()>dH or da or not aw.Alive return nil end local 
+function FindSpeed(dv,dw)if y(dv)~='function'then return nil,nil,nil end local dx,dy=B(i.getconstants,dv)if dx and y(dy)=='table'then local dz local dA local dB=false for dC,dF in dy do if dF==
+'LaunchSelfFromCannon'then dB=true elseif y(dF)=='number'and dF>0 and not dz then dz,dA=dF,dC end end if dB and dz then return dz,dv,dA end end local dz=dw or 0 if dz<3 then local dA,dB=B(i.
+getupvalues,dv)if dA and y(dB)=='table'then for dC,dF in dB do if y(dF)=='function'then local dG,dH,dI=FindSpeed(dF,dz+1)if dG then return dG,dH,dI end end end end end return nil,nil,nil end local 
+function ResolveLaunchSpeed()local dv=aU.Controllers.CannonHandController if dv then local dw if dc==dv and dd and de then if y(i.getconstant)=='function'then local dx,dy=B(i.getconstant,dd,de)if dx
+and y(dy)=='number'and dy>0 then dw=dy end elseif y(i.getconstants)=='function'then local dx,dy=B(i.getconstants,dd)local dz=dx and y(dy)=='table'and dy[de]or nil if y(dz)=='number'and dz>0 then dw=dz
+end end elseif dc~=dv then local dx=getmetatable(dv)local dy=y(dx)=='table'and D(dx,'__index')or nil local dz=y(dy)=='table'and D(dy,'launchSelf')or nil local dA,dB,dC=FindSpeed(dz)if not dA then dA,
+dB,dC=FindSpeed(dv.launchSelf)end dc,dd,de=dv,dB,dC dw=dA end if dw then if df~=nil and dw~=df then db=nil end df=dw return db or dw end end return db or 200 end local function ClearArc(dv,dw,dx,dy,dz
+,dA,dB)ds.FilterDescendantsInstances=dB local dC=a.clamp(a.ceil(a.max(dz*45,(dw-dv).Magnitude/5)),10,120)local dF=1/dC local dG=a.min(0.035,dz*0.12)local dH=dz-dG local dI=0.5*dA local dJ,dK,dL=dv.X,
+dv.Y,dv.Z local dM,dN,dO=dy.X,dy.Y,dy.Z local dP,dQ=dw.X,dw.Z local dR=dK-1.5 local dS=dx+0.7 local dT=k.new(dJ+dM*dG,dK+dN*dG-dI*dG*dG,dL+dO*dG)for dU=1,dC do local dV=dU*dF local dW=dG+dH*dV local
+dX=k.new(dJ+dM*dW,dK+dN*dW-dI*dW*dW,dL+dO*dW)local dY=dX-dT if dY:Dot(dY)>1e-6 then local dZ=w:Spherecast(dT,0.85,dY,ds)or w:Spherecast(dT+cC,0.75,dY,ds)if dZ then local d_=dZ.Position local d0=dW<
+0.08 and d_.Y<=dR local d1=false if dV>=0.82 and dZ.Normal.Y>0.65 and d_.Y<=dS then local d2=d_.X-dP local d3=d_.Z-dQ d1=d2*d2+d3*d3<=12.25 end if not d0 and not d1 then return false end end end dT=dX
+end return true end local function FallDamage(dv,dw,dx)local dy=a.max(dx*dw-dv,0)local dz=a.max(dy-99,0)*0.884 return dz,dy end local function SolveArc(dv,dw,dx,dy,dz,dA,dB,dC)local dF=w.Gravity local
+dG=dw-dv local dH,dI=SolveRoots(dG,dz,dF)if not dH and not dI then return nil,nil,0 end local dJ={}local dK={}local dL=aw.Humanoid.FloorMaterial~=q.Material.Air local dM=(dz+1)*(dz+1)local dN=dz*0.06
+local function Push(dO)if dO<=0.04 or dO>12 then return end local dP=a.round(dO*200)if dK[dP]then return end dK[dP]=true local dQ=Arc(dG,dO,dF)if dL and dQ.Y<=2 then return end if dA then if dQ:Dot(dQ
+)>dM then return end else local dR=(dQ-dy).Magnitude if a.abs(dR-dz)>dN then return end end local dR=FallDamage(dQ.Y,dO,dF)if dB and dR>=dB then return end local dS=dQ.Y-dF*dO local dT=dO*12+dR*0.8 if
+dS>15 then dT+=(dS-15)*1.5 end if dA and dO<0.25 and dG.Y>=-2 then dT+=(0.25-dO)*80 end dJ[#dJ+1]={Time=dO,Launch=dQ,Score=dT,Damage=dR}end if dA then local dO=a.max(dv.Y,dw.Y)local dP=2/dF for dQ,dR
+in cL do local dS=dO+dR local dT=a.sqrt(a.max(dS-dv.Y,0.1)*dP)local dU=a.sqrt(a.max(dS-dw.Y,0.1)*dP)local dV=dT+dU if(not dH or dV>=dH)and(not dI or dV<=dI)then Push(dV)end end if dH then Push(dH)end
+if dI then Push(dI)end elseif dy:Dot(dy)>1 and dH and dI then local dO=(dH+dI)*0.5 Push(RefineRoot(dG,dy,dz,dF,a.max(dH*0.5,0.04),dO))Push(RefineRoot(dG,dy,dz,dF,dI*1.5,dO))else if dH then Push(dH)end
+if dI then Push(dI)end end b.sort(dJ,CompareScore)for dO,dP in dJ do if ClearArc(dv,dw,dx,dP.Launch,dP.Time,dF,dC)then return dP.Time,dP.Launch,dP.Damage end end return nil,nil,0 end local function 
+FindLanding(dv,dw,dx,dy,dz,dA,dB)local dC=aU.Controllers.BlockController local dF=dC:getStore()local dG=aw.Humanoid.HipHeight+aw.RootPart.Size.Y*0.5 local dH=k.new(0,dG,0)local dI=CastBlock(dw.Origin,
+dw.Direction*10000,dB)local dJ local dK=false local dL if dI then dL=dI.Position if cv.CollectionService:HasTag(dI.Instance,'block')then dJ=dC:getBlockPosition(dI.Position-dI.Normal*1.5)*3 dK=dI.
+Normal.Y<-0.5 else local dM=dI.Position local dN=dM+dH local dO,dP=SolveArc(dv,dN,dM.Y,dx,dy,dz,dA,dB)if dO and dP then return dM,dN,dO,dP,false end return nil,nil,nil,nil,false end elseif c4.Enabled
+then dJ=SnapRayToBlock(dC,dF,dw,dy*dy/w.Gravity+60)if not dJ then return nil,nil,nil,nil,false end dL=dJ+cB else return nil,nil,nil,nil,false end local dM=ClimbToTop(dC,dF,dJ,20)if dM then local dN=dM
++cB local dO=dN+dH local dP,dQ=SolveArc(dv,dO,dN.Y,dx,dy,dz,dA,dB)if dP and dQ then return dM,dO,dP,dQ,false end end if not c4.Enabled then return nil,nil,nil,nil,false end local dN=dM or(dJ)local dO=
+dK and 7 or 5 local dP=(dO+0.25)*(dO+0.25)local dQ=(dv-dN)*cy local dR=dQ:Dot(dQ)>0.0001 and dQ.Unit or k.zero local dS={}local dT={}if dM then dS[dM]=true end for dU=-dO,dO do local dV=dU*dU local dW
+=dU*3 for dX=-dO,dO do if dV+dX*dX<=dP then local dY=dX*3 for dZ,d_ in cN do local d0=dN+k.new(dW,d_*3,dY)if not dS[d0]then dS[d0]=true if IsSafeCell(dC,dF,d0)then local d1=d0+cB local d2=(d1-dL).
+Magnitude local d3=dK and-((d1-dN):Dot(dR)*0.25)or 0 dT[#dT+1]={Cell=d0,Score=d2+a.abs(d_)*1.5+d3}end end end end end end b.sort(dT,CompareScore)local dU=a.min(#dT,45)for dV=1,dU do local dW=dT[dV].
+Cell local dX=dW+cB local dY=dX+dH local dZ,d_=SolveArc(dv,dY,dX.Y,dx,dy,dz,dA,dB)if dZ and d_ then return dW,dY,dZ,d_,true end end return nil,nil,nil,nil,false end local function ClearPath()dn,dp,dq,
+dr=nil,nil,nil,nil if#dk==0 then return end for dv,dw in dk do if dw.Parent then dw:Destroy()end end b.clear(dk)end local function DrawPath(dv,dw,dx,dy,dz,dA,dB)local dC=w.Gravity local dF=0.5*dC
+local dG=if dB then 60 else a.clamp(a.ceil(dx*18),8,48)local dH=dx/dG local dI,dJ,dK=dv.X,dv.Y,dv.Z local dL,dM,dN=dw.X,dw.Y,dw.Z if dB then du.FilterDescendantsInstances=BuildIgnore(dA,dz)end local
+dO=dv local dP=0 for dQ=1,dG do local dR=dQ*dH local dS=k.new(dI+dL*dR,dJ+dM*dR-dF*dR*dR,dK+dN*dR)local dT=dS-dO local dU=false if dB and dT:Dot(dT)>1e-6 then local dV=w:Raycast(dO,dT,du)if dV then dS
+=dV.Position dT=dS-dO dU=true end end local dV=dT.Magnitude if dV>0.05 then dP+=1 local dW=dk[dP]if not dW or not dW.Parent then local dX=p.new'Part'dX.Anchored=true dX.CanCollide=false dX.CanQuery=
+false dX.CanTouch=false dX.CastShadow=false dX.Material=q.Material.Neon dX.Transparency=0.25 aU.Controllers.GameQueryUtil:setQueryIgnored(dX,true)dX.Parent=dz dk[dP]=dX dW=dX elseif dW.Parent~=dz then
+dW.Parent=dz end local dX=dW if dX.Color~=dy then dX.Color=dy end dX.Size=k.new(0.16,0.16,dV)local dY=if a.abs(dT.Y)>dV*0.999 then k.xAxis else k.yAxis dX.CFrame=l.lookAt((dO+dS)*0.5,dS,dY)end dO=dS
+if dU or dS.Y<-200 then break end end for dQ=#dk,dP+1,-1 do local dR=dk[dQ]dk[dQ]=nil if dR.Parent then dR:Destroy()end end if dB then du.FilterDescendantsInstances={}end end local function StepPath()
+local dv=w.CurrentCamera if not dv or not aw.Alive or not aw.RootPart then ClearPath()return end local dw=dm if dw then if dn==dw and dp==dv and(not dk[1]or dk[1].Parent==dv)then return end DrawPath(
+dw.Origin,dw.Launch,dw.Time,dw.Color,dv,nil,false)dn,dp,dq,dr=dw,dv,nil,nil return end local dx=aU.Controllers.CannonController local dy=dx~=nil and y(dx.isAiming)=='function'and dx:isAiming()==true
+if not dy then ClearPath()return end local dz=aw.RootPart.Position local dA=ResolveLaunchSpeed()local dB=aw.RootPart.AssemblyLinearVelocity+dv.CFrame.LookVector*dA if dn==nil and dp==dv and dq and dr
+and(not dk[1]or dk[1].Parent==dv)then local dC=dz-dq local dF=dB-dr if dC:Dot(dC)<1e-4 and dF:Dot(dF)<1e-4 then return end end local dC local dF=dv.CameraSubject if dF and dF.Parent and cv.
+CollectionService:HasTag(dF.Parent,'cannon')then dC=dF.Parent else local dG=dz local dH=144 for dI,dJ in cv.CollectionService:GetTagged'cannon'do local dK=dG-dJ.Position local dL=dK:Dot(dK)if dL<dH
+then dH=dL dC=dJ end end end DrawPath(dz,dB,3.6,cG,dv,dC,true)dn,dp,dq,dr=nil,dv,dz,dB end local function Mark(dv,dw,dx)local dy=dx and cF or cG local dz=p.new'Part'dz.Size=cE dz.CFrame=l.new(dv)dz.
+Anchored=true dz.CanCollide=false dz.CanQuery=false dz.CanTouch=false dz.CastShadow=false dz.Transparency=1 local dA=p.new'SelectionBox'dA.Adornee=dz dA.LineThickness=0.04 dA.Color3=dy dA.
+SurfaceColor3=dy dA.SurfaceTransparency=0.72 dA.Parent=dz local dB=p.new'BillboardGui'dB.Name='Tag'dB.Size=o.fromOffset(136,22)dB.StudsOffsetWorldSpace=(dw-dv)+cD dB.AlwaysOnTop=true dB.Parent=dz
+local dC=p.new'TextLabel'dC.Size=o.fromScale(1,1)dC.BackgroundColor3=cH dC.BackgroundTransparency=0.5 dC.BorderSizePixel=0 dC.TextSize=14 dC.TextColor3=dy dC.Parent=dB aU.Controllers.GameQueryUtil:
+setQueryIgnored(dz,true)dz.Parent=w.CurrentCamera return dz end local function Track(dv,dw,dx,dy,dz,dA,dB,dC)local dF=aU.Controllers.CannonHandController if(cx and dC)or not dF or y(dF.launchSelf)~=
+'function'then return false end local dG=aw.RootPart local dH=aw.Humanoid local dI={Root=dG}local dJ=w.Gravity local dK=0.5*dJ local dL=dH.AutoRotate local dM=dF.launchSelf local dN=dG.
+AssemblyLinearVelocity local dO=dG.Position local dP=Arc(dz-dO,dy,dJ)local dQ=F()+(dC and 30 or 2)+aF.Get()local dR=0 local dS=false local dT=false local dU local dV=di local dW=dm local dX=dV and dV.
+Tag.TextLabel or nil local dY=dB and'Safe Spot'or'Landing'local function Release()if dF.launchSelf==dU then dF.launchSelf=dM end end dU=function(dZ,d_,...)if d_~=dv or dT then return dM(dZ,d_,...)end
+dS=true dN=dG.AssemblyLinearVelocity dO=dG.Position dP=Arc(dz-dO,dy,dJ)aU.Storage.CannonFlight=dI dQ=F()+2+aF.Get()local d0=dM(dZ,d_,...)dR=F()Release()return d0 end dF.launchSelf=dU local dZ=function
+()dT=true Release()end dj=dZ d.spawn(function()local d_=false local d0=false local d1=false local d2=0 local d3=0 local d4=-1 local d5=dx*dx local d6=a.max(d5,dP:Dot(dP))local d7=dx*0.4 local d8=dx*
+0.7 local d9=dx*1.3 local ea=dy*0.85 local eb=dy-0.12 local ec=k.new(0,-(dH.HipHeight+dG.Size.Y*0.5+0.15),0)local ed=cv.RunService.PreSimulation dt.FilterDescendantsInstances=BuildIgnore(dv,w.
+CurrentCamera)repeat local ee=ed:Wait()if dT or not aw.Alive or aw.RootPart~=dG or(dS and aU.Storage.CannonFlight~=dI)then break end local ef=dG.Position local eg=dG.AssemblyLinearVelocity if dS and
+not d_ then local eh=(eg-dN):Dot(dw)if eh>d7 then if eh>d8 and eh<d9 then db=eh end d_=true dO=ef dP=Arc(dz-dO,dy,dJ)d6=a.max(d5,dP:Dot(dP))dQ=dR+dy+2.5 dH.AutoRotate=false dH:ChangeState(q.
+HumanoidStateType.Freefall)dG.AssemblyAngularVelocity=k.zero if dA then dG.AssemblyLinearVelocity=dP eg=dP end end end if d_ then local eh=dH.FloorMaterial~=q.Material.Air or(eg.Y<=0 and w:Raycast(ef,
+ec,dt)~=nil)if not eh then d0=true elseif d0 or F()-dR>0.2 then break end d3+=ee if dA then local ei=dz.X-ef.X local ej=dz.Z-ef.Z local ek=ei*ei+ej*ej local el=d3>=ea and ek<=3.24 and ef.Y>=dz.Y-1.5
+and ef.Y<=dz.Y+4 and eg.Y<=5 if not d1 and(d3>=dy or el)then d1=true d2=F()end if d1 then local em=a.min(eg.Y,-12)if ek<=9 then dG.AssemblyLinearVelocity=k.new(ei*4,em,ej*4)else dG.
+AssemblyLinearVelocity=k.new(0,em,0)end if F()-d2>=0.35 then break end else local em=k.new(dO.X+dP.X*d3,dO.Y+dP.Y*d3-dK*d3*d3,dO.Z+dP.Z*d3)local en=k.new(dP.X,dP.Y-dJ*d3,dP.Z)local eo=en+(em-ef)*8
+local ep=a.sqrt(d6+2*dJ*a.max(dO.Y-ef.Y,0))+4 local eq=eo:Dot(eo)local er=if eq>ep*ep then eo*(ep/a.sqrt(eq))else eo if d3<eb and w:Spherecast(ef,0.75,er*ee,dt)then break end dG.AssemblyLinearVelocity
+=er end elseif d3>=dy+1.5 then break end end if dX then local eh=a.floor((dz-ef).Magnitude)if eh~=d4 then d4=eh dX.Text=`{dY} ({eh} studs)`end end until F()>dQ Release()dt.FilterDescendantsInstances={
+}if aU.Storage.CannonFlight==dI then aU.Storage.CannonFlight=nil end if d_ and dH.Parent and not dH.AutoRotate then dH.AutoRotate=dL end if dA and d_ and aw.Alive and aw.RootPart==dG then dG.
+AssemblyLinearVelocity=k.new(0,a.min(dG.AssemblyLinearVelocity.Y,0),0)end if dV then dV:Destroy()end if di==dV then di=nil end if dm==dW then dm=nil end if dj==dZ then dj=nil end end)return true end
+local function Aim()di=nil local dv local dw=aw.RootPart.Position local dx=c0.Value*c0.Value for dy,dz in cv.CollectionService:GetTagged'cannon'do local dA=dw-dz.Position local dB=dA:Dot(dA)if dB<=dx
+then dx=dB dv=dz end end if not dv then if c1.Enabled then dv=Place()else cu:CreateNotification('Davey aim','No cannon in range.',5)end end if not dv then return false end local dy=w.CurrentCamera if
+da or not aw.Alive or not aw.RootPart or not aw.Humanoid or not dy then return false end dw=aw.RootPart.Position local dz=cv.UserInputService:GetMouseLocation()local dA=(c_.Value=='Camera'or cv.
+UserInputService.TouchEnabled)and r.new(dy.CFrame.Position,dy.CFrame.LookVector)or dy:ViewportPointToRay(dz.X,dz.Y)local dB=BuildIgnore(dv,dy)local dC=ResolveLaunchSpeed()local dF=c5.Enabled local dG=
+dF and k.zero or aw.RootPart.AssemblyLinearVelocity local dH=cu.Modules.NoFall~=nil and cu.Modules.NoFall.Enabled local dI=if dH then nil else a.max(aw.Humanoid.Health-4,1)local dJ,dK,dL,dM,dN=
+FindLanding(dw,dA,dG,dC,dF,dI,dB)if not dJ or not dK or not dL or not dM then cu:CreateNotification('Davey aim','No safe reachable landing spot near your cursor.',5)return false end local dO=dM-dG
+local dP=dO:Dot(dO)>1e-6 and dO.Unit or k.yAxis if c6.Enabled then di=Mark(dJ,dK,dN)local dQ=dN and'Safe Spot'or'Landing'di.Tag.TextLabel.Text=`{dQ} ({a.floor((dK-dw).Magnitude)} studs)`end if c7 and
+c7.Enabled then dm={Origin=dw,Launch=dM,Time=dL,Color=dN and cF or cG}end if cZ.Value=='Legit'then local dQ=dy.CFrame.LookVector local dR=a.clamp(a.deg(a.acos(a.clamp(dQ:Dot(dP),-1,1)))/300,0.15,0.8)
+local dS=0 local dT=0 local dU=cv.RunService.PostSimulation repeat dS+=dU:Wait()if da or not aw.Alive then break end dT=a.clamp(dS/dR,0,1)local dV=dT<0.5 and 2*dT*dT or 1-((-2*dT+2)^2)/2 local dW=dQ:
+Lerp(dP,dV)if dW:Dot(dW)>1e-6 then local dX=dy.CFrame.Position dy.CFrame=l.lookAt(dX,dX+dW)end until dT>=1 or not aw.Alive or da if da or not aw.Alive or not dv.Parent then return false end local dV=
+aU.Controllers.CannonController local dW=(dv:FindFirstChild'AimPrompt')local dX=(dv:FindFirstChild'StopAimingPrompt')if not dV or y(dV.startAiming)~='function'or not dW or not dX then cu:
+CreateNotification('Davey aim','Cannon aiming controller is unavailable.',5,'warning')return false end dV:startAiming(dv)d.wait(dW.HoldDuration)local dY=F()+1 repeat dU:Wait()until dX.Enabled or F()>
+dY or not dv.Parent or da if y(dV.stopAiming)=='function'then dV:stopAiming()end if da then return false end d.wait(dX.HoldDuration+0.15+aF.Get())local dZ,d_=B(dV.isAiming,dV)if dZ and d_ then B(dV.
+stopAiming,dV)end if da or not aw.Alive or not dv.Parent then return false end end local dQ=aU.Controllers.ClientScript:Get'AimCannon'local dR={cannonBlockPos=aU.Controllers.BlockController:
+getBlockPosition(dv.Position),lookVector=dP}local dS=false local dT=F()+1.2 repeat dQ:SendToServer(dR)d.wait(0.1)local dU=dv:GetAttribute'LookVector'if x(dU)=='Vector3'then local dV=dU-dP dS=dV:Dot(dV
+)<2.5e-5 else dS=false end until dS or F()>dT or not dv.Parent or da if da then return false end if not dS then cu:CreateNotification('Davey aim','Cannon refused the aim.',5)return false end if not aw
+.Alive or not dv.Parent then return false end if c3.Enabled then local dU=aU.Controllers.CannonHandController if cx or not dU or y(dU.launchSelf)~='function'then cu:CreateNotification('Davey aim',
+'Your executor cannot auto-launch cannons',8,'warning')return false end Track(dv,dP,dC,dL,dK,dF,dN,false)dU:launchSelf(dv)return true end local dU=(dv:FindFirstChild'LaunchSelfPrompt')if not dU then
+return false end local dV=false local dW=true local dX=dU.Triggered:Connect(function(dX)if dX==cv.LocalPlayer and aw.Alive then dV=true end end)local dY=dm local dZ=di local d_=Track(dv,dP,dC,dL,dK,dF
+,dN,true)local d0=if d_ then dj else nil local d1=F()+30 local d2=cv.RunService.PostSimulation repeat d2:Wait()local d3=dv.Parent and dv:GetAttribute'LookVector'if x(d3)=='Vector3'then local d4=d3-dP
+dW=d4:Dot(d4)<2.5e-5 else dW=true end until dV or not dW or F()>d1 or not aw.Alive or not dv.Parent or da dX:Disconnect()if da or not dV then if d0 then d0()end if not da and not dW then cu:
+CreateNotification('Davey aim','Cannon was re-aimed before you launched.',5)end return false end if not d_ then d.delay(dL+0.5,function()if dZ and dZ.Parent then dZ:Destroy()end if di==dZ then di=nil
+end if dm==dY then dm=nil end end)end return true end cP.Kits.davey=function()if cx then cu:CreateNotification('AutoDavey','Your executor cannot run this module',8,'warning')d.defer(function()if cP.
+Enabled then cP:Toggle(false)end end)return end local dv=aU.Controllers.CannonController local dw=aU.Controllers.CannonHandController if not dv or y(dv.startAiming)~='function'or not dw or y(dw.
+launchSelf)~='function'then return end local dx=dv.startAiming local dy=dw.launchSelf local dz local dA local dB=true cP:Clean(function()dB=false if aU.Controllers.CannonController and aU.Controllers.
+CannonController.startAiming==dz then aU.Controllers.CannonController.startAiming=dx end if aU.Controllers.CannonHandController and aU.Controllers.CannonHandController.launchSelf==dA then aU.
+Controllers.CannonHandController.launchSelf=dy end b.clear(dg)b.clear(dh)end)dz=function(dC,dF,...)if not dB then return dx(dC,dF,...)end local dG=dx(dC,dF,...)if cS.Enabled and dF and dF.Parent and
+aw.Alive and CanBreak()and cw.Hits(dF,dF.Position)>1 then d.spawn(BreakCannon,dF,true)end return dG end dv.startAiming=dz dA=function(dC,dF,...)if not dB then return dy(dC,dF,...)end local dG=false if
+cS.Enabled and dF and dF.Parent and aw.Alive and CanBreak()then local dH=dF.Position-aw.RootPart.Position dG=dH:Dot(dH)<=cI end if dG then B(BreakCannon,dF,true)elseif dF then dg[dF]=(dg[dF]or 0)+1
+end local dH=aw.Alive and aw.RootPart.AssemblyLinearVelocity or k.zero local dI=F()local dJ=aU.Storage.CannonFlight local dK,dL=B(dy,dC,dF,...)if dK and cR.Enabled and aw.Alive and not dJ then local
+dM=aw.Humanoid dM.Jump=true dM:ChangeState(q.HumanoidStateType.Jumping)end if dG and dF.Parent then d.spawn(function()if dK and y(dL)=='table'and y(dL.await)=='function'then B(dL.await,dL)elseif F()-
+dI<0.02 then local dM=F()+0.05 local dN=cv.RunService.Heartbeat repeat dN:Wait()if not dF.Parent or not aw.Alive then break end local dO=aw.RootPart.AssemblyLinearVelocity-dH until dO:Dot(dO)>cJ or F(
+)>=dM end if dF.Parent then BreakCannon(dF)end dh[dF]=nil dg[dF]=nil end)elseif dF then dh[dF]=nil dg[dF]=nil end return dK and dL or nil end dw.launchSelf=dA end cR=cP:CreateToggle{Name=
+'Jump on impact',Tooltip='Jumps right after the cannon launches you'}cS=cP:CreateToggle{Name='Break on impact',Default=true,Tooltip='Breaks the cannon when it launches you'}cT=cP:CreateToggle{Name=
+'Legit switch',Tooltip='Switches to the right tool like a normal player'}cY=cP:CreateToggle{Name='Limit to items',Tooltip='Only breaks when you hold a tool'}cP.Settings.davey={cR,cS,cT,cY}cu:Clean(
+function()da=true if dj then dj()end if di then di:Destroy()end if dl then if dl.Connected then dl:Disconnect()end dl=nil end ClearPath()ds.FilterDescendantsInstances={}dt.FilterDescendantsInstances={
+}du.FilterDescendantsInstances={}dj,di,dm=nil,nil,nil db,dc,dd,de,df=nil,nil,nil,nil,nil aU.Storage.CannonFlight=nil end)cQ=cu.Categories.Kits:CreateModule{Name='DaveyAim',Function=function(dv)if not
+dv then return end cQ:Toggle()if not c9 and not da and aw.Alive and not aU.Storage.CannonFlight and(not c8.Enabled or b.find(aU.Storage.EquippedKits,'davey'))then c9=true local dw,dx=B(Aim)c9=false if
+not(dw and dx)then if dj then dj()dj=nil end dm=nil if di then di:Destroy()di=nil end end if not dw then error(dx,0)end end end,Tooltip=
+[[Aims a nearby cannon at your cursor and launches you onto a safe spot]]}cQ.Kits={davey=true}cZ=cQ:CreateDropdown{Name='Aim Mode',List={'Blatant','Legit'},Default='Blatant',Tooltip=
+[[Blatant snaps the cannon immediately, legit turns your camera first]]}c_=cQ:CreateDropdown{Name='Position Mode',List={'Mouse','Camera'},Default='Mouse',Tooltip='Where to aim from'}c0=cQ:CreateSlider
+{Name='Search Range',Min=1,Max=18,Default=10,Suffix=function(dv)return dv<=1 and'stud'or'studs'end}c1=cQ:CreateToggle{Name='Place Cannon',Default=true,Function=function(dv)if c2 and c2.Object then c2.
+Object.Visible=dv end end,Tooltip=[[Puts a cannon down on the nearest free block when there is none in range]]}c2=cQ:CreateToggle{Name='Auto Switch',Default=true,Darker=true,Visible=c1.Enabled,Tooltip
+='Holds the cannon before placing it'}c3=cQ:CreateToggle{Name='Launch Cannon',Default=true,Tooltip=[[Launches you automatically, turn this off to aim and launch yourself]]}c4=cQ:CreateToggle{Name=
+'Safe Landing',Default=true,Tooltip=[[Finds the nearest safe clear block near your cursor and lets you click under a block to cannon up onto it]]}c5=cQ:CreateToggle{Name='Flight Assist',Default=true,
+Tooltip=[[Keeps your arc locked onto the target and stops horizontal slide on landing; turn off for pure cannon physics]]}c6=cQ:CreateToggle{Name='Show Target',Default=true,Tooltip=
+'Highlights the block you are landing on until you land'}c7=cQ:CreateToggle{Name='Landing path',Default=false,Function=function(dv)if dl then if dl.Connected then dl:Disconnect()end dl=nil end if dv
+then dl=cv.RunService.PreRender:Connect(StepPath)else dm=nil ClearPath()end end,Tooltip='Draws the predicted cannon flight path while aiming'}c8=cQ:CreateToggle{Name='Kit check',Default=true,Tooltip=
+'Only aims while you are using the Davey kit'}end end)()
+K.DragonSword=function(a7)local a8=a7'DragonSword'local a9,ba a8.Kits.dragon_sword=function()repeat if aw.Alive and aU.Controllers.AbilityController:canUseAbility('dragon_sword_ult',{
 disableBlockedAbilityAlert=true})then local bb=aw.RootPart.Position local bc=0 for bd,be in aw.Entities do if be.TargetCheck()and be.RootPart and(be.RootPart.Position-bb).Magnitude<=a9.Value then bc+=
 1 end end if bc>=ba.Value then aU.Controllers.AbilityController:useAbility'dragon_sword_ult'end end d.wait(0.1)until not a8.Enabled end a9=a8:CreateSlider{Name='Range',Min=1,Max=60,Default=25,Suffix=
 function(bb)return bb==1 and'stud'or'studs'end}ba=a8:CreateSlider{Name='Enemy count',Min=1,Max=8,Default=1,Tooltip='Enemies in range before using the ultimate'}a8.Settings.dragon_sword={a9,ba}end K.
@@ -4704,7 +4729,19 @@ aw.Alive and F()>=bc then local bd=#aw.Targets{Origin=aw.RootPart.Position,Range
 Invisible.Enabled,Wallcheck=a8.Options.Targets.Walls.Enabled,Priority=a8.Options.Targets.Priority.Value}if bd>=ba.Value then bc=F()+bb.Value aU.Controllers.InfernalShieldController:useUlt()end end d.
 wait(0.1)until not a8.Enabled end a9=a8:CreateSlider{Name='Range',Min=1,Max=60,Default=25,Suffix=function(bd)return bd==1 and'stud'or'studs'end}ba=a8:CreateSlider{Name='Enemy count',Min=1,Max=8,
 Default=1,Tooltip='Enemies in range before slamming'}bb=a8:CreateSlider{Name='Delay',Min=0.5,Max=10,Default=2,Decimal=10,Suffix=function(bd)return bd==1 and'sec'or'secs'end}a8.Settings.shielder={a9,ba
-,bb}end K.Sigrid=function(a7)local a8=a7('Sigrid',true)local a9,ba,bb,bc a8.Kits.elk_master=function()local bd=0 local be=0 repeat if aw.Alive then if F()>=bd and aU.Controllers.AbilityController:
+,bb}end K.Santa=(function()local cu=M return function(
+cv)local cw=cv'Santa'local cx,cy,cz,cA,cB cw.Kits.santa=function()local cC={}local cD local cE cw:Clean(function()b.clear(cC)end)repeat if aw.Alive and(cx.Enabled or cy.Enabled)then local cF=aw.
+RootPart.Position local cG=cu.LocalPlayer.UserId local cH=cA.Value*cA.Value local cI=F()for cJ,cK in cu.CollectionService:GetTagged'SantaChimney'do if not cK:IsA'BasePart'and not cK:IsA'Model'then
+continue end if cI<(cC[cK]or 0)then continue end local cL=cK:IsA'BasePart'and cK.Position or cK:GetPivot().Position local cN=cF-cL if cN:Dot(cN)>cH then continue end local cO=cK:GetAttribute
+'ChimneyID'if cO==nil then continue end local cP=cK:GetAttribute'ClaimPresent'local cQ=if cP=='green_present'then'green_present'elseif cP=='red_present'then'red_present'else'silver_present'if cz.
+Enabled and cQ~='silver_present'then continue end if not aY.Item(cQ)then continue end local cR=cK:GetAttribute'IsClaimed'==true if not cR and cx.Enabled then cD=cD or aU.Controllers.ClientScript:Get
+'ClaimChimney'if cD then cC[cK]=cI+1 d.spawn(function()B(cD.CallServer,cD,cO)end)if cB.Value>0 then d.wait(cB.Value)end end elseif cR and cy.Enabled and cK:GetAttribute'ClaimPlayerId'==cG then cE=cE
+or aU.Controllers.ClientScript:Get'UpgradeChimney'if cE then cC[cK]=cI+1 d.spawn(function()B(cE.CallServer,cE,cO)end)if cB.Value>0 then d.wait(cB.Value)end end end end end d.wait(0.1)until not cw.
+Enabled end cx=cw:CreateToggle{Name='Claim chimneys',Default=true,Tooltip=[[Automatically puts the matching present into unclaimed Santa chimneys]]}cy=cw:CreateToggle{Name='Upgrade chimneys',Default=
+true,Tooltip=[[Automatically upgrades your claimed Santa chimneys when you hold the matching present]]}cz=cw:CreateToggle{Name='Silver only',Tooltip=
+[[Only claims or upgrades chimneys that take the silver (resource) present]]}cA=cw:CreateSlider{Name='Range',Min=1,Max=12,Default=9,Darker=true,Suffix=function(cC)return cC==1 and'stud'or'studs'end}cB
+=cw:CreateSlider{Name='Delay',Min=0,Max=2,Default=0.2,Decimal=100,Darker=true,Suffix=function(cC)return cC==1 and'sec'or'secs'end}cw.Settings.santa={cx,cy,cz,cA,cB}end end)()
+K.Sigrid=function(a7)local a8=a7('Sigrid',true)local a9,ba,bb,bc a8.Kits.elk_master=function()local bd=0 local be=0 repeat if aw.Alive then if F()>=bd and aU.Controllers.AbilityController:
 canUseAbility('elk_summon',{disableBlockedAbilityAlert=true})then local bf=not a9.Enabled if not bf then bf=#aw.Targets{Origin=aw.RootPart.Position,Range=bb.Value,Players=a8.Options.Targets.Players.
 Enabled,NPCs=a8.Options.Targets.NPCs.Enabled,Invisible=a8.Options.Targets.Invisible.Enabled,Priority=a8.Options.Targets.Priority.Value}>0 end if bf then bd=F()+1 aU.Controllers.AbilityController:
 useAbility'elk_summon'end end if ba.Enabled and aw.Character:FindFirstChild'elk'and F()>=be and aU.Controllers.AbilityController:canUseAbility('elk_antler_uppercut',{disableBlockedAbilityAlert=true})
@@ -4721,26 +4758,28 @@ nil if not bf then for bg,bh in aw.Entities do if bh.Player and bh.Player:GetAtt
 Value then bf='healing'break end end end if bf and bc~=''and bc~=bf and aU.Controllers.AbilityController:canUseAbility('rebellion_aura_swap',{disableBlockedAbilityAlert=true})then aU.Controllers.
 AbilityController:useAbility'rebellion_aura_swap'end end end d.wait(0.1)until not a8.Enabled end a9=a8:CreateSlider{Name='Range',Min=1,Max=60,Default=30,Suffix=function(bd)return bd<=1 and'stud'or
 'studs'end}ba=a8:CreateToggle{Name='Swap aura',Default=true,Tooltip=[[Uses the damage aura near enemies and the healing aura near hurt allies]]}bb=a8:CreateToggle{Name='Press the attack',Default=true,
-Tooltip='Uses the shield ability when an enemy gets close'}a8.Settings.rebellion_leader={a9,ba,bb}end K.Skoll=(function()local a7=ar.Cat local a8=y(i.getupvalue)~='function'return function(a9)local ba
-=a9('Skoll',true)local bb,bc,bd,be,bf,bg local bh={}local bi local function GetTarget(bj)return aw.Targets{Origin=bj,Range=bc.Value,Players=ba.Options.Targets.Players.Enabled,NPCs=ba.Options.Targets.
-NPCs.Enabled,Invisible=ba.Options.Targets.Invisible.Enabled,Wallcheck=ba.Options.Targets.Walls.Enabled,Priority=ba.Options.Targets.Priority.Value,Sort=bb.Value}[1]end local function ShouldDetonate()if
-not be.Enabled then return false end local bj local bk=0 for bl,bm in bh do if bl.Parent and F()<bm then local bn=bl:FindFirstChildWhichIsA'Humanoid'if bn and bn.MaxHealth>0 then bj=(bn.Health+a.max(
-bl:GetAttribute'TotalShield'or 0,0))/bn.MaxHealth*100 bk=bm break end end end if bf.Value=='Instantly'then return true elseif not bj then return false elseif bf.Value=='Low health'then return bj<=bg.
-Value end return F()>=bk-1 end ba.Kits.void_hunter=function()if a8 then a7:CreateNotification('AutoSkoll','Your executor cannot run this module',8,'warning')d.defer(function()if ba.Enabled then ba:
-Toggle(false)end end)return end ba:Clean(function()b.clear(bh)if bi then aU.Controllers.VoidHunterKitController.onAbilityUsed=bi bi=nil end end)bi=aU.Controllers.VoidHunterKitController.onAbilityUsed
-aU.Controllers.VoidHunterKitController.onAbilityUsed=function(bj,bk,bl,...)if bd.Enabled and bl and bl.ability=='void_hunter_mark'and bk==M.LocalPlayer.Character and bk.PrimaryPart then local bm=bk.
-PrimaryPart.Position local bn=GetTarget(bm)if bn then local bo=(bn.RootPart).Position-bm if bo.Magnitude>0 then aU.Controllers.ClientScript:Get'VoidHunter_MarkAbilityRequest':SendToServer{
-originPosition=bm,direction=bo.Unit}return end end end return bi(bj,bk,bl,...)end ba:Clean(aU.Controllers.ClientScript:Get'VoidHunter_TargetMarked':Connect(function(bj)if bj.userPlayer==M.LocalPlayer
-and bj.targetEntityInstance then bh[bj.targetEntityInstance]=F()+aU.Instances.VoidHunterBalance.MARK_DURATION end end))ba:Clean(aU.Controllers.ClientScript:Get'VoidHunter_TargetMarkRemoved':Connect(
-function(bj)if bj.userPlayer==M.LocalPlayer and bj.targetEntityInstance then bh[bj.targetEntityInstance]=nil end end))repeat if aw.Alive then if aU.Controllers.AbilityController:canUseAbility(
-'void_hunter_detonate',{disableBlockedAbilityAlert=true})and ShouldDetonate()then aU.Controllers.AbilityController:useAbility'void_hunter_detonate'b.clear(bh)elseif aU.Controllers.AbilityController:
-canUseAbility('void_hunter_mark',{disableBlockedAbilityAlert=true})and GetTarget(aw.RootPart.Position)then aU.Controllers.AbilityController:useAbility'void_hunter_mark'end end d.wait(0.1)until not ba.
-Enabled end local bj={'Distance','Health'}for bk in aw.Sorts do if not b.find(bj,bk)then b.insert(bj,bk)end end bb=ba:CreateDropdown{Name='Target mode',List=bj}bc=ba:CreateSlider{Name='Range',Min=1,
-Max=100,Default=50,Suffix=function(bk)return bk<=1 and'stud'or'studs'end,Tooltip='Fenrir travels 39 studs a second and lives 3 seconds'}bd=ba:CreateToggle{Name='Aim wolf',Default=true,Tooltip=
-[[Throws Fenrir straight at your target instead of wherever your camera points]]}be=ba:CreateToggle{Name='Auto detonate',Default=true,Tooltip=
-'Sets the mark off, which costs you the damage buff on them'}bf=ba:CreateDropdown{Name='Detonate at',List={'Low health','Instantly','Before it expires'},Darker=true,Tooltip=
-[[Low health finishes them off, Before it expires keeps the buff until the mark runs out]]}bg=ba:CreateSlider{Name='Health',Min=1,Max=100,Default=30,Darker=true,Suffix='%',Tooltip=
-'Blows the mark for 20 damage once they drop under this'}ba.Settings.void_hunter={bb,bc,bd,be,bf,bg}end end)()K.Smoke=function(a7)local a8=a7('Smoke',true)local a9,ba,bb local bc=0 a8.Kits.smoke=
+Tooltip='Uses the shield ability when an enemy gets close'}a8.Settings.rebellion_leader={a9,ba,bb}end K.Skoll=(function()local cu=ar.Cat local cv=M local cw={disableBlockedAbilityAlert=true}return function(cx)local cy=cx('Skoll',true)local cz,cA,cB,cC,cD,cE,cF local cG={}local cH={}local cI local 
+function GetTarget(cJ)local cK=cy.Options.Targets cH.Origin=cJ cH.Range=cA.Value cH.Players=cK.Players.Enabled cH.NPCs=cK.NPCs.Enabled cH.Invisible=cK.Invisible.Enabled cH.Wallcheck=cK.Walls.Enabled
+cH.Priority=cK.Priority.Value cH.Sort=cz.Value return aw.Targets(cH)[1]end local function ShouldDetonate(cJ)if not cD.Enabled then return false end local cK local cL=0 local cN=false for cO,cP in cG
+do if not cO.Parent or cJ>=cP then cG[cO]=nil continue end local cQ=cO:FindFirstChildWhichIsA'Humanoid'if not cQ or cQ.Health<=0 then cG[cO]=nil continue end cN=true if cQ.MaxHealth>0 then cK=(cQ.
+Health+a.max(cO:GetAttribute'TotalShield'or 0,0))/cQ.MaxHealth*100 cL=cP break end end if not cN then return false end local cO=cE.Value if cO=='Instantly'then return true end if not cK then return
+false end if cO=='Low health'then return cK<=cF.Value end return cJ>=cL-1 end cy.Kits.void_hunter=function()local cJ cy:Clean(function()b.clear(cG)if cI and aU.Controllers.VoidHunterKitController and
+aU.Controllers.VoidHunterKitController.onAbilityUsed==cJ then aU.Controllers.VoidHunterKitController.onAbilityUsed=cI end cI=nil end)local cK=aU.Controllers.VoidHunterKitController if not cK or y(cK.
+onAbilityUsed)~='function'then return end local cL=cK.onAbilityUsed cI=cL cJ=function(cN,cO,cP,...)if cy.Enabled and cC.Enabled and cP and cP.ability=='void_hunter_mark'and cO==cv.LocalPlayer.
+Character and cO.PrimaryPart then local cQ=cO.PrimaryPart.Position local cR=GetTarget(cQ)if cR then local cS=(cR.RootPart).Position-cQ if cS:Dot(cS)>0 then aU.Controllers.ClientScript:Get
+'VoidHunter_MarkAbilityRequest':SendToServer{originPosition=cQ,direction=cS.Unit}return end end end return cL(cN,cO,cP,...)end cK.onAbilityUsed=cJ cy:Clean(aU.Controllers.ClientScript:Get
+'VoidHunter_TargetMarked':Connect(function(cN)if cN.userPlayer==cv.LocalPlayer and cN.targetEntityInstance then cG[cN.targetEntityInstance]=F()+aU.Instances.VoidHunterBalance.MARK_DURATION end end))cy
+:Clean(aU.Controllers.ClientScript:Get'VoidHunter_TargetMarkRemoved':Connect(function(cN)if cN.userPlayer==cv.LocalPlayer and cN.targetEntityInstance then cG[cN.targetEntityInstance]=nil end end))
+repeat if aw.Alive then local cN=aU.Controllers.AbilityController if cN:canUseAbility('void_hunter_detonate',cw)and ShouldDetonate(F())then cN:useAbility'void_hunter_detonate'b.clear(cG)elseif cB.
+Enabled and cN:canUseAbility('void_hunter_mark',cw)and GetTarget(aw.RootPart.Position)then cN:useAbility'void_hunter_mark'end end d.wait(0.1)until not cy.Enabled end local cJ={'Distance','Health'}
+local cK={Distance=true,Health=true}for cL in aw.Sorts do if not cK[cL]then cK[cL]=true cJ[#cJ+1]=cL end end cz=cy:CreateDropdown{Name='Target mode',List=cJ}cA=cy:CreateSlider{Name='Range',Min=1,Max=
+100,Default=50,Suffix=function(cL)return cL<=1 and'stud'or'studs'end,Tooltip='Fenrir travels 39 studs a second and lives 3 seconds'}cB=cy:CreateToggle{Name='Auto wolf',Default=true,Tooltip=
+[[Throws Fenrir on its own when a target is in range, off leaves the throw to you]]}cC=cy:CreateToggle{Name='Aim wolf',Default=true,Tooltip=
+[[Throws Fenrir straight at your target instead of wherever your camera points]]}cD=cy:CreateToggle{Name='Auto detonate',Default=true,Tooltip=
+'Sets the mark off, which costs you the damage buff on them'}cE=cy:CreateDropdown{Name='Detonate at',List={'Low health','Instantly','Before it expires'},Darker=true,Tooltip=
+[[Low health finishes them off, Before it expires keeps the buff until the mark runs out]]}cF=cy:CreateSlider{Name='Health',Min=1,Max=100,Default=30,Darker=true,Suffix='%',Tooltip=
+'Blows the mark for 20 damage once they drop under this'}cy.Settings.void_hunter={cz,cA,cB,cC,cD,cE,cF}end end)()
+K.Smoke=function(a7)local a8=a7('Smoke',true)local a9,ba,bb local bc=0 a8.Kits.smoke=
 function()bc=0 repeat local bd=aw.Alive and F()>=bc and aY.Item'smoke_bomb'or nil if bd and aw.Humanoid.Health<=aw.Humanoid.MaxHealth*(ba.Value/100)then local be=aw.Targets{Origin=aw.RootPart.Position
 ,Range=a9.Value,Players=true,NPCs=a8.Options.Targets.NPCs.Enabled,Invisible=a8.Options.Targets.Invisible.Enabled,Wallcheck=a8.Options.Targets.Walls.Enabled,Priority=a8.Options.Targets.Priority.Value}[
 1]if be then bc=F()+bb.Value aU.Controllers.ClientScript:Get'ConsumeItem':CallServer{item=bd.tool}end end d.wait(0.1)until not a8.Enabled end a9=a8:CreateSlider{Name='Range',Min=1,Max=60,Default=25,
@@ -5098,7 +5137,8 @@ CreateTargets{Players=true,Walls=true}end return ba end do local a8,a9=B(K.Abadd
 [[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Ramil failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Raven,Section)if not a8 then G(
 [[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Raven failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.SheepHerder,Section)if not a8 then G(
 [[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/SheepHerder failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.ShielderUlt,Section)if not a8 then G(
-[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/ShielderUlt failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Sigrid,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/ShielderUlt failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Santa,Section)if not a8 then G(
+[[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Santa failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Sigrid,Section)if not a8 then G(
 [[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Sigrid failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Silas,Section)if not a8 then G(
 [[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Silas failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Skoll,Section)if not a8 then G(
 [[[carfty] games/bedwars/main/options/Utility/AutoKit/kits/options/Skoll failed to load: ]]..z(a9))end end BundlePause()do local a8,a9=B(K.Smoke,Section)if not a8 then G(
