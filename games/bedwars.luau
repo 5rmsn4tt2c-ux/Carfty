@@ -1776,7 +1776,199 @@ resolveDependency[[@easy-games/game-core:client/controllers/app-controller@AppCo
 player=aO,matchHistory={}})if aI.Enabled then aI:Toggle()end local aP local aQ=false d.spawn(function()local aR,aS=B(function()return aB.Controllers.ClientScript:Get'RequestMatchHistory':CallServer(aG
 .Name)end)aP,aQ=aR and aS or nil,true end)local aR=F()+6 repeat d.wait(0.1)until aQ or F()>aR if y(aP)=='table'and y(aP.matchHistory)=='table'and#aP.matchHistory>0 and aN:isAppOpen'MatchHistoryApp'
 then aN:closeApp'MatchHistoryApp'aN:openApp({app=aK,appId='MatchHistoryApp'},{player=aO,matchHistory=aP.matchHistory})end end)if not aK then aF:CreateNotification('MatchHistoryViewer',`Could not open match history: {
-z(aL)}`,5)end if aI.Enabled then aI:Toggle()end end)end,Tooltip='Opens the match history viewer'}end)()}return aB end)()I.CatModules['games/bedwars/lobby/init.luau']=K.Data2 I.BundleStart,I.
+z(aL)}`,5)end if aI.Enabled then aI:Toggle()end end)end,Tooltip='Opens the match history viewer'}end)(),
+['Blatant/Phase']=(function()
+local vape=ar.Cat
+local runService=M.RunService
+local lplr=M.Players.LocalPlayer
+local gameCamera=workspace.CurrentCamera
+local Spider={Enabled=false}
+local SpiderShift=nil
+local entitylib=setmetatable({},{__index=function(_,key)
+	local char=lplr.Character
+	local root=char and char:FindFirstChild'HumanoidRootPart'
+	local hum=char and char:FindFirstChildOfClass'Humanoid'
+	if key=='isAlive' then
+		return root~=nil and hum~=nil and hum.Health>0
+	elseif key=='character' then
+		return {Character=char,RootPart=root,Head=char and char:FindFirstChild'Head',Humanoid=hum,HipHeight=hum and hum.HipHeight or 2}
+	elseif key=='List' then
+		local list={}
+		for _,plr in M.Players:GetPlayers() do
+			if plr~=lplr and plr.Character then table.insert(list,{Character=plr.Character}) end
+		end
+		return list
+	end
+end})
+local function motorMove(target, cf)
+	local part = Instance.new('Part')
+	part.Anchored = true
+	part.Parent = workspace
+	local motor = Instance.new('Motor6D')
+	motor.Part0 = target
+	motor.Part1 = part
+	motor.C1 = cf
+	motor.Parent = part
+	task.delay(0, part.Destroy, part)
+end
+local Phase
+local Mode
+local StudLimit = { Object = {} }
+local rayCheck = RaycastParams.new()
+rayCheck.RespectCanCollide = true
+local overlapCheck = OverlapParams.new()
+overlapCheck.MaxParts = 9e9
+local modified, fflag = {}
+local teleported
+
+local function grabClosestNormal(ray)
+	local partCF, mag, closest = ray.Instance.CFrame, 0, Enum.NormalId.Top
+	for _, normal in Enum.NormalId:GetEnumItems() do
+		local dot = partCF:VectorToWorldSpace(Vector3.fromNormalId(normal)):Dot(ray.Normal)
+		if dot > mag then
+			mag, closest = dot, normal
+		end
+	end
+	return Vector3.fromNormalId(closest).X ~= 0 and 'X' or 'Z'
+end
+
+local Functions = {
+	Part = function()
+		local chars = { gameCamera, lplr.Character }
+		for _, v in entitylib.List do
+			table.insert(chars, v.Character)
+		end
+		overlapCheck.FilterDescendantsInstances = chars
+
+		local parts = workspace:GetPartBoundsInBox(
+			entitylib.character.RootPart.CFrame + Vector3.new(0, 1, 0),
+			entitylib.character.RootPart.Size + Vector3.new(1, entitylib.character.HipHeight, 1),
+			overlapCheck
+		)
+		for _, part in parts do
+			if part.CanCollide and (not Spider.Enabled or SpiderShift) then
+				modified[part] = true
+				part.CanCollide = false
+			end
+		end
+
+		for part in modified do
+			if not table.find(parts, part) then
+				modified[part] = nil
+				part.CanCollide = true
+			end
+		end
+	end,
+	Character = function()
+		for _, part in lplr.Character:GetDescendants() do
+			if part:IsA('BasePart') and part.CanCollide and (not Spider.Enabled or SpiderShift) then
+				modified[part] = true
+				part.CanCollide = Spider.Enabled and not SpiderShift
+			end
+		end
+	end,
+	CFrame = function()
+		local chars = { gameCamera, lplr.Character }
+		for _, v in entitylib.List do
+			table.insert(chars, v.Character)
+		end
+		rayCheck.FilterDescendantsInstances = chars
+		overlapCheck.FilterDescendantsInstances = chars
+
+		local ray = workspace:Raycast(
+			entitylib.character.Head.CFrame.Position,
+			entitylib.character.Humanoid.MoveDirection * 1.1,
+			rayCheck
+		)
+		if ray and (not Spider.Enabled or SpiderShift) then
+			local phaseDirection = grabClosestNormal(ray)
+			if ray.Instance.Size[phaseDirection] <= StudLimit.Value then
+				local root = entitylib.character.RootPart
+				local dest = root.CFrame + (ray.Normal * (-ray.Instance.Size[phaseDirection] - (root.Size.X / 1.5)))
+
+				if #workspace:GetPartBoundsInBox(dest, Vector3.one, overlapCheck) <= 0 then
+					if Mode.Value == 'Motor' then
+						motorMove(root, dest)
+					else
+						root.CFrame = dest
+					end
+				end
+			end
+		end
+	end,
+	FFlag = function()
+		if teleported then
+			return
+		end
+		setfflag('AssemblyExtentsExpansionStudHundredth', '-10000')
+		fflag = true
+	end,
+}
+Functions.Motor = Functions.CFrame
+
+Phase = vape.Categories.Blatant:CreateModule({
+	Name = 'Phase',
+	Function = function(callback)
+		if callback then
+			if Mode.Value == 'FFlag' and not setfflag then
+				vape:CreateNotification('Phase', 'Your executor cannot change FFlags, pick another mode', 6, 'warning')
+				Phase:Toggle(false)
+				return
+			end
+			Phase:Clean(runService.Stepped:Connect(function()
+				gameCamera = workspace.CurrentCamera or gameCamera
+				if entitylib.isAlive then
+					Functions[Mode.Value]()
+				end
+			end))
+
+			if Mode.Value == 'FFlag' then
+				Phase:Clean(lplr.OnTeleport:Connect(function()
+					teleported = true
+					setfflag('AssemblyExtentsExpansionStudHundredth', '30')
+				end))
+			end
+		else
+			if fflag then
+				setfflag('AssemblyExtentsExpansionStudHundredth', '30')
+			end
+			for part in modified do
+				part.CanCollide = true
+			end
+			table.clear(modified)
+			fflag = nil
+		end
+	end,
+	Tooltip = 'Lets you Phase/Clip through walls.',
+})
+Mode = Phase:CreateDropdown({
+	Name = 'Mode',
+	List = { 'Part', 'Character', 'CFrame', 'Motor', 'FFlag' },
+	Function = function(val)
+		StudLimit.Object.Visible = val == 'CFrame' or val == 'Motor'
+		if fflag then
+			setfflag('AssemblyExtentsExpansionStudHundredth', '30')
+		end
+		for part in modified do
+			part.CanCollide = true
+		end
+		table.clear(modified)
+		fflag = nil
+	end,
+	Tooltip = 'Part - Modifies parts collision status around you\nCharacter - Modifies the local collision status of the character\nCFrame - Teleports you past parts\nMotor - Same as CFrame with a bypass\nFFlag - Directly adjusts all physics collisions',
+})
+StudLimit = Phase:CreateSlider({
+	Name = 'Wall Size',
+	Min = 1,
+	Max = 20,
+	Default = 5,
+	Suffix = function(val)
+		return val == 1 and 'stud' or 'studs'
+	end,
+	Darker = true,
+	Visible = false,
+})
+end)()}return aB end)()I.CatModules['games/bedwars/lobby/init.luau']=K.Data2 I.BundleStart,I.
 BundleFrame=nil,nil if not v:IsLoaded()then v.Loaded:Wait()end for aw,ay in{[2619619496]=function()local aw=K.Data2 end}do if v.GameId==aw then ay()break end end I.CatLoading=nil return ar else
 BundlePause()K.TargetCheck=function(aw,ay,aA)if aA then return aA(aw,ay)end if M.Teams:FindFirstChildWhichIsA'Instance'then return aw.Team==nil or aw.Team~=ay.Team end return true end BundlePause()K.
 UI2=(function()local aw={}I.CatQueue=aw local ay={Clean=function(ay,aA)local aB=I.Cat if aB then return aB.Cat:Clean(aA)end b.insert(aw,aA)return aA end}return J({Cat=ay},{__index=function(aA,aB)local
